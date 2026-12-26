@@ -38,12 +38,12 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 3. Patients
 
-- [ ] Record access filter, assignment, cover, emergency access
-- [ ] Register, with duplicate check and NHS number validation
-- [ ] Search and list
-- [ ] Record with patient banner
-- [ ] Allergies and medical history
-- [ ] Documents
+- [x] Record access filter, assignment, cover, emergency access
+- [x] Register, with duplicate check and NHS number validation
+- [x] Search and list
+- [x] Record with patient banner
+- [x] Allergies and medical history
+- [x] Documents
 
 ## 4. Appointments
 
@@ -51,6 +51,7 @@ A box is ticked only when the work is finished and checked, in the same commit a
 - [ ] Day, week and list views
 - [ ] Book, reschedule, cancel
 - [ ] Check-in and waiting queue
+- [ ] Add bookings to the record access rules for doctors and nurses (`Records.Visible`)
 
 ## 5. Consultations
 

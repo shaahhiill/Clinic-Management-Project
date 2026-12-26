@@ -20,3 +20,7 @@ export const showDate = (date: string) => long.format(parse(date));
 export const showDay = (date: string) => weekday.format(parse(date)).replace(',', '');
 /** 09:00 */
 export const showTime = (time: string) => time.slice(0, 5);
+
+const when = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+/** 26 Dec 2026, 15:20, from a full timestamp */
+export const showWhen = (timestamp: string) => when.format(new Date(timestamp));

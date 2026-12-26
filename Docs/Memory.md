@@ -7,10 +7,11 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 26 December 2026
 
 - Phase 1 is approved. Work is on the branch `rebuild`. Nothing has been pushed.
-- Steps 1 and 2 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff accounts and rota.
+- Steps 1 to 3 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history and documents.
+- Until step 4 adds bookings, a nurse can open records only through emergency access, and a doctor only through the care team or emergency access.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 3 in [Tasks.md](Tasks.md): patients and record access.
+**Next step:** step 4 in [Tasks.md](Tasks.md): appointments and the waiting queue.
 
 ## Decisions
 
@@ -50,6 +51,7 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 
 ## Environment notes
 
+- Astryx reads typed dates by locale. `main.tsx` sets `en-GB`, so 3/4/1980 is 3 April. Do not remove it.
 - The content security policy allows one Astryx style block by its hash. If an upgrade changes it, the browser console shows the new hash. See `RequestProtection.cs`.
 - `npx astryx` takes up to 40 seconds to start here. The component docs are also in `web/node_modules/@astryxdesign/core/src/<Name>/<Name>.doc.mjs`.
 - Windows 10, no administrator rights, no Docker, no Python. Node 24 is available.
@@ -67,3 +69,4 @@ Measured after each module. Generated files are excluded.
 |---|---|---|
 | 1. Foundation | 1,407 | 830 |
 | 2. Organisation | 2138 | 1549 |
+| 3. Patients | 3250 | 2572 |

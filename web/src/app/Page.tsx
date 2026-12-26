@@ -8,7 +8,7 @@ type Props = { title: string; actions?: ReactNode; children: ReactNode };
  * so keyboard and screen reader users start in the right place. */
 export function Page({ title, actions, children }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => heading.current?.focus(), [title]);
   return (
     <VStack gap={5} padding={5}>
       <title>{`${title} · Clinic`}</title>
@@ -22,3 +22,14 @@ export function Page({ title, actions, children }: Props) {
     </VStack>
   );
 }
+
+/** A titled part of a page. */
+export const Part = ({ title, actions, children }: Props) => (
+  <VStack gap={3} as="section" aria-label={title}>
+    <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+      <Heading level={2}>{title}</Heading>
+      {actions}
+    </HStack>
+    {children}
+  </VStack>
+);
