@@ -31,7 +31,9 @@ public sealed record StageResponse(SessionStage Stage);
 /// <param name="Stage">Null when nobody is signed in.</param>
 public sealed record SessionResponse(
     SessionStage? Stage, string? DisplayName, Role? Role, IReadOnlyList<Permission> Permissions, int IdleSeconds,
-    bool HasAuthenticator = false);
+    bool HasAuthenticator, IReadOnlyList<SiteName> Sites);
+
+public sealed record SiteName(Guid Id, string Name);
 
 public sealed record AuthenticatorSetup(string Key, string QrCode);
 
@@ -70,13 +72,15 @@ public static class AccountEndpoints
     {
         var idle = (int)UserSession.IdleLimit.TotalSeconds;
         if (current is not { UserId: { } id, Role: { } role, Stage: { } stage })
-            return TypedResults.Ok(new SessionResponse(null, null, null, [], idle));
+            return TypedResults.Ok(new SessionResponse(null, null, null, [], idle, false, []));
         if (stage is not SessionStage.Active)
-            return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle));
+            return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle, false, []));
 
         var user = await db.Users.Where(x => x.Id == id).Select(x => new { x.DisplayName, x.TwoFactorEnabled }).SingleAsync(ct);
+        var sites = await db.SitesFor(current).Where(s => s.IsActive).OrderBy(s => s.Name)
+            .Select(s => new SiteName(s.Id, s.Name)).ToListAsync(ct);
         return TypedResults.Ok(new SessionResponse(
-            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Order()], idle, user.TwoFactorEnabled));
+            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Order()], idle, user.TwoFactorEnabled, sites));
     }
 
     private static async Task<Results<Ok<StageResponse>, ProblemHttpResult>> SignIn(

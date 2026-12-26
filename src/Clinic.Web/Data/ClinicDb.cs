@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Organisation;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,14 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
 
     public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<Site> Sites => Set<Site>();
+    public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<StaffSite> StaffSites => Set<StaffSite>();
+    public DbSet<RotaShift> Shifts => Set<RotaShift>();
+    public DbSet<StaffAbsence> Absences => Set<StaffAbsence>();
+
+    /// <summary>Saving fails with a conflict if the record has changed since the version the user was editing.</summary>
+    public void Expect(IVersioned record, uint version) => Entry(record).Property(nameof(IVersioned.Version)).OriginalValue = version;
 
     /// <summary>Adds an audit event. It is saved in the same transaction as any pending change.</summary>
     public void Audit(string action, string? recordType = null, Guid? recordId = null, Guid? patientId = null,
@@ -75,7 +84,15 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     {
         base.OnModelCreating(builder);
 
-        builder.Entity<User>().Property(x => x.DisplayName).HasMaxLength(120);
+        builder.Entity<User>(e =>
+        {
+            e.Property(x => x.DisplayName).HasMaxLength(120);
+            e.Property(x => x.JobTitle).HasMaxLength(100);
+            e.Property(x => x.Specialty).HasMaxLength(100);
+            e.Property(x => x.RegistrationNumber).HasMaxLength(30);
+            // Identity does not enforce this in the database by itself.
+            e.HasIndex(x => x.NormalizedEmail).IsUnique();
+        });
 
         builder.Entity<UserSession>(e =>
         {
@@ -94,6 +111,10 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
             e.HasIndex(x => new { x.UserId, x.At });
         });
 
+        OrganisationModel.Configure(builder);
+
+        foreach (var entity in builder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersioned))).ToList())
+            builder.Entity(entity.ClrType).Property(nameof(IVersioned.Version)).IsRowVersion();
         UseSnakeCase(builder);
     }
 
@@ -103,7 +124,9 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         {
             // "user" is a reserved word in PostgreSQL.
             entity.SetTableName(entity.ClrType == typeof(User) ? "app_user" : Snake(entity.ClrType.Name.Split('`')[0]));
-            foreach (var p in entity.GetProperties()) p.SetColumnName(Snake(p.Name));
+            foreach (var p in entity.GetProperties())
+                // PostgreSQL keeps a version of every row in the hidden column "xmin".
+                p.SetColumnName(p.IsConcurrencyToken && p.ClrType == typeof(uint) ? "xmin" : Snake(p.Name));
             foreach (var k in entity.GetKeys()) k.SetName(Snake(k.GetName()!));
             foreach (var f in entity.GetForeignKeys()) f.SetConstraintName(Snake(f.GetConstraintName()!));
             foreach (var i in entity.GetIndexes()) i.SetDatabaseName(Snake(i.GetDatabaseName()!));

@@ -17,3 +17,9 @@ public interface IPatientOwned
 {
     Guid PatientId { get; }
 }
+
+/// <summary>An edit must say which version it was based on, so one person cannot silently overwrite another.</summary>
+public interface IVersioned
+{
+    uint Version { get; }
+}

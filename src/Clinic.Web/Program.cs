@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Account;
+using Clinic.Web.Features.Organisation;
 using Clinic.Web.Messaging;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Authentication;
@@ -75,6 +76,7 @@ services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
         problem.Errors = problem.Errors.ToDictionary(
             e => string.Join('.', e.Key.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName)), e => e.Value);
 });
+services.AddExceptionHandler<Conflicts>();
 services.AddOpenApi();
 
 var app = builder.Build();
@@ -102,6 +104,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAccount();
+app.MapSites();
+app.MapStaff();
+app.MapRota();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
