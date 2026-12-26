@@ -82,6 +82,10 @@ Arrived   -> Cancelled (left before being seen)
 - A clinician or a room can have only one active appointment at a time, across all sites.
 - New appointments cannot start in the past and must fit the clinician's shift. Reception may book outside a shift with a reason. **Proposed**
 - Cancelling requires a reason and keeps the record.
+- Doctors and nurses can book, move or cancel only for patients already in their care. Emergency access does not count. Otherwise a booking would be a way to open any record. Reception can book anyone. **Proposed**
+- Nobody can be booked with a clinician who is away. An absence added later leaves existing bookings in place and marks them for moving.
+- A shift with bookings cannot be removed until they are moved or cancelled.
+- Everyone at a site can see who is booked and when. The reason for the visit is shown only to reception and to clinicians who can open the record.
 
 ### Consultations and notes
 - A consultation starts from an arrived appointment.

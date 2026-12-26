@@ -1,6 +1,7 @@
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Visits;
 using Clinic.Web.Data;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Hosting;
@@ -123,7 +124,24 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
         return patient;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Clock.GetUtcNow(), "Europe/London").DateTime);
+    /// <summary>09:00 to 17:00.</summary>
+    public Task AddShiftAsync(User user, Site site, DateOnly date) => WithDbAsync(async db =>
+    {
+        db.Add(new RotaShift { UserId = user.Id, SiteId = site.Id, Date = date, Start = new(9, 0), End = new(17, 0) });
+        await db.SaveChangesAsync();
+    });
+
+    /// <summary>Added directly, so it can be in the past.</summary>
+    public Task AddAppointmentAsync(Patient patient, User clinician, Site site, DateTimeOffset start) => WithDbAsync(async db =>
+    {
+        db.Add(new Appointment
+        {
+            PatientId = patient.Id, ClinicianId = clinician.Id, SiteId = site.Id, Start = start, End = start.AddMinutes(30), Type = AppointmentType.Consultation,
+        });
+        await db.SaveChangesAsync();
+    });
+
+    public DateOnly Today => Domain.ClinicTime.Date(Clock.GetUtcNow());
 
     /// <summary>A client with an active session, without going through the sign-in screens.</summary>
     public async Task<HttpClient> SignedInAsync(User user, SessionStage stage = SessionStage.Active)
@@ -168,7 +186,7 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var connection = new NpgsqlConnection(ConnectionFor("Owner", "postgres"));
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 120 };
         await command.ExecuteNonQueryAsync();
     }
 }

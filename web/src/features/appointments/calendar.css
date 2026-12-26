@@ -1,0 +1,104 @@
+/* The day and week grid. Astryx has a date picker but no scheduler. Tokens only. */
+.calendar {
+  --hour: 5rem;
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--columns), minmax(8.5rem, 1fr));
+  overflow-x: auto;
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-container);
+}
+.calendar-head {
+  padding: var(--spacing-2);
+  border-block-end: 1px solid var(--color-border-emphasized);
+  border-inline-start: 1px solid var(--color-border);
+}
+.calendar-hours,
+.calendar-column {
+  position: relative;
+  height: calc(var(--hours) * var(--hour));
+}
+.calendar-hours > span {
+  position: absolute;
+  inset-inline-end: var(--spacing-2);
+  top: calc(var(--at) * var(--hour) + 2px);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-column {
+  border-inline-start: 1px solid var(--color-border);
+  background-color: var(--color-background-muted);
+}
+.calendar-shift {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--at) * var(--hour));
+  height: calc(var(--length) * var(--hour));
+  background: var(--color-background-surface);
+}
+.calendar-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 100% var(--hour);
+}
+.calendar-free,
+.calendar-visit {
+  position: absolute;
+  inset-inline: 2px;
+  top: calc(var(--at) * var(--hour) + 1px);
+  height: calc(var(--length) * var(--hour) - 2px);
+  min-height: 1.125rem;
+  padding: 0 var(--spacing-1-5, 6px);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-inner);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.calendar-free {
+  background: transparent;
+  color: transparent;
+  font-size: 0.75rem;
+}
+.calendar-free:hover {
+  background: var(--color-accent-muted);
+  color: var(--color-text-accent);
+}
+.calendar-visit {
+  background: var(--color-accent-muted);
+  /* A solid base, so grid lines do not show through the tint. */
+  background-image: linear-gradient(var(--color-accent-muted), var(--color-accent-muted));
+  background-color: var(--color-background-surface);
+  color: var(--color-text-primary);
+  border-inline-start: 3px solid var(--color-accent);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+.calendar-visit[data-status='Completed'],
+.calendar-visit[data-status='InConsultation'] {
+  border-inline-start-color: var(--color-border-control);
+  background-image: none;
+  background-color: var(--color-background-gray);
+}
+.calendar-visit:hover {
+  outline: 1px solid var(--color-accent);
+}
+.calendar-visit:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.calendar-visit > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (pointer: coarse) {
+  .calendar {
+    --hour: 7rem;
+  }
+}

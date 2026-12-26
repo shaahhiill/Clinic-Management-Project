@@ -9,6 +9,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
+import { useToast } from '@astryxdesign/core/Toast';
 import { TimeInput } from '@astryxdesign/core/TimeInput';
 import { createISOTimeString } from '@astryxdesign/core/utils';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
@@ -240,14 +241,18 @@ function ShiftForm({ siteId, week, people, onClose }: { siteId: string; week: IS
 }
 
 function AbsenceForm({ people, onClose }: { people: Person[]; onClose: () => void }) {
+  const toast = useToast();
   const [userId, setUserId] = useState<string>();
   const [from, setFrom] = useState<ISODate | undefined>(today());
   const [to, setTo] = useState<ISODate | undefined>(today());
   const [type, setType] = useState<keyof typeof absenceWords>('AnnualLeave');
   const save = useSave(() => call(api.POST('/api/rota/absences', { body: { userId: userId!, from: from!, to: to!, type } })), {
-    refresh: ['rota'],
+    refresh: ['rota', 'appointments'],
     message: 'Absence added',
-    onDone: onClose,
+    onDone: (count) => {
+      if (count > 0) toast({ body: count === 1 ? '1 booked appointment now needs moving' : `${count} booked appointments now need moving`, isAutoHide: false });
+      onClose();
+    },
   });
   return (
     <EditDrawer title="Add absence" save={save} submitLabel="Add absence" onClose={onClose}>

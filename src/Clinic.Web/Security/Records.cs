@@ -1,5 +1,7 @@
+using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Visits;
 using Clinic.Web.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,15 +11,29 @@ namespace Clinic.Web.Security;
 /// every view. Permissions decide what a role may do. This decides to whom.</summary>
 public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock)
 {
-    private static readonly TimeZoneInfo Clinic = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+    /// <summary>A booking opens the record this long before the visit, and keeps it open this long after. Proposed values: see Docs/Rules.md.</summary>
+    private static readonly (TimeSpan Before, TimeSpan After) Booked = (TimeSpan.FromDays(7), TimeSpan.FromDays(30));
 
     public DateTimeOffset Now => clock.GetUtcNow();
-    public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Clinic).DateTime);
+    public DateOnly Today => ClinicTime.Date(Now);
 
     /// <summary>The patients this person may open now. Everyone else is invisible except in search.</summary>
     public IQueryable<Patient> Visible()
     {
-        var (me, now, today) = (current.UserId, Now, Today);
+        if (current is not { Stage: SessionStage.Active, Role: Role.Doctor or Role.Nurse }) return InCare();
+        var (me, now, care) = (current.UserId, Now, InCare().Select(p => p.Id));
+        return db.Patients.Where(p => care.Contains(p.Id)
+            || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now));
+    }
+
+    /// <summary>As <see cref="Visible"/>, but without emergency access.</summary>
+    public IQueryable<Patient> InCare()
+    {
+        var (me, today) = (current.UserId, Today);
+        var (dayStart, dayEnd) = (ClinicTime.StartOf(today), ClinicTime.StartOf(today.AddDays(1)));
+        var (earliest, latest) = (Now - Booked.After, Now + Booked.Before);
+        // A cancelled booking gives no access.
+        var bookings = db.Appointments.Where(a => a.Status != AppointmentStatus.Cancelled);
         var all = db.Patients.AsQueryable();
         return (current.Stage, current.Role) switch
         {
@@ -25,9 +41,10 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
             (SessionStage.Active, Role.Admin or Role.Receptionist or Role.Billing) => all,
             (SessionStage.Active, Role.Doctor) => all.Where(p =>
                 db.CareAssignments.Any(a => a.PatientId == p.Id && a.DoctorId == me && a.From <= today && (a.To == null || a.To >= today))
-                || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now)),
+                || bookings.Any(a => a.PatientId == p.Id && a.ClinicianId == me && a.End >= earliest && a.Start <= latest)),
             (SessionStage.Active, Role.Nurse) => all.Where(p =>
-                db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now)),
+                bookings.Any(a => a.PatientId == p.Id && a.Start >= dayStart && a.Start < dayEnd
+                    && db.StaffSites.Any(s => s.UserId == me && s.SiteId == a.SiteId))),
             _ => all.Where(_ => false),
         };
     }

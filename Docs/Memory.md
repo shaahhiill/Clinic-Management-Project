@@ -6,12 +6,12 @@ What a person or assistant needs in order to continue the work. Read this first,
 
 **Updated:** 26 December 2026
 
-- Phase 1 is approved. Work is on the branch `rebuild`. Nothing has been pushed.
-- Steps 1 to 3 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history and documents.
-- Until step 4 adds bookings, a nurse can open records only through emergency access, and a doctor only through the care team or emergency access.
+- Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
+- Steps 1 to 4 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments and the waiting queue.
+- An appointment can be booked, moved, cancelled, missed and checked in. Starting and completing the consultation comes in step 5.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 4 in [Tasks.md](Tasks.md): appointments and the waiting queue.
+**Next step:** step 5 in [Tasks.md](Tasks.md): consultations.
 
 ## Decisions
 
@@ -70,3 +70,4 @@ Measured after each module. Generated files are excluded.
 | 1. Foundation | 1,407 | 830 |
 | 2. Organisation | 2138 | 1549 |
 | 3. Patients | 3250 | 2572 |
+| 4. Appointments | 3937 | 3417 |

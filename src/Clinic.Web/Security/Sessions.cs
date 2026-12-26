@@ -27,7 +27,7 @@ public sealed class Sessions(ClinicDb db, TimeProvider clock, IHttpContextAccess
         return session;
     }
 
-    public async Task<(UserSession Session, User User)?> FindAsync(string? cookie, CancellationToken ct)
+    public async Task<(UserSession Session, User User)?> FindAsync(string? cookie, bool isActivity, CancellationToken ct)
     {
         if (cookie is not { Length: 64 } || !cookie.All(char.IsAsciiHexDigit)) return null;
         var hash = SHA256.HashData(Convert.FromHexString(cookie));
@@ -39,7 +39,7 @@ public sealed class Sessions(ClinicDb db, TimeProvider clock, IHttpContextAccess
         var now = clock.GetUtcNow();
         if (found is null || !found.u.IsActive || !found.s.IsUsable(now)) return null;
 
-        if (now - found.s.LastActiveAt > ActivityStep)
+        if (isActivity && now - found.s.LastActiveAt > ActivityStep)
         {
             await db.Sessions.Where(x => x.Id == found.s.Id)
                 .ExecuteUpdateAsync(x => x.SetProperty(s => s.LastActiveAt, now), ct);

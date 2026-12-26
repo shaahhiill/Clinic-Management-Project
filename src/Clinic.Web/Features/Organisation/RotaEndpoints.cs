@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
+using Clinic.Domain.Visits;
 using Clinic.Web.Data;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -96,22 +98,33 @@ public static class RotaEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<NoContent, ValidationProblem>> AddAbsence(AbsenceRequest request, ClinicDb db, CancellationToken ct)
+    /// <returns>How many booked appointments now need to be moved.</returns>
+    private static async Task<Results<Ok<int>, ValidationProblem>> AddAbsence(AbsenceRequest request, ClinicDb db, CancellationToken ct)
     {
         if (!await db.Users.AnyAsync(u => u.Id == request.UserId && u.Role != Role.Patient, ct))
             return Input.Invalid("userId", "Choose a member of staff.");
         db.Add(new StaffAbsence { UserId = request.UserId, From = request.From, To = request.To, Type = request.Type });
         await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(await Booked(db, request.UserId, ClinicTime.StartOf(request.From), ClinicTime.StartOf(request.To.AddDays(1))).CountAsync(ct));
+    }
+
+    private static IQueryable<Appointment> Booked(ClinicDb db, Guid userId, DateTimeOffset from, DateTimeOffset to) =>
+        db.Appointments.Where(a => a.ClinicianId == userId && a.Status == AppointmentStatus.Scheduled && a.Start >= from && a.Start < to);
+
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> RemoveShift(Guid id, ClinicDb db, Records records, CancellationToken ct)
+    {
+        if (await db.Shifts.FindAsync([id], ct) is not { } shift) return TypedResults.NotFound();
+        if (ClinicTime.Moment(shift.Date, shift.Start) is { } from && ClinicTime.Moment(shift.Date, shift.End) is { } to
+            && await Booked(db, shift.UserId, from > records.Now ? from : records.Now, to).AnyAsync(a => a.SiteId == shift.SiteId, ct))
+            return TypedResults.Problem("There are appointments booked in this shift. Move or cancel them first.", statusCode: StatusCodes.Status409Conflict);
+        db.Remove(shift);
+        await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
 
-    private static Task<Results<NoContent, NotFound>> RemoveShift(Guid id, ClinicDb db, CancellationToken ct) => Remove<RotaShift>(id, db, ct);
-
-    private static Task<Results<NoContent, NotFound>> RemoveAbsence(Guid id, ClinicDb db, CancellationToken ct) => Remove<StaffAbsence>(id, db, ct);
-
-    private static async Task<Results<NoContent, NotFound>> Remove<T>(Guid id, ClinicDb db, CancellationToken ct) where T : class
+    private static async Task<Results<NoContent, NotFound>> RemoveAbsence(Guid id, ClinicDb db, CancellationToken ct)
     {
-        if (await db.FindAsync<T>([id], ct) is not { } record) return TypedResults.NotFound();
+        if (await db.Absences.FindAsync([id], ct) is not { } record) return TypedResults.NotFound();
         db.Remove(record);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();

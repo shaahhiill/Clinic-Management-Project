@@ -1,6 +1,8 @@
+using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Visits;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +43,46 @@ public static class DemoSeed
         var db = services.GetRequiredService<ClinicDb>();
         if (!await db.Sites.AnyAsync()) await AddOrganisationAsync(db);
         if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
+        if (!await db.Appointments.AnyAsync()) await AddAppointmentsAsync(db);
+    }
+
+    /// <summary>A week of finished visits, today at its current stage, and a week of bookings, all inside the rota.</summary>
+    private static async Task AddAppointmentsAsync(ClinicDb db)
+    {
+        string[] reasons = ["Medication review", "Skin check", "Blood pressure check", "Back pain", "Follow-up after tests", "Travel advice"];
+        var now = DateTimeOffset.UtcNow;
+        var today = ClinicTime.Date(now);
+        var patients = await db.Patients.OrderBy(p => p.ClinicNumber).Select(p => p.Id).ToListAsync();
+        var reception = await db.Users.Where(u => u.Role == Role.Receptionist).Select(u => u.Id).FirstAsync();
+        var shifts = await db.Shifts.Where(s => s.Date >= today.AddDays(-7) && s.Date <= today.AddDays(7)
+                && !db.Absences.Any(a => a.UserId == s.UserId && a.From <= s.Date && s.Date <= a.To))
+            .OrderBy(s => s.Date).ThenBy(s => s.UserId).ToListAsync();
+
+        var random = new Random(2026);
+        var turn = 0;
+        foreach (var shift in shifts)
+        {
+            for (var time = shift.Start; shift.Covers(time, time.AddMinutes(30)); time = time.AddMinutes(30))
+            {
+                if (random.Next(100) < 55) continue; // Leaves room to book.
+                var start = ClinicTime.Moment(shift.Date, time)!.Value;
+                var visit = new Appointment
+                {
+                    PatientId = patients[turn++ % patients.Count], ClinicianId = shift.UserId, SiteId = shift.SiteId, RoomId = shift.RoomId,
+                    Start = start, End = start.AddMinutes(random.Next(2) == 0 ? 15 : 30),
+                    Type = Enum.GetValues<AppointmentType>()[random.Next(4)], Reason = reasons[random.Next(reasons.Length)],
+                };
+                db.Add(visit);
+                if (visit.End < now && random.Next(10) == 0) visit.MoveTo(AppointmentStatus.DidNotAttend, reception, start.AddMinutes(20));
+                else if (start < now.AddMinutes(10)) visit.MoveTo(AppointmentStatus.Arrived, reception, start.AddMinutes(-10));
+                if (visit.Status is AppointmentStatus.Arrived && visit.End < now.AddMinutes(-20))
+                {
+                    visit.MoveTo(AppointmentStatus.InConsultation, shift.UserId, start);
+                    visit.MoveTo(AppointmentStatus.Completed, shift.UserId, visit.End);
+                }
+            }
+        }
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Invented people. NHS numbers are from the 999 test range and phone numbers from the range reserved for fiction.</summary>

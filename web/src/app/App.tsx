@@ -7,6 +7,8 @@ import { ForgotPassword } from '../features/account/ForgotPassword';
 import { MyAccount } from '../features/account/MyAccount';
 import { ResetPassword } from '../features/account/ResetPassword';
 import { SignIn } from '../features/account/SignIn';
+import { Appointments } from '../features/appointments/Appointments';
+import { Queue } from '../features/appointments/Queue';
 import { Rota } from '../features/organisation/Rota';
 import { Sites } from '../features/organisation/Sites';
 import { Staff } from '../features/organisation/Staff';
@@ -14,6 +16,7 @@ import { Dashboard } from '../features/dashboard/Dashboard';
 import { Documents } from '../features/patients/Documents';
 import { EmergencyReview } from '../features/patients/EmergencyReview';
 import { History } from '../features/patients/History';
+import { PatientAppointments } from '../features/patients/PatientAppointments';
 import { PatientRecord } from '../features/patients/PatientRecord';
 import { PatientSearch } from '../features/patients/PatientSearch';
 import { RegisterPatient } from '../features/patients/RegisterPatient';
@@ -65,7 +68,14 @@ export function App() {
                   <Route path="history" element={<History />} />
                 </Route>
                 <Route path="documents" element={<Documents />} />
+                <Route element={<Needs permission="AppointmentsRead" />}>
+                  <Route path="appointments" element={<PatientAppointments />} />
+                </Route>
               </Route>
+            </Route>
+            <Route element={<Needs permission="AppointmentsRead" />}>
+              <Route path="/appointments" element={<Appointments />} />
+              <Route path="/queue" element={<Queue />} />
             </Route>
             <Route element={<Needs permission="DemographicsWrite" />}>
               <Route path="/patients/new" element={<RegisterPatient />} />

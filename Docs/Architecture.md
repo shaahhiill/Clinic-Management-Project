@@ -111,8 +111,8 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 ### Visits
 | Table | Key contents |
 |---|---|
-| `Appointment` | Patient, clinician, site, room, start, end, type, status, reason |
-| `AppointmentStatusHistory` | From, to, by, at, reason |
+| `Appointment` | Patient, clinician, site, room, start, end, type, status, reason, reason for booking outside the rota |
+| `AppointmentStatusChange` | From, to, by, at, reason |
 | `Consultation` | Appointment, patient, clinician, started, completed |
 | `VitalSet` | Blood pressure, pulse, temperature, breathing rate, oxygen, weight, height, taken by |
 | `ClinicalNote` | Consultation, type, structured sections, status, signed by, signed at |
@@ -170,7 +170,7 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 ## Sign-in and sessions
 
 - Cookie is HttpOnly, Secure and SameSite, and holds only a session reference
-- 15 minutes idle with a warning, 12 hours maximum
+- 15 minutes idle with a warning, 12 hours maximum. Screens that refresh themselves send `X-Clinic-Background`, which does not count as activity.
 - Lockout after repeated failures, and rate limits on sign-in and password reset
 - Cross-site request protection on every change, and a strict content security policy
 - Session data, clinical text and patient names are never written to application logs

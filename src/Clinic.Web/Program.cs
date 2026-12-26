@@ -5,6 +5,7 @@ using Clinic.Web.Data;
 using Clinic.Web.Features.Account;
 using Clinic.Web.Features.Organisation;
 using Clinic.Web.Features.Patients;
+using Clinic.Web.Features.Visits;
 using Clinic.Web.Messaging;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Authentication;
@@ -118,6 +119,7 @@ app.MapRota();
 app.MapPatients();
 app.MapPatientHistory();
 app.MapRecordAccess();
+app.MapAppointments();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

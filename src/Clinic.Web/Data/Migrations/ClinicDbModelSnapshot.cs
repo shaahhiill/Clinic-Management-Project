@@ -714,6 +714,137 @@ namespace Clinic.Web.Data.Migrations
                     b.ToTable("patient_document");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at");
+
+                    b.Property<Guid>("ClinicianId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinician_id");
+
+                    b.Property<DateTimeOffset>("End")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("end");
+
+                    b.Property<string>("OutsideRotaReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("outside_rota_reason");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("site_id");
+
+                    b.Property<DateTimeOffset>("Start")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("type");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_appointment");
+
+                    b.HasIndex("RoomId")
+                        .HasDatabaseName("ix_appointment_room_id");
+
+                    b.HasIndex("ClinicianId", "Start")
+                        .HasDatabaseName("ix_appointment_clinician_id_start");
+
+                    b.HasIndex("PatientId", "Start")
+                        .HasDatabaseName("ix_appointment_patient_id_start");
+
+                    b.HasIndex("SiteId", "Start")
+                        .HasDatabaseName("ix_appointment_site_id_start");
+
+                    b.ToTable("appointment", t =>
+                        {
+                            t.HasCheckConstraint("ck_appointment_times", "\"start\" < \"end\"");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.AppointmentStatusChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("appointment_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<string>("From")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("from");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("To")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("to");
+
+                    b.HasKey("Id")
+                        .HasName("pk_appointment_status_change");
+
+                    b.HasIndex("AppointmentId")
+                        .HasDatabaseName("ix_appointment_status_change_appointment_id");
+
+                    b.HasIndex("By")
+                        .HasDatabaseName("ix_appointment_status_change_by");
+
+                    b.ToTable("appointment_status_change");
+                });
+
             modelBuilder.Entity("Clinic.Web.Data.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1042,6 +1173,53 @@ namespace Clinic.Web.Data.Migrations
                         .HasConstraintName("fk_patient_document_patient_patient_id");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>
+                {
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_asp_net_users_clinician_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_patient_patient_id");
+
+                    b.HasOne("Clinic.Domain.Organisation.Room", null)
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_appointment_room_room_id");
+
+                    b.HasOne("Clinic.Domain.Organisation.Site", null)
+                        .WithMany()
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_site_site_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.AppointmentStatusChange", b =>
+                {
+                    b.HasOne("Clinic.Domain.Visits.Appointment", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_status_change_appointment_appointment_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("By")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_status_change_asp_net_users_by");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("Clinic.Web.Data.User", null)
@@ -1080,6 +1258,11 @@ namespace Clinic.Web.Data.Migrations
             modelBuilder.Entity("Clinic.Domain.Patients.Patient", b =>
                 {
                     b.Navigation("Allergies");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>
+                {
+                    b.Navigation("Changes");
                 });
 
             modelBuilder.Entity("Clinic.Web.Data.User", b =>

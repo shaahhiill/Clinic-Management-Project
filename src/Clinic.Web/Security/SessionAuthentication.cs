@@ -14,10 +14,13 @@ public sealed class SessionAuthentication(
 {
     public const string SchemeName = "Session";
 
+    /// <summary>Marks a request the screen makes by itself. It must not keep an unattended session alive.</summary>
+    public const string BackgroundHeader = "X-Clinic-Background";
+
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!Request.Cookies.TryGetValue(Sessions.CookieName, out var cookie)) return AuthenticateResult.NoResult();
-        if (await sessions.FindAsync(cookie, Context.RequestAborted) is not var (session, user))
+        if (await sessions.FindAsync(cookie, !Request.Headers.ContainsKey(BackgroundHeader), Context.RequestAborted) is not var (session, user))
             return AuthenticateResult.Fail("The session has ended.");
 
         current.Set(session, user.Role);
