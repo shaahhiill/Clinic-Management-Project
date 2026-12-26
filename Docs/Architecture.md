@@ -1,0 +1,184 @@
+# Architecture
+
+## Overview
+
+```
+Browser (React + Astryx)
+      |  HTTPS, same origin, cookie session
+ASP.NET Core application (C#)
+  |- Permission check      may this role do this?
+  |- Record access filter  may this person see this patient?
+  |- Feature code          validation and rules
+  |- Audit                 same transaction as the change
+      |
+PostgreSQL 18  (constraints, append-only triggers, row-level security)
+```
+
+One application, one database. Modules are folders, not services: a clinic group does not need the cost of running several.
+
+## Stack
+
+| Layer | Choice | Reason |
+|---|---|---|
+| Runtime | .NET 10 LTS | Supported until November 2028. .NET 11 is a short-term release. |
+| Web | ASP.NET Core minimal APIs | Part of the platform |
+| Data | EF Core 10, Npgsql | Schema and migrations in C# |
+| Database | PostgreSQL 18 | Exclusion constraints and row-level security |
+| Accounts | ASP.NET Core Identity | Tested password hashing, lockout and authenticator support |
+| Validation | Built-in .NET validation | No extra library needed |
+| PDF | QuestPDF | C# documents. Free only below a revenue limit, so check the licence before commercial use. |
+| Email | MailKit | Used only when a mail server is configured |
+| Background work | .NET hosted service | Reminders and expiry checks. No queue needed. |
+| Screens | React 19, TypeScript 5.9 strict, Vite | Astryx requires React 19. The API type generator supports TypeScript 5 only. |
+| Components | Astryx | See [Design.md](Design.md) |
+| Tests | xUnit, Playwright for .NET, axe | Tests stay in C# |
+
+## Folders
+
+```
+Clinic.sln
+src/
+  Clinic.Domain/       Entities and pure rules. No framework dependencies.
+  Clinic.Web/          The application
+    Features/<Module>/ Endpoints, requests, validation and queries
+    Data/              DbContext, configuration, migrations, seed
+    Security/          Permissions, record access, sessions, audit
+web/
+  src/app/             Shell, routing, session, shared states
+  src/features/        One folder per module
+  src/landing/         Public page
+  src/api/             Types generated from the C# API. Never edited by hand.
+tests/
+  Clinic.Tests/        Rules, permissions, database
+  Clinic.E2E/          Browser journeys, accessibility
+scripts/               Local setup and start
+Docs/
+```
+
+Interfaces exist only where something must be replaceable: `IMedicationSafetyProvider` and `IMessageSender`.
+
+## Request path
+
+1. The session cookie is checked against `UserSession`. Expired or revoked sessions are refused.
+2. The endpoint's declared permission is checked. An endpoint with none is refused, and a test fails the build.
+3. Input is validated. Problems are returned per field in the standard problem-details format.
+4. Patient data is always queried through one class, `Security/Records.cs`, which logs the view and applies the record rules in [Rules.md](Rules.md#who-can-open-a-patient-record).
+5. The change and its audit event are saved in one transaction. For a view, the audit event is saved before the data is returned.
+
+Records that do not exist and records the user may not open both return 404.
+
+## API conventions
+
+- Staff endpoints are under `/api/`, and patient endpoints under `/api/portal/`. A patient session cannot call the first, and a staff session cannot call the second.
+- URLs contain random IDs only. Patient searches are POST requests, so names do not reach URLs or access logs.
+- Lists are paged on the server.
+- A field left out of a request is an error. It never becomes a default value.
+- Edits send the row version they were based on. If someone else saved first, the user is told and nothing is overwritten.
+- Payments, prescription issue and stock movements carry a client-generated key, so a repeated click does not repeat the action.
+
+## Database
+
+UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store local date and time, so they stay correct when the clocks change. Money is `numeric(12,2)` in GBP.
+
+### Organisation
+| Table | Key contents |
+|---|---|
+| `Site` | Name, address, phone, active |
+| `Room` | Site, name, type, active |
+| `StaffSite` | Staff member and site |
+| `RotaShift` | Staff member, site, room, date, start, end |
+| `StaffAbsence` | Staff member, first and last day, type. Only rota managers see the type. |
+| `Setting` | Key, value, changed by, changed at |
+
+### Access
+| Table | Key contents |
+|---|---|
+| Identity tables | Users with name, role, job title, specialty and registration number; authenticator keys, recovery codes |
+| `UserSession` | User, created, last active, expires, revoked |
+| `PatientAccount` | One login linked to one patient, invited by, invitation expiry |
+| `CareAssignment` | Patient, doctor, type (assigned or cover), start, end |
+| `EmergencyAccess` | Patient, staff member, reason, granted, expires, reviewed by, outcome |
+| `AuditEvent` | Time, user, role, site, action, record type, record ID, patient ID, fields changed, session |
+
+### Patients
+| Table | Key contents |
+|---|---|
+| `Patient` | Clinic ID, optional NHS number, name, date of birth, sex, contact, address, next of kin, allergy status, active |
+| `Allergy` | Substance, reaction, severity, recorded by, and who ended it and why. Never edited. |
+| `MedicalHistoryEntry` | Condition, type, onset, status, notes |
+| `PatientDocument` | Category (clinical or administrative), file name, type, size, checksum, content |
+
+### Visits
+| Table | Key contents |
+|---|---|
+| `Appointment` | Patient, clinician, site, room, start, end, type, status, reason |
+| `AppointmentStatusHistory` | From, to, by, at, reason |
+| `Consultation` | Appointment, patient, clinician, started, completed |
+| `VitalSet` | Blood pressure, pulse, temperature, breathing rate, oxygen, weight, height, taken by |
+| `ClinicalNote` | Consultation, type, structured sections, status, signed by, signed at |
+| `NoteAmendment` | Note, text, reason, author, time |
+| `Diagnosis` | Consultation, description, optional code, certainty |
+| `TreatmentPlan` | Consultation, plan, patient advice |
+
+### Medicines and stock
+| Table | Key contents |
+|---|---|
+| `Medication` | Name, form, strength, allergy groups, sample-data flag |
+| `Prescription` | Patient, prescriber, consultation, status, issued, repeats allowed, review date |
+| `PrescriptionItem` | Medication, dose, frequency, route, duration, quantity, instructions |
+| `RepeatIssue` | Prescription, issue number, issued by, date |
+| `AllergyOverride` | Prescription item, allergy, reason, doctor, time |
+| `StockBatch` | Site, medication, batch number, expiry, quantity, reorder level |
+| `StockMovement` | Batch, type, quantity, reason, by, at |
+
+### Billing
+| Table | Key contents |
+|---|---|
+| `Service` | Code, name, price, VAT rate, active |
+| `Invoice` | Number, patient, site, status, issued, due, totals |
+| `InvoiceLine` | Description, quantity, unit price and VAT, copied when issued |
+| `Payment` | Invoice, amount, method, reference, received by, date |
+| `CreditNote` | Invoice, amount, reason, issued by |
+
+### Follow-up
+| Table | Key contents |
+|---|---|
+| `LabTest` | Name, unit, reference low and high, sample-data flag |
+| `LabOrder` | Patient, consultation, ordered by, priority, status |
+| `LabResult` | Order, test, value, range used, flag, reviewed by, released at |
+| `Referral` | Patient, specialty, destination, urgency, status, letter |
+| `FollowUp` | Patient, due date, reason, responsible person, status |
+| `Message` | Recipient, subject, body, status, attempts, error |
+
+### Protection inside the database
+
+| Rule | Mechanism |
+|---|---|
+| No overlapping appointments for a clinician or a room | Exclusion constraints covering active statuses |
+| No overlapping shifts for one person | Exclusion constraint |
+| Audit events cannot be changed or deleted | Trigger, plus no update or delete right for the application |
+| Signed notes and amendments cannot be changed | Trigger |
+| Issued invoice lines cannot be changed | Trigger |
+| Stock never below zero, payments above zero | Check constraints |
+| Records with dependants cannot be deleted | Restricting foreign keys |
+| A patient login reaches only its own rows | Row-level security |
+
+Three database users separate the risks: one owns the schema and runs migrations, one serves staff requests, and one serves patient requests under row-level security.
+
+Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps them under the same backup and access rules. Move them to object storage if total size becomes a problem.
+
+## Sign-in and sessions
+
+- Cookie is HttpOnly, Secure and SameSite, and holds only a session reference
+- 15 minutes idle with a warning, 12 hours maximum
+- Lockout after repeated failures, and rate limits on sign-in and password reset
+- Cross-site request protection on every change, and a strict content security policy
+- Session data, clinical text and patient names are never written to application logs
+
+## Local development
+
+The .NET 10 SDK and PostgreSQL 18 are installed for the current Windows user, outside the repo, with no administrator rights or Docker. `scripts/setup.ps1` prepares the database once. `scripts/dev.ps1` starts the database, the application and the screens (`-Seed` adds the demo data). Secrets come from .NET user secrets or environment variables, never from tracked files.
+
+## Decisions
+
+Reasons and dates are in [Memory.md](Memory.md#decisions).

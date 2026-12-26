@@ -1,0 +1,90 @@
+import { AppShell } from '@astryxdesign/core/AppShell';
+import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
+import { Selector } from '@astryxdesign/core/Selector';
+import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
+import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
+import { BuildingOffice2Icon, ShieldExclamationIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import type { ComponentType, SVGProps } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { IdleWarning } from './IdleWarning';
+import { setSite, useSite } from './site';
+import { signOut, useCan, useSession, type Permission } from './session';
+
+type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGElement>>; needs?: Permission };
+
+const sections: { title: string; links: NavLink[] }[] = [
+  { title: 'Work', links: [{ label: 'Home', to: '/', icon: HomeIcon }, { label: 'Patients', to: '/patients', icon: UserGroupIcon, needs: 'DemographicsRead' }] },
+  {
+    title: 'Organisation',
+    links: [
+      { label: 'Rota', to: '/rota', icon: CalendarDaysIcon, needs: 'OrganisationRead' },
+      { label: 'Staff', to: '/staff', icon: UsersIcon, needs: 'OrganisationRead' },
+      { label: 'Sites and rooms', to: '/sites', icon: BuildingOffice2Icon, needs: 'OrganisationRead' },
+    ],
+  },
+  {
+    title: 'Oversight',
+    links: [{ label: 'Emergency access', to: '/emergency-access', icon: ShieldExclamationIcon, needs: 'EmergencyAccessReview' }],
+  },
+];
+
+export function Shell() {
+  const { displayName, sites } = useSession();
+  const site = useSite();
+  const can = useCan();
+  const { pathname } = useLocation();
+  const isCurrent = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
+
+  return (
+    <AppShell
+      variant="section"
+      topNav={
+        <TopNav
+          label="Clinic"
+          heading={<TopNavHeading heading="Clinic" headingHref="/" />}
+          endContent={
+            <>
+              {sites.length > 1 && (
+                <Selector
+                  label="Site"
+                  isLabelHidden
+                  variant="ghost"
+                  options={sites.map((s) => ({ value: s.id, label: s.name }))}
+                  value={site!.id}
+                  onChange={setSite}
+                />
+              )}
+            <DropdownMenu
+              button={{ label: displayName!, variant: 'ghost' }}
+              alignment="end"
+              items={[
+                { label: 'My account', href: '/account' },
+                { label: 'Sign out', onClick: () => void signOut() },
+              ]}
+            />
+            </>
+          }
+        />
+      }
+      sideNav={
+        <SideNav collapsible>
+          {sections.map(({ title, links }) => {
+            const allowed = links.filter((l) => !l.needs || can(l.needs));
+            return (
+              allowed.length > 0 && (
+                <SideNavSection key={title} title={title}>
+                  {allowed.map(({ label, to, icon }) => (
+                    <SideNavItem key={to} label={label} href={to} icon={icon} isSelected={isCurrent(to)} />
+                  ))}
+                </SideNavSection>
+              )
+            );
+          })}
+        </SideNav>
+      }
+    >
+      <Outlet />
+      <IdleWarning />
+    </AppShell>
+  );
+}

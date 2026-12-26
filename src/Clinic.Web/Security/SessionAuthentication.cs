@@ -1,0 +1,27 @@
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Options;
+
+namespace Clinic.Web.Security;
+
+/// <summary>Turns the session cookie into the current user. The database is checked on every request,
+/// so revoking a session or deactivating a user takes effect immediately.</summary>
+public sealed class SessionAuthentication(
+    IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder,
+    Sessions sessions, CurrentUser current)
+    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+{
+    public const string SchemeName = "Session";
+
+    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        if (!Request.Cookies.TryGetValue(Sessions.CookieName, out var cookie)) return AuthenticateResult.NoResult();
+        if (await sessions.FindAsync(cookie, Context.RequestAborted) is not var (session, user))
+            return AuthenticateResult.Fail("The session has ended.");
+
+        current.Set(session, user.Role);
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())], SchemeName);
+        return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
+    }
+}

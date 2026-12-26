@@ -1,0 +1,72 @@
+# Memory
+
+What a person or assistant needs in order to continue the work. Read this first, then [Tasks.md](Tasks.md).
+
+## Current state
+
+**Updated:** 26 December 2026
+
+- Phase 1 is approved. Work is on the branch `rebuild`. Nothing has been pushed.
+- Steps 1 to 3 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history and documents.
+- Until step 4 adds bookings, a nurse can open records only through emergency access, and a doctor only through the care team or emergency access.
+- The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
+
+**Next step:** step 4 in [Tasks.md](Tasks.md): appointments and the waiting queue.
+
+## Decisions
+
+| Date | Decision | Reason |
+|---|---|---|
+| 26 Dec 2026 | C# is the predominant language | Project owner: it is the point of the project |
+| 26 Dec 2026 | ASP.NET Core and EF Core instead of Next.js and Prisma | Follows from the decision above |
+| 26 Dec 2026 | React with Vite for screens | Astryx requires React 19. A second server would duplicate security. |
+| 26 Dec 2026 | .NET 10, not 11 | Long-term support |
+| 26 Dec 2026 | PostgreSQL instead of MySQL | Requested in the brief. Can refuse overlapping bookings by itself. |
+| 26 Dec 2026 | Build everything new, with no data import | Project owner |
+| 26 Dec 2026 | UK defaults | Project owner |
+| 26 Dec 2026 | Several sites, one organisation | Project owner |
+| 26 Dec 2026 | Patients get a view-only login | Project owner |
+| 26 Dec 2026 | Doctors open only assigned, booked or covered patients, with emergency access | Project owner |
+| 26 Dec 2026 | Do not rewrite Git history to remove the exposed password | It would not undo the exposure and would break existing clones |
+| 26 Dec 2026 | Staff details are columns on the user, not a separate `StaffProfile` table | One person has one account, so a second table added a join and nothing else |
+| 26 Dec 2026 | Clashes are refused by database constraints and translated to words in `Conflicts.cs` | A check in code alone loses when two requests arrive together |
+| 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
+
+## Proposed values awaiting review
+
+These are defaults chosen during planning, not clinical or legal advice. They are marked **Proposed** in [Rules.md](Rules.md).
+
+- Booking access from 7 days before to 30 days after a visit
+- Emergency access for 4 hours
+- Nurse access based on today's visits and open tasks
+- Allergies visible to every role in the patient banner
+- Reception may book outside a shift with a reason
+
+## Known problems
+
+- A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
+- Browser tests (`tests/Clinic.E2E`) do not exist yet. They start with the core journey in step 7. Until then each screen is checked by hand in a browser.
+- `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
+- `/review-animations` and `/ask-emil` can be run only by the project owner.
+
+## Environment notes
+
+- Astryx reads typed dates by locale. `main.tsx` sets `en-GB`, so 3/4/1980 is 3 April. Do not remove it.
+- The content security policy allows one Astryx style block by its hash. If an upgrade changes it, the browser console shows the new hash. See `RequestProtection.cs`.
+- `npx astryx` takes up to 40 seconds to start here. The component docs are also in `web/node_modules/@astryxdesign/core/src/<Name>/<Name>.doc.mjs`.
+- Windows 10, no administrator rights, no Docker, no Python. Node 24 is available.
+- 7.8 GB of memory, so avoid running heavy tasks side by side.
+- `prisma` and `@prisma/client` are not used.
+- Keep ESLint at 9 until `eslint-plugin-jsx-a11y` supports a later version.
+- Keep TypeScript at 5.9 until `openapi-typescript` supports a later version.
+- A private copy of the approved plan is in `plans/`, which Git ignores.
+
+## Language split
+
+Measured after each module. Generated files are excluded.
+
+| Module | C# lines | TypeScript lines |
+|---|---|---|
+| 1. Foundation | 1,407 | 830 |
+| 2. Organisation | 2138 | 1549 |
+| 3. Patients | 3250 | 2572 |

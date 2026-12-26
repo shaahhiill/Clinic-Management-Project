@@ -1,0 +1,41 @@
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Clinic.Web.Data;
+
+/// <summary>Turns a refusal by the database into an answer the user can act on. The database is the last word on
+/// clashes, because two requests can both pass a check in code and only one can be saved.</summary>
+public sealed class Conflicts : IExceptionHandler
+{
+    private const string EditedMeanwhile =
+        "Someone else changed this while you were working on it. Nothing was saved. Reload to see their changes.";
+
+    private static readonly Dictionary<string, string> Messages = new()
+    {
+        ["email_index"] = "Someone already has an account with this email.",
+        ["user_name_index"] = "Someone already has an account with this email.",
+        ["ix_site_name"] = "There is already a site with this name.",
+        ["ix_room_site_id_name"] = "This site already has a room with this name.",
+        ["ix_patient_nhs_number"] = "Another patient already has this NHS number.",
+        ["ex_care_assignment_assigned"] = "Someone else has just assigned a doctor. Reload to see who.",
+        ["ex_rota_shift_person"] = "This person already has a shift that overlaps. Nothing was added.",
+        ["ex_staff_absence_person"] = "This person already has an absence that overlaps.",
+    };
+
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    {
+        var message = exception switch
+        {
+            DbUpdateConcurrencyException => EditedMeanwhile,
+            DbUpdateException { InnerException: PostgresException e } => For(e),
+            PostgresException e => For(e),
+            _ => null,
+        };
+        if (message is null) return false;
+        await Results.Problem(message, statusCode: StatusCodes.Status409Conflict).ExecuteAsync(httpContext);
+        return true;
+    }
+
+    private static string? For(PostgresException e) => e.ConstraintName is { } name ? Messages.GetValueOrDefault(name) : null;
+}

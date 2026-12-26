@@ -1,0 +1,147 @@
+# Rules
+
+Business, access, safety and coding rules. The rules marked **Proposed** are software defaults that a real clinic must review. They are not clinical guidance.
+
+## Permissions
+
+F = full, W = create and update, R = read, – = none
+
+| Area | Admin | Doctor | Nurse | Reception | Billing |
+|---|---|---|---|---|---|
+| Demographics | R | W | W | W | R |
+| Allergies | – | W | W | R | – |
+| History, clinical documents | – | W | W | – | – |
+| Administrative documents | – | R | R | W | R |
+| Appointments, queue | R | W | W | F | R |
+| Vitals | – | W | W | – | – |
+| Notes, diagnoses, plans | – | W, sign, amend own | R; own nursing notes | – | – |
+| Prescriptions | – | F | R | – | – |
+| Lab orders and results | – | F | W, no sign-off | – | – |
+| Referrals, follow-ups | – | F | W | R (dates only) | – |
+| Invoices, payments | R | – | – | R; take payment | F |
+| Service prices | F | – | – | – | W |
+| Pharmacy stock | R | R | W | – | – |
+| Staff, rooms, rotas | F | R | R | R | – |
+| Assigned doctor and cover | F | R | R | W | – |
+| Patient portal invitations | – | – | – | W | – |
+| Messages | R | W | W | W | W |
+| Reports | Operational, financial | Own clinical | Own site clinical | Appointments | Financial |
+| Settings, users, audit log | F | – | – | – | – |
+
+The patient banner (name, date of birth, IDs, allergies) appears on every patient screen for every role. Admin and billing therefore see allergies there, and no other clinical information. **Proposed**
+
+**Patients** can only read: their own details, allergies, appointments, prescriptions, invoices and released results. They cannot see clinical notes. Corrections go through reception.
+
+A person has one role. Someone who does two jobs needs a decision from the administrator about which role applies.
+
+## Who can open a patient record
+
+Permissions say what a role may do. These rules say to whom, and both must pass.
+
+| Who | Which records |
+|---|---|
+| Patient | Only the one linked to their login |
+| Doctor | Patients they are assigned to, are named cover for, or are booked to see. A booking gives access from 7 days before to 30 days after the visit. **Proposed** |
+| Nurse | Patients with a visit today or an open task at a site the nurse is assigned to. **Proposed** |
+| Reception, billing | Non-clinical parts of any record |
+| Admin | Demographics of any record |
+
+1. **Emergency access:** a doctor or nurse can open another record by entering a reason. Access lasts 4 hours, is logged, is visible on the record and waits for an administrator's review. **Proposed**
+2. A cancelled booking gives no access.
+3. A clinician who creates a record is asked to name the assigned doctor. Creating it gives no lasting access.
+4. Search results for a record the user cannot open show only name, date of birth and clinic ID, enough to identify the person and request access.
+5. A blocked record returns "not found" from a direct link.
+6. The rules apply equally to search, lists, exports, documents, the timeline and PDFs.
+
+## Sites
+
+- A patient has one record across the organisation.
+- Appointments, rooms, shifts, stock and invoices belong to one site.
+- Staff see operational data only for their assigned sites. Administrators see all sites.
+
+## Business rules
+
+### Patients
+- Required: first name, last name, date of birth, sex, and one way to make contact.
+- Date of birth cannot be in the future.
+- The NHS number is optional. If given, it must be unique, have 10 digits and pass its check digit.
+- Before saving, likely duplicates are shown, based on NHS number, or similar name with the same date of birth or phone. Staff may continue after confirming, and this is logged.
+- Allergy status is one of: not recorded, no known allergies, or a list. "Not recorded" is always shown and is never presented as "none".
+- Patients are deactivated, never deleted.
+
+### Appointments
+- Status changes allowed:
+
+```
+Scheduled -> Arrived -> In consultation -> Completed
+Scheduled -> Cancelled
+Scheduled -> Did not attend
+Arrived   -> Cancelled (left before being seen)
+```
+
+- A clinician or a room can have only one active appointment at a time, across all sites.
+- New appointments cannot start in the past and must fit the clinician's shift. Reception may book outside a shift with a reason. **Proposed**
+- Cancelling requires a reason and keeps the record.
+
+### Consultations and notes
+- A consultation starts from an arrived appointment.
+- Notes are draft, then signed. Only the author can sign or amend.
+- A signed note never changes. An amendment is added with its author, time and reason, and the original stays visible.
+- A consultation cannot be completed while its note is unsigned.
+- Vitals outside a possible range are refused as typing errors. No clinical interpretation is given.
+
+### Prescriptions
+- Only a doctor can prescribe.
+- If the allergy status is "not recorded", it must be recorded before issue.
+- A medicine matching a recorded allergy cannot be issued until the doctor enters a reason.
+- An issued prescription cannot be edited. It is cancelled and replaced.
+- Repeats stop at the allowed number or the review date, whichever comes first.
+
+### Billing
+- An invoice is draft, issued, part paid, paid or credited.
+- Prices are copied to the invoice when issued. Later price changes do not affect it.
+- Issued invoices are corrected by credit note, not edited.
+- A payment cannot be more than the balance.
+- VAT rate is set per service. The system does not decide whether a service is exempt.
+
+### Labs
+- Order steps: ordered, collected, resulted, reviewed, released.
+- A value is flagged low or high against the range stored with that result.
+- Only a doctor can review and release. Patients see released results only.
+
+### Stock
+- Stock changes only through a movement with a person and reason.
+- Quantity cannot go below zero. Expired batches cannot be issued.
+- The batch expiring soonest is suggested first.
+
+### Messages
+- Status is recorded, queued, sent or failed. "Sent" means the mail server accepted it.
+- Messages contain no clinical information. They ask the reader to sign in or call.
+
+## Clinical safety
+
+1. Patient name, date of birth, ID and allergies stay visible on every patient screen.
+2. No clinical rule, medicine interaction or lab range is invented and presented as real. Sample data is labelled "Sample data, not for clinical use" on screens and documents.
+3. Warnings use words and an icon as well as colour.
+4. If a safety check cannot run, the action stops with an explanation. A failed check is never treated as "no problem found".
+5. Clinical records are never silently deleted or overwritten.
+
+## Audit
+
+- Every view and change of a patient record is logged with person, role, time, action and patient.
+- Events name the fields changed, never the clinical values.
+- Sign-ins, failures, access refusals, exports, prints and emergency access are also logged.
+- The log is append-only and enforced by the database.
+
+## Coding rules
+
+1. Rules, permissions, calculations and documents are written in C#. TypeScript only displays and collects.
+2. Every endpoint declares its permission.
+3. Patient data is queried only through the shared access filter.
+4. Input is validated on the server, even when the screen also checks it.
+5. No secrets or real patient data in the repo. Test NHS numbers come from the 999 range, and phone numbers from the ranges reserved for fiction.
+6. Use what the platform, Astryx or an installed library provides before writing or adding anything.
+7. C# builds with nullable checks on and warnings as errors. TypeScript is strict, with no `any`.
+8. Every rule in this document has a test. Every endpoint is tested for every role.
+9. No placeholder buttons, invented figures or unfinished work shown as finished.
+10. Work is committed in small steps. Each finished module updates the documents in the same commit.

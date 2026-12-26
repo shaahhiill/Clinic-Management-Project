@@ -1,0 +1,151 @@
+using Clinic.Domain.Access;
+using Clinic.Domain.Organisation;
+using Clinic.Domain.Patients;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Clinic.Web.Data;
+
+/// <summary>Fictional data for development. Never runs outside the Development environment.</summary>
+public static class DemoSeed
+{
+    /// <summary>Published in the README on purpose. These accounts exist only in development databases.</summary>
+    public const string Password = "Clinic-Demo-2026";
+
+    public static readonly (string Email, string Name, Role Role)[] Staff =
+    [
+        ("admin@clinic.example", "Priya Raman", Role.Admin),
+        ("doctor@clinic.example", "Dr Tomasz Adler", Role.Doctor),
+        ("doctor2@clinic.example", "Dr Helen Osei", Role.Doctor),
+        ("nurse@clinic.example", "Marcus Bell", Role.Nurse),
+        ("reception@clinic.example", "Joanne Whitlock", Role.Receptionist),
+        ("billing@clinic.example", "Sunil Perera", Role.Billing),
+    ];
+
+    public static async Task RunAsync(IServiceProvider services)
+    {
+        if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment())
+            throw new InvalidOperationException("Demo data can only be added in the Development environment.");
+
+        var users = services.GetRequiredService<UserManager<User>>();
+        foreach (var (email, name, role) in Staff)
+        {
+            if (await users.FindByEmailAsync(email) is not null) continue;
+            var result = await users.CreateAsync(
+                new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = name, Role = role },
+                Password);
+            if (!result.Succeeded)
+                throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
+        }
+
+        var db = services.GetRequiredService<ClinicDb>();
+        if (!await db.Sites.AnyAsync()) await AddOrganisationAsync(db);
+        if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
+    }
+
+    /// <summary>Invented people. NHS numbers are from the 999 test range and phone numbers from the range reserved for fiction.</summary>
+    private static async Task AddPatientsAsync(ClinicDb db)
+    {
+        string[] first = ["Amara", "Daniel", "Sofia", "George", "Mei", "Callum", "Fatima", "Owen", "Ingrid", "Joseph", "Leila", "Arthur",
+            "Nadia", "Patrick", "Rosa", "Samuel", "Yasmin", "Edward", "Chloe", "Victor", "Hannah", "Ravi", "Beatrice", "Luca"];
+        string[] last = ["Okafor", "Hartley", "Marchetti", "Pemberton", "Lin", "Fraser", "Rahimi", "Prosser", "Dahl", "Mensah", "Haddad", "Winslow",
+            "Kowalska", "Doyle", "Santos", "Adeyemi", "Karim", "Thornbury", "Bennett", "Novak", "Sinclair", "Menon", "Ashdown", "Ferrari"];
+        string[] streets = ["Quay Road", "Linden Avenue", "Church Lane", "Station Terrace", "Orchard Close"];
+        (string Condition, int Year, ConditionStatus Status)[] conditions =
+            [("Asthma", 1998, ConditionStatus.Active), ("Hypertension", 2015, ConditionStatus.Active), ("Appendicectomy", 2009, ConditionStatus.Resolved),
+             ("Type 2 diabetes", 2018, ConditionStatus.Active), ("Fractured wrist", 2021, ConditionStatus.Resolved)];
+        (string Substance, string Reaction, Severity Severity)[] allergies =
+            [("Penicillin", "Anaphylaxis", Severity.Severe), ("Latex", "Contact rash", Severity.Mild), ("Ibuprofen", "Wheezing", Severity.Moderate)];
+
+        var random = new Random(2026); // Fixed, so every demo database is the same.
+        var doctors = await db.Users.Where(u => u.Role == Role.Doctor).OrderBy(u => u.Email).Select(u => u.Id).ToListAsync();
+        var (now, today) = (DateTimeOffset.UtcNow, DateOnly.FromDateTime(DateTime.Today));
+        for (var i = 0; i < first.Length; i++)
+        {
+            var patient = new Patient
+            {
+                FirstName = first[i], LastName = last[i], Sex = i % 2 == 0 ? Sex.Female : Sex.Male,
+                DateOfBirth = new DateOnly(1938 + random.Next(80), 1 + random.Next(12), 1 + random.Next(28)),
+                NhsNumber = i % 6 == 5 ? null : Enumerable.Range(0, 10).Select(d => NhsNumber.Parse($"99900{i:D4}{d}")).FirstOrDefault(n => n is not null),
+                Phone = $"07700 900{100 + i}", Email = $"{first[i]}.{last[i]}@example.com".ToLowerInvariant(),
+                Address = $"{1 + random.Next(90)} {streets[i % streets.Length]}, Bristol", NextOfKinName = $"{first[(i + 7) % 24]} {last[i]}",
+                NextOfKinPhone = $"07700 900{200 + i}", RegisteredAt = now.AddDays(-random.Next(30, 900)),
+            };
+            var doctor = doctors[i % doctors.Count];
+            db.Add(patient);
+            db.Add(new CareAssignment { PatientId = patient.Id, DoctorId = doctor, Role = CareRole.Assigned, From = today.AddDays(-400) });
+            // Some have allergies, some have none, and some have not been asked.
+            if (i % 3 == 0)
+            {
+                foreach (var a in allergies.Skip(i % 2).Take(1 + i % 4 / 2))
+                    patient.Add(new Allergy
+                    {
+                        PatientId = patient.Id, Substance = a.Substance, Reaction = a.Reaction, Severity = a.Severity,
+                        RecordedBy = doctor, RecordedAt = patient.RegisteredAt,
+                    });
+            }
+            else if (i % 3 == 1) patient.RecordNoKnownAllergies();
+            foreach (var c in conditions.Skip(i % 5).Take(i % 3))
+                db.Add(new MedicalHistoryEntry
+                {
+                    PatientId = patient.Id, Condition = c.Condition, OnsetYear = c.Year, Status = c.Status, RecordedBy = doctor, RecordedAt = patient.RegisteredAt,
+                });
+        }
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Two sites, their rooms, and a rota from last month to two months ahead.</summary>
+    private static async Task AddOrganisationAsync(ClinicDb db)
+    {
+        // Phone numbers are from the ranges Ofcom reserves for fiction.
+        var harbour = new Site { Name = "Harbour Street", Address = "14 Harbour Street, Bristol, BS1 0AA", Phone = "0117 496 0110" };
+        var millbrook = new Site { Name = "Millbrook", Address = "3 Mill Lane, Bath, BA1 0AA", Phone = "0117 496 0145" };
+        Room Add(Site site, string name, RoomType type)
+        {
+            var room = new Room { SiteId = site.Id, Name = name, Type = type };
+            site.Rooms.Add(room);
+            return room;
+        }
+        var room1 = Add(harbour, "Room 1", RoomType.Consulting);
+        var room2 = Add(harbour, "Room 2", RoomType.Consulting);
+        var treatment = Add(harbour, "Treatment room", RoomType.Treatment);
+        var surgery = Add(millbrook, "Surgery", RoomType.Consulting);
+        Add(millbrook, "Treatment room", RoomType.Treatment);
+        db.AddRange(harbour, millbrook);
+
+        var people = await db.Users.ToDictionaryAsync(u => u.Email!);
+        void Describe(string email, string title, string? specialty, string? registration, params Site[] sites)
+        {
+            var user = people[email];
+            (user.JobTitle, user.Specialty, user.RegistrationNumber) = (title, specialty, registration);
+            db.AddRange(sites.Select(s => new StaffSite { UserId = user.Id, SiteId = s.Id }));
+        }
+        Describe("doctor@clinic.example", "GP partner", "General practice", "DEMO-1001", harbour, millbrook);
+        Describe("doctor2@clinic.example", "Salaried GP", "Dermatology", "DEMO-1002", harbour);
+        Describe("nurse@clinic.example", "Practice nurse", null, "DEMO-2001", harbour);
+        Describe("reception@clinic.example", "Reception lead", null, null, harbour, millbrook);
+        Describe("billing@clinic.example", "Finance officer", null, null, harbour, millbrook);
+        Describe("admin@clinic.example", "Practice manager", null, null);
+
+        void Shift(string email, Site site, Room room, DateOnly date, int start, int end) => db.Add(new RotaShift
+        {
+            UserId = people[email].Id, SiteId = site.Id, RoomId = room.Id, Date = date, Start = new(start, 0), End = new(end, 0),
+        });
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        for (var day = today.AddDays(-30); day <= today.AddDays(60); day = day.AddDays(1))
+        {
+            // Weekdays, plus every day in the first week so that a demo always has a clinic running.
+            var isOpen = day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) || (day >= today && day < today.AddDays(7));
+            if (!isOpen) continue;
+            if (day.DayOfWeek is DayOfWeek.Thursday) Shift("doctor@clinic.example", millbrook, surgery, day, 9, 17);
+            else Shift("doctor@clinic.example", harbour, room1, day, 9, 17);
+            if (day.DayOfWeek is not DayOfWeek.Friday) Shift("doctor2@clinic.example", harbour, room2, day, 10, 18);
+            Shift("nurse@clinic.example", harbour, treatment, day, 8, 16);
+        }
+        db.Add(new StaffAbsence
+        {
+            UserId = people["doctor2@clinic.example"].Id, From = today.AddDays(10), To = today.AddDays(14), Type = AbsenceType.AnnualLeave,
+        });
+        await db.SaveChangesAsync();
+    }
+}
