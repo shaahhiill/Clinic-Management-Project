@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Account;
 using Clinic.Web.Features.Organisation;
+using Clinic.Web.Features.Patients;
 using Clinic.Web.Messaging;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Authentication;
@@ -22,6 +23,7 @@ services.AddSingleton(TimeProvider.System);
 services.AddHttpContextAccessor();
 services.AddScoped<CurrentUser>();
 services.AddScoped<Sessions>();
+services.AddScoped<Records>();
 services.AddDbContext<ClinicDb>((sp, o) =>
     o.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString(connectionName)));
 
@@ -113,6 +115,9 @@ app.MapAccount();
 app.MapSites();
 app.MapStaff();
 app.MapRota();
+app.MapPatients();
+app.MapPatientHistory();
+app.MapRecordAccess();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

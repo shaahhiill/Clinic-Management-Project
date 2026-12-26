@@ -34,4 +34,7 @@ public static class AuditActions
     public const string Updated = "updated";
     public const string Deleted = "deleted";
     public const string Viewed = "viewed";
+    public const string RecordRefused = "record-refused";
+    public const string Searched = "searched";
+    public const string DuplicateDismissed = "duplicate-dismissed";
 }

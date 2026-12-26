@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
+using Clinic.Domain.Patients;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +22,11 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<StaffSite> StaffSites => Set<StaffSite>();
     public DbSet<RotaShift> Shifts => Set<RotaShift>();
+    public DbSet<Patient> Patients => Set<Patient>();
+    public DbSet<MedicalHistoryEntry> MedicalHistory => Set<MedicalHistoryEntry>();
+    public DbSet<PatientDocument> Documents => Set<PatientDocument>();
+    public DbSet<CareAssignment> CareAssignments => Set<CareAssignment>();
+    public DbSet<EmergencyAccess> EmergencyAccess => Set<EmergencyAccess>();
     public DbSet<StaffAbsence> Absences => Set<StaffAbsence>();
 
     /// <summary>Saving fails with a conflict if the record has changed since the version the user was editing.</summary>
@@ -112,6 +118,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         });
 
         OrganisationModel.Configure(builder);
+        PatientModel.Configure(builder);
 
         foreach (var entity in builder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersioned))).ToList())
             builder.Entity(entity.ClrType).Property(nameof(IVersioned.Version)).IsRowVersion();

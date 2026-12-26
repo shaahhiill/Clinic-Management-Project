@@ -3,6 +3,7 @@ using Clinic.Domain.Access;
 using Clinic.Tests.Support;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -66,7 +67,10 @@ public sealed class EndpointTests(ClinicApp app) : IClassFixture<ClinicApp>
                 if (permitted) continue;
 
                 using var request = new HttpRequestMessage(new HttpMethod(method), path);
-                if (method is not "GET") request.Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+                if (method is not "GET")
+                    request.Content = endpoint.Metadata.GetMetadata<IAcceptsMetadata>()?.ContentTypes.Contains("multipart/form-data") is true
+                        ? new MultipartFormDataContent { { new ByteArrayContent([1]), "file", "x" } }
+                        : new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
                 using var response = await client.SendAsync(request, ct);
                 var expected = stage is null ? HttpStatusCode.Unauthorized : HttpStatusCode.Forbidden;
                 if (response.StatusCode != expected) wrong.Add($"{method} {path} as {name}: {(int)response.StatusCode}");

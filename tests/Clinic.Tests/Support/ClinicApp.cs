@@ -1,5 +1,6 @@
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
+using Clinic.Domain.Patients;
 using Clinic.Web.Data;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Hosting;
@@ -104,6 +105,25 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
         });
         return user;
     }
+
+    public async Task<Patient> AddPatientAsync(User? doctor = null, string last = "Example")
+    {
+        var patient = new Patient
+        {
+            FirstName = "Test", LastName = last, DateOfBirth = new(1980, 5, 17), Sex = Sex.Female, Phone = "0117 496 0999",
+            RegisteredAt = Clock.GetUtcNow(),
+        };
+        await WithDbAsync(async db =>
+        {
+            db.Add(patient);
+            if (doctor is not null)
+                db.Add(new CareAssignment { PatientId = patient.Id, DoctorId = doctor.Id, Role = CareRole.Assigned, From = Today.AddDays(-30) });
+            await db.SaveChangesAsync();
+        });
+        return patient;
+    }
+
+    public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Clock.GetUtcNow(), "Europe/London").DateTime);
 
     /// <summary>A client with an active session, without going through the sign-in screens.</summary>
     public async Task<HttpClient> SignedInAsync(User user, SessionStage stage = SessionStage.Active)
