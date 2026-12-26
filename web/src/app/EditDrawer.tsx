@@ -10,7 +10,7 @@ import { SaveError } from './states';
 /** Saves, refreshes the lists that changed, says so, and moves on. */
 export function useSave<T>(
   save: () => Promise<T>,
-  { refresh, message, onDone }: { refresh: string[]; message: string; onDone?: (result: T) => void },
+  { refresh, message, onDone }: { refresh: string[]; message?: string; onDone?: (result: T) => void },
 ) {
   const client = useQueryClient();
   const toast = useToast();
@@ -18,7 +18,7 @@ export function useSave<T>(
     mutationFn: save,
     onSuccess: async (result) => {
       await Promise.all(refresh.map((key) => client.invalidateQueries({ queryKey: [key] })));
-      toast({ body: message });
+      if (message) toast({ body: message });
       onDone?.(result);
     },
   });

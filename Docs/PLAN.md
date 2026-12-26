@@ -1,6 +1,6 @@
 # Rebuild plan
 
-**Status:** Phase 1 approved on 26 December 2026. Steps 1 and 2 are done. Step 3 (patients) is next.
+**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 3 are done. Step 4 (appointments) is next.
 
 The old WinForms program is replaced by a web application whose server, rules, data access, documents and tests are written in C#. React is used only for the screens.
 
@@ -37,7 +37,7 @@ A module is finished only when its database, server, screens, tests and document
 | 0 | Phase 1 documents | – | Done |
 | 1 | Foundation: tools, schema, sign-in, roles, audit, seed, app shell | 0 | Done |
 | 2 | Sites, staff, rooms, rotas | 1 | Done |
-| 3 | Patients and record access | 2 | Not started |
+| 3 | Patients and record access | 2 | Done |
 | 4 | Appointments and waiting queue | 3 | Not started |
 | 5 | Consultations | 4 | Not started |
 | 6 | Prescriptions | 5 | Not started |

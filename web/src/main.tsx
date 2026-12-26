@@ -2,6 +2,7 @@ import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/fonts.css';
 import './themes/clinic/clinic.css';
+import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -37,15 +38,18 @@ function AppLink({ href, to, ...props }: ComponentProps<'a'> & { to?: string }) 
 
 function Root() {
   return (
-    <Theme theme={clinicTheme} mode={useMode()}>
-      <LinkProvider component={AppLink}>
-        <QueryClientProvider client={queries}>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </QueryClientProvider>
-      </LinkProvider>
-    </Theme>
+    // The locale also decides how typed dates are read. In British English 3/4/1980 is 3 April.
+    <InternationalizationProvider locale="en-GB">
+      <Theme theme={clinicTheme} mode={useMode()}>
+        <LinkProvider component={AppLink}>
+          <QueryClientProvider client={queries}>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </QueryClientProvider>
+        </LinkProvider>
+      </Theme>
+    </InternationalizationProvider>
   );
 }
 

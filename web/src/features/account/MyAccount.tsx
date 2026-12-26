@@ -2,12 +2,12 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { VStack } from '@astryxdesign/core/Layout';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Heading, Text } from '@astryxdesign/core/Text';
+import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useMutation } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { api, call } from '../../api/client';
-import { Page } from '../../app/Page';
+import { Page, Part } from '../../app/Page';
 import { useSession } from '../../app/session';
 import { fieldStatus } from '../../app/states';
 import { setMode, useMode, type Mode } from '../../app/theme';
@@ -51,13 +51,6 @@ export function MyAccount() {
     </Page>
   );
 }
-
-const Part = ({ title, children }: { title: string; children: ReactNode }) => (
-  <VStack gap={3} as="section">
-    <Heading level={2}>{title}</Heading>
-    {children}
-  </VStack>
-);
 
 function ChangePassword() {
   const [currentPassword, setCurrentPassword] = useState('');

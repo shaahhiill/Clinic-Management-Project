@@ -3,7 +3,7 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { BuildingOffice2Icon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { BuildingOffice2Icon, ShieldExclamationIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import type { ComponentType, SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
@@ -13,7 +13,7 @@ import { signOut, useCan, useSession, type Permission } from './session';
 type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGElement>>; needs?: Permission };
 
 const sections: { title: string; links: NavLink[] }[] = [
-  { title: 'Work', links: [{ label: 'Home', to: '/', icon: HomeIcon }] },
+  { title: 'Work', links: [{ label: 'Home', to: '/', icon: HomeIcon }, { label: 'Patients', to: '/patients', icon: UserGroupIcon, needs: 'DemographicsRead' }] },
   {
     title: 'Organisation',
     links: [
@@ -21,6 +21,10 @@ const sections: { title: string; links: NavLink[] }[] = [
       { label: 'Staff', to: '/staff', icon: UsersIcon, needs: 'OrganisationRead' },
       { label: 'Sites and rooms', to: '/sites', icon: BuildingOffice2Icon, needs: 'OrganisationRead' },
     ],
+  },
+  {
+    title: 'Oversight',
+    links: [{ label: 'Emergency access', to: '/emergency-access', icon: ShieldExclamationIcon, needs: 'EmergencyAccessReview' }],
   },
 ];
 
@@ -79,7 +83,7 @@ export function Shell() {
         </SideNav>
       }
     >
-      <Outlet key={pathname} />
+      <Outlet />
       <IdleWarning />
     </AppShell>
   );

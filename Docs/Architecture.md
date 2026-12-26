@@ -62,7 +62,7 @@ Interfaces exist only where something must be replaceable: `IMedicationSafetyPro
 1. The session cookie is checked against `UserSession`. Expired or revoked sessions are refused.
 2. The endpoint's declared permission is checked. An endpoint with none is refused, and a test fails the build.
 3. Input is validated. Problems are returned per field in the standard problem-details format.
-4. Patient data is always queried through one access filter, which applies the record rules in [Rules.md](Rules.md#who-can-open-a-patient-record).
+4. Patient data is always queried through one class, `Security/Records.cs`, which logs the view and applies the record rules in [Rules.md](Rules.md#who-can-open-a-patient-record).
 5. The change and its audit event are saved in one transaction. For a view, the audit event is saved before the data is returned.
 
 Records that do not exist and records the user may not open both return 404.
@@ -104,7 +104,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | Table | Key contents |
 |---|---|
 | `Patient` | Clinic ID, optional NHS number, name, date of birth, sex, contact, address, next of kin, allergy status, active |
-| `Allergy` | Substance, medication link, reaction, severity, status, recorded by |
+| `Allergy` | Substance, reaction, severity, recorded by, and who ended it and why. Never edited. |
 | `MedicalHistoryEntry` | Condition, type, onset, status, notes |
 | `PatientDocument` | Category (clinical or administrative), file name, type, size, checksum, content |
 
