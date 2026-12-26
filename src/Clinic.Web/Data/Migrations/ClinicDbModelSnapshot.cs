@@ -845,6 +845,314 @@ namespace Clinic.Web.Data.Migrations
                     b.ToTable("appointment_status_change");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Visits.ClinicalNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Advice")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("advice");
+
+                    b.Property<string>("Assessment")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("assessment");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<Guid>("ConsultationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("consultation_id");
+
+                    b.Property<string>("Examination")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("examination");
+
+                    b.Property<string>("History")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("history");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Plan")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("plan");
+
+                    b.Property<DateTimeOffset?>("SignedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("signed_at");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clinical_note");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_clinical_note_author_id");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_clinical_note_patient_id");
+
+                    b.HasIndex("ConsultationId", "AuthorId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clinical_note_consultation_id_author_id");
+
+                    b.ToTable("clinical_note");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.Consultation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("appointment_id");
+
+                    b.Property<Guid>("ClinicianId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinician_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_consultation");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_consultation_appointment_id");
+
+                    b.HasIndex("ClinicianId")
+                        .HasDatabaseName("ix_consultation_clinician_id");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_consultation_patient_id");
+
+                    b.ToTable("consultation");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.Diagnosis", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Certainty")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("certainty");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("ConsultationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("consultation_id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_diagnosis");
+
+                    b.HasIndex("ConsultationId")
+                        .HasDatabaseName("ix_diagnosis_consultation_id");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_diagnosis_patient_id");
+
+                    b.ToTable("diagnosis");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.NoteAmendment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<Guid>("NoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("note_id");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_note_amendment");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_note_amendment_author_id");
+
+                    b.HasIndex("NoteId")
+                        .HasDatabaseName("ix_note_amendment_note_id");
+
+                    b.ToTable("note_amendment");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.VitalSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AppointmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("appointment_id");
+
+                    b.Property<int?>("BreathingRate")
+                        .HasColumnType("integer")
+                        .HasColumnName("breathing_rate");
+
+                    b.Property<int?>("Diastolic")
+                        .HasColumnType("integer")
+                        .HasColumnName("diastolic");
+
+                    b.Property<decimal?>("HeightCm")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)")
+                        .HasColumnName("height_cm");
+
+                    b.Property<int?>("OxygenSaturation")
+                        .HasColumnType("integer")
+                        .HasColumnName("oxygen_saturation");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<int?>("Pulse")
+                        .HasColumnType("integer")
+                        .HasColumnName("pulse");
+
+                    b.Property<int?>("Systolic")
+                        .HasColumnType("integer")
+                        .HasColumnName("systolic");
+
+                    b.Property<DateTimeOffset>("TakenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("taken_at");
+
+                    b.Property<Guid>("TakenBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("taken_by");
+
+                    b.Property<decimal?>("Temperature")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)")
+                        .HasColumnName("temperature");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)")
+                        .HasColumnName("weight_kg");
+
+                    b.Property<DateTimeOffset?>("WithdrawnAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("withdrawn_at");
+
+                    b.Property<Guid?>("WithdrawnBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("withdrawn_by");
+
+                    b.Property<string>("WithdrawnReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("withdrawn_reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vital_set");
+
+                    b.HasIndex("AppointmentId")
+                        .HasDatabaseName("ix_vital_set_appointment_id");
+
+                    b.HasIndex("TakenBy")
+                        .HasDatabaseName("ix_vital_set_taken_by");
+
+                    b.HasIndex("PatientId", "TakenAt")
+                        .HasDatabaseName("ix_vital_set_patient_id_taken_at");
+
+                    b.ToTable("vital_set");
+                });
+
             modelBuilder.Entity("Clinic.Web.Data.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1220,6 +1528,111 @@ namespace Clinic.Web.Data.Migrations
                         .HasConstraintName("fk_appointment_status_change_asp_net_users_by");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Visits.ClinicalNote", b =>
+                {
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clinical_note_asp_net_users_author_id");
+
+                    b.HasOne("Clinic.Domain.Visits.Consultation", null)
+                        .WithMany("Notes")
+                        .HasForeignKey("ConsultationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clinical_note_consultations_consultation_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clinical_note_patient_patient_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.Consultation", b =>
+                {
+                    b.HasOne("Clinic.Domain.Visits.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_consultation_appointment_appointment_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_consultation_asp_net_users_clinician_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_consultation_patient_patient_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.Diagnosis", b =>
+                {
+                    b.HasOne("Clinic.Domain.Visits.Consultation", null)
+                        .WithMany("Diagnoses")
+                        .HasForeignKey("ConsultationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_diagnosis_consultation_consultation_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_diagnosis_patient_patient_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.NoteAmendment", b =>
+                {
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_note_amendment_asp_net_users_author_id");
+
+                    b.HasOne("Clinic.Domain.Visits.ClinicalNote", null)
+                        .WithMany("Amendments")
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_note_amendment_clinical_note_note_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.VitalSet", b =>
+                {
+                    b.HasOne("Clinic.Domain.Visits.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_vital_set_appointment_appointment_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_vital_set_patient_patient_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("TakenBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_vital_set_asp_net_users_taken_by");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("Clinic.Web.Data.User", null)
@@ -1263,6 +1676,18 @@ namespace Clinic.Web.Data.Migrations
             modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>
                 {
                     b.Navigation("Changes");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.ClinicalNote", b =>
+                {
+                    b.Navigation("Amendments");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Visits.Consultation", b =>
+                {
+                    b.Navigation("Diagnoses");
+
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("Clinic.Web.Data.User", b =>

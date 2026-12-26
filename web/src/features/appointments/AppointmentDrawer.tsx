@@ -12,6 +12,7 @@ import { showDate, showDay, showTime, showWhen, today, type ISODate } from '../.
 import { EditDrawer, useSave } from '../../app/EditDrawer';
 import { useCan } from '../../app/session';
 import { fieldStatus, Loaded, SaveError } from '../../app/states';
+import { StartConsultation } from '../consultations/StartConsultation';
 import { useSites } from '../organisation/queries';
 import { statusWords, typeWords } from './queries';
 import { newSlot, SlotFields, toRequest } from './SlotFields';
@@ -77,6 +78,7 @@ function Body({ details, onDo }: { details: Details; onDo: (what: 'move' | 'canc
       </MetadataList>
       <SaveError error={arrive.error ?? missed.error} />
       <HStack gap={2} wrap="wrap">
+        <StartConsultation visit={a} />
         {canChange && isBooked && isToday && <Button variant="primary" label="Check in" isLoading={arrive.isPending} onClick={() => arrive.mutate()} />}
         {a.canOpen && can('DemographicsRead') && <Button label="Open record" href={`/patients/${a.patientId}`} />}
         {canChange && isBooked && <Button label="Move" onClick={() => onDo('move')} />}

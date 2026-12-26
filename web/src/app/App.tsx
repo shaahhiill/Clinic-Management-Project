@@ -9,6 +9,8 @@ import { ResetPassword } from '../features/account/ResetPassword';
 import { SignIn } from '../features/account/SignIn';
 import { Appointments } from '../features/appointments/Appointments';
 import { Queue } from '../features/appointments/Queue';
+import { Consultation } from '../features/consultations/Consultation';
+import { Timeline } from '../features/consultations/Timeline';
 import { Rota } from '../features/organisation/Rota';
 import { Sites } from '../features/organisation/Sites';
 import { Staff } from '../features/organisation/Staff';
@@ -67,11 +69,17 @@ export function App() {
                 <Route element={<Needs permission="ClinicalHistoryRead" />}>
                   <Route path="history" element={<History />} />
                 </Route>
+                <Route element={<Needs permission="NotesRead" />}>
+                  <Route path="timeline" element={<Timeline />} />
+                </Route>
                 <Route path="documents" element={<Documents />} />
                 <Route element={<Needs permission="AppointmentsRead" />}>
                   <Route path="appointments" element={<PatientAppointments />} />
                 </Route>
               </Route>
+            </Route>
+            <Route element={<Needs permission="NotesRead" />}>
+              <Route path="/consultations/:consultationId" element={<Consultation />} />
             </Route>
             <Route element={<Needs permission="AppointmentsRead" />}>
               <Route path="/appointments" element={<Appointments />} />

@@ -29,6 +29,10 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<CareAssignment> CareAssignments => Set<CareAssignment>();
     public DbSet<EmergencyAccess> EmergencyAccess => Set<EmergencyAccess>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<Consultation> Consultations => Set<Consultation>();
+    public DbSet<ClinicalNote> Notes => Set<ClinicalNote>();
+    public DbSet<Diagnosis> Diagnoses => Set<Diagnosis>();
+    public DbSet<VitalSet> Vitals => Set<VitalSet>();
     public DbSet<StaffAbsence> Absences => Set<StaffAbsence>();
 
     /// <summary>Saving fails with a conflict if the record has changed since the version the user was editing.</summary>

@@ -55,10 +55,10 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 5. Consultations
 
-- [ ] Vitals
-- [ ] Notes: draft, sign, amend
-- [ ] Diagnoses and treatment plan
-- [ ] Patient timeline
+- [x] Vitals
+- [x] Notes: draft, sign, amend
+- [x] Diagnoses and treatment plan
+- [x] Patient timeline
 
 ## 6. Prescriptions
 
