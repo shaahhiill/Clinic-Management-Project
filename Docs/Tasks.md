@@ -32,9 +32,9 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 2. Sites, staff, rooms, rotas
 
-- [ ] Sites and rooms
-- [ ] Staff profiles and site assignments
-- [ ] Shifts and absences
+- [x] Sites and rooms
+- [x] Staff profiles and site assignments
+- [x] Shifts and absences
 
 ## 3. Patients
 

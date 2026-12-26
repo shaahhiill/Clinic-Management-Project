@@ -139,6 +139,15 @@ public sealed class OrganisationTests(ClinicApp app) : IClassFixture<ClinicApp>
     }
 
     [Fact]
+    public async Task Leaving_out_the_role_does_not_create_an_administrator()
+    {
+        var response = await (await Admin()).PostAsJsonAsync("/api/staff",
+            new { name = "Sam", email = "left-out@clinic.example", siteIds = Array.Empty<Guid>(), isActive = true }, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(await app.QueryAsync(db => db.Users.AnyAsync(u => u.Email == "left-out@clinic.example", Ct)));
+    }
+
+    [Fact]
     public async Task Changing_a_role_or_closing_an_account_ends_its_sessions()
     {
         var site = await app.AddSiteAsync();

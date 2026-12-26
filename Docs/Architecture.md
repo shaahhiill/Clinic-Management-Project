@@ -72,6 +72,7 @@ Records that do not exist and records the user may not open both return 404.
 - Staff endpoints are under `/api/`, and patient endpoints under `/api/portal/`. A patient session cannot call the first, and a staff session cannot call the second.
 - URLs contain random IDs only. Patient searches are POST requests, so names do not reach URLs or access logs.
 - Lists are paged on the server.
+- A field left out of a request is an error. It never becomes a default value.
 - Edits send the row version they were based on. If someone else saved first, the user is told and nothing is overwritten.
 - Payments, prescription issue and stock movements carry a client-generated key, so a repeated click does not repeat the action.
 
@@ -84,16 +85,15 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 |---|---|
 | `Site` | Name, address, phone, active |
 | `Room` | Site, name, type, active |
-| `StaffProfile` | User, name, title, specialty, professional registration number |
 | `StaffSite` | Staff member and site |
 | `RotaShift` | Staff member, site, room, date, start, end |
-| `StaffAbsence` | Staff member, start, end, type |
+| `StaffAbsence` | Staff member, first and last day, type. Only rota managers see the type. |
 | `Setting` | Key, value, changed by, changed at |
 
 ### Access
 | Table | Key contents |
 |---|---|
-| Identity tables | Users, roles, authenticator keys, recovery codes |
+| Identity tables | Users with name, role, job title, specialty and registration number; authenticator keys, recovery codes |
 | `UserSession` | User, created, last active, expires, revoked |
 | `PatientAccount` | One login linked to one patient, invited by, invitation expiry |
 | `CareAssignment` | Patient, doctor, type (assigned or cover), start, end |
