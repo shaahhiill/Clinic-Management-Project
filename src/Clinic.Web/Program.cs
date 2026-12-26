@@ -67,7 +67,13 @@ services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
     o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    // A field left out must be an error. Otherwise it silently becomes the first or zero value,
+    // and the first role is administrator.
+    o.SerializerOptions.RespectRequiredConstructorParameters = true;
+    o.SerializerOptions.RespectNullableAnnotations = true;
 });
+// Development would otherwise turn an unreadable request into a server error.
+services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
 services.AddValidation();
 services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
 {

@@ -40,6 +40,9 @@ export async function call<T>(request: Promise<{ data?: T; error?: unknown; resp
   const fields = Object.fromEntries(Object.entries(problem.errors ?? {}).map(([k, v]) => [k, v.join(' ')]));
   const message = problem.errors
     ? 'Check the highlighted fields.'
-    : (problem.detail ?? 'Something went wrong on the server. Nothing was changed.');
+    : (problem.detail ??
+      (response.status === 400
+        ? 'Something is missing. Complete the form and try again.'
+        : 'Something went wrong on the server. Nothing was changed.'));
   throw new ApiError(response.status, message, fields);
 }

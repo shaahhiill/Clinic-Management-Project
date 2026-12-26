@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 26 December 2026
 
 - Phase 1 is approved. Work is on the branch `rebuild`. Nothing has been pushed.
-- Step 1 (foundation) is done: sign-in, roles, sessions, audit log, theme and app shell.
+- Steps 1 and 2 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff accounts and rota.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 2 in [Tasks.md](Tasks.md): sites, staff, rooms and rotas.
+**Next step:** step 3 in [Tasks.md](Tasks.md): patients and record access.
 
 ## Decisions
 
@@ -27,6 +27,8 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 26 Dec 2026 | Patients get a view-only login | Project owner |
 | 26 Dec 2026 | Doctors open only assigned, booked or covered patients, with emergency access | Project owner |
 | 26 Dec 2026 | Do not rewrite Git history to remove the exposed password | It would not undo the exposure and would break existing clones |
+| 26 Dec 2026 | Staff details are columns on the user, not a separate `StaffProfile` table | One person has one account, so a second table added a join and nothing else |
+| 26 Dec 2026 | Clashes are refused by database constraints and translated to words in `Conflicts.cs` | A check in code alone loses when two requests arrive together |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
 ## Proposed values awaiting review
@@ -64,3 +66,4 @@ Measured after each module. Generated files are excluded.
 | Module | C# lines | TypeScript lines |
 |---|---|---|
 | 1. Foundation | 1,407 | 830 |
+| 2. Organisation | 2138 | 1549 |

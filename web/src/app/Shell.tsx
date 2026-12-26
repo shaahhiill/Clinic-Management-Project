@@ -1,21 +1,32 @@
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
+import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { HomeIcon } from '@heroicons/react/24/outline';
+import { BuildingOffice2Icon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import type { ComponentType, SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
+import { setSite, useSite } from './site';
 import { signOut, useCan, useSession, type Permission } from './session';
 
 type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGElement>>; needs?: Permission };
 
 const sections: { title: string; links: NavLink[] }[] = [
   { title: 'Work', links: [{ label: 'Home', to: '/', icon: HomeIcon }] },
+  {
+    title: 'Organisation',
+    links: [
+      { label: 'Rota', to: '/rota', icon: CalendarDaysIcon, needs: 'OrganisationRead' },
+      { label: 'Staff', to: '/staff', icon: UsersIcon, needs: 'OrganisationRead' },
+      { label: 'Sites and rooms', to: '/sites', icon: BuildingOffice2Icon, needs: 'OrganisationRead' },
+    ],
+  },
 ];
 
 export function Shell() {
-  const { displayName } = useSession();
+  const { displayName, sites } = useSession();
+  const site = useSite();
   const can = useCan();
   const { pathname } = useLocation();
   const isCurrent = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
@@ -28,6 +39,17 @@ export function Shell() {
           label="Clinic"
           heading={<TopNavHeading heading="Clinic" headingHref="/" />}
           endContent={
+            <>
+              {sites.length > 1 && (
+                <Selector
+                  label="Site"
+                  isLabelHidden
+                  variant="ghost"
+                  options={sites.map((s) => ({ value: s.id, label: s.name }))}
+                  value={site!.id}
+                  onChange={setSite}
+                />
+              )}
             <DropdownMenu
               button={{ label: displayName!, variant: 'ghost' }}
               alignment="end"
@@ -36,6 +58,7 @@ export function Shell() {
                 { label: 'Sign out', onClick: () => void signOut() },
               ]}
             />
+            </>
           }
         />
       }
