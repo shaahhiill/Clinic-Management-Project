@@ -10,6 +10,7 @@ import { useSave } from '../../app/EditDrawer';
 import { Part } from '../../app/Page';
 import { useCan } from '../../app/session';
 import { Loaded, NotFound, SaveError } from '../../app/states';
+import { PrescriptionList } from '../medicines/Medicines';
 import { PatientBanner } from '../patients/PatientBanner';
 import { useBanner } from '../patients/queries';
 import { Diagnoses } from './Diagnoses';
@@ -94,6 +95,7 @@ function Workspace({ visit }: { visit: Schemas['ConsultationResponse'] }) {
           <VStack gap={6} style={{ flex: '1 1 18rem', minWidth: 0 }}>
             <VitalsPart patientId={visit.patientId} appointmentId={visit.appointmentId} isCompact />
             <Diagnoses visit={visit} />
+            <PrescriptionList patientId={visit.patientId} consultationId={visit.id} />
           </VStack>
         </HStack>
       </VStack>

@@ -11,6 +11,8 @@ import { Appointments } from '../features/appointments/Appointments';
 import { Queue } from '../features/appointments/Queue';
 import { Consultation } from '../features/consultations/Consultation';
 import { Timeline } from '../features/consultations/Timeline';
+import { Medicines } from '../features/medicines/Medicines';
+import { Prescribe } from '../features/medicines/Prescribe';
 import { Rota } from '../features/organisation/Rota';
 import { Sites } from '../features/organisation/Sites';
 import { Staff } from '../features/organisation/Staff';
@@ -71,6 +73,12 @@ export function App() {
                 </Route>
                 <Route element={<Needs permission="NotesRead" />}>
                   <Route path="timeline" element={<Timeline />} />
+                </Route>
+                <Route element={<Needs permission="PrescriptionsRead" />}>
+                  <Route path="medicines" element={<Medicines />} />
+                </Route>
+                <Route element={<Needs permission="PrescriptionsWrite" />}>
+                  <Route path="medicines/new" element={<Prescribe />} />
                 </Route>
                 <Route path="documents" element={<Documents />} />
                 <Route element={<Needs permission="AppointmentsRead" />}>

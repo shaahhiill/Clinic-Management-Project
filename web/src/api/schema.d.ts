@@ -654,6 +654,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/medications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MedicationItem"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff": {
         parameters: {
             query?: never;
@@ -3030,6 +3065,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{patientId}/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PrescriptionResponse"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["IssueRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/prescriptions/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SafetyCheckRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SafetyCheckResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/prescriptions/{id}/repeats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RepeatRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/prescriptions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/prescriptions/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3056,6 +3363,14 @@ export interface components {
         };
         /** @enum {unknown} */
         AbsenceType: "AnnualLeave" | "Sickness" | "Training" | "Other" | null;
+        AllergyMatch: {
+            /** Format: uuid */
+            medicationId: string;
+            medicine: string;
+            /** Format: uuid */
+            allergyId: string;
+            allergy: string;
+        };
         AllergyRequest: {
             substance: string;
             reaction: string;
@@ -3280,6 +3595,30 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        InteractionWarning: {
+            first: string;
+            second: string;
+            text: string;
+        };
+        IssueRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            consultationId: null | string;
+            items: components["schemas"]["PrescriptionItemRequest"][];
+            /** Format: int32 */
+            repeatsAllowed: number;
+            /** Format: date */
+            reviewDate: null | string;
+            overrides: components["schemas"]["OverrideRequest"][];
+            hasSeenInteractions: boolean;
+        };
+        MedicationItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isSample: boolean;
+        };
         NoteItem: {
             /** Format: uuid */
             id: string;
@@ -3318,6 +3657,13 @@ export interface components {
         };
         /** @enum {unknown} */
         NoteType: "Medical" | "Nursing";
+        OverrideRequest: {
+            /** Format: uuid */
+            medicationId: string;
+            /** Format: uuid */
+            allergyId: string;
+            reason: string;
+        };
         PatientBanner: {
             /** Format: uuid */
             id: string;
@@ -3393,6 +3739,45 @@ export interface components {
         };
         /** @enum {unknown} */
         Permission: "DemographicsRead" | "DemographicsWrite" | "AllergiesRead" | "AllergiesWrite" | "ClinicalHistoryRead" | "ClinicalHistoryWrite" | "AdminDocumentsRead" | "AdminDocumentsWrite" | "AppointmentsRead" | "AppointmentsWrite" | "AppointmentsOverrideRota" | "VitalsRead" | "VitalsWrite" | "NotesRead" | "NursingNotesWrite" | "MedicalNotesWrite" | "PrescriptionsRead" | "PrescriptionsWrite" | "LabsRead" | "LabsWrite" | "LabsRelease" | "FollowUpDatesRead" | "ReferralsRead" | "ReferralsWrite" | "InvoicesRead" | "InvoicesWrite" | "PaymentsWrite" | "ServicesRead" | "ServicesWrite" | "StockRead" | "StockWrite" | "OrganisationRead" | "OrganisationWrite" | "CareTeamRead" | "CareTeamWrite" | "EmergencyAccessRequest" | "EmergencyAccessReview" | "PortalInvite" | "MessagesRead" | "MessagesWrite" | "ReportsOperational" | "ReportsAppointments" | "ReportsClinical" | "ReportsFinancial" | "SettingsManage" | "UsersManage" | "AuditRead" | "PortalView";
+        PrescriptionItemRequest: {
+            /** Format: uuid */
+            medicationId: string;
+            dose: string;
+            frequency: string;
+            route: string;
+            /** Format: int32 */
+            durationDays: null | number;
+            quantity: string;
+            instructions: null | string;
+        };
+        PrescriptionItemResponse: {
+            medicine: string;
+            dose: string;
+            frequency: string;
+            route: string;
+            /** Format: int32 */
+            durationDays: null | number;
+            quantity: string;
+            instructions: null | string;
+            overrideReasons: string[];
+        };
+        PrescriptionResponse: {
+            /** Format: uuid */
+            id: string;
+            prescriber: string;
+            /** Format: date-time */
+            issuedAt: string;
+            isCurrent: boolean;
+            cancelReason: null | string;
+            /** Format: int32 */
+            repeatsAllowed: number;
+            /** Format: int32 */
+            repeatsIssued: number;
+            /** Format: date */
+            reviewDate: null | string;
+            whyNoRepeat: null | string;
+            items: components["schemas"]["PrescriptionItemResponse"][];
+        };
         ReasonRequest: {
             reason: string;
         };
@@ -3409,6 +3794,10 @@ export interface components {
             /** Format: uuid */
             id: null | string;
             duplicates: components["schemas"]["PatientMatch"][];
+        };
+        RepeatRequest: {
+            /** Format: int32 */
+            number: number;
         };
         RescheduleRequest: {
             slot: components["schemas"]["SlotRequest"];
@@ -3450,6 +3839,20 @@ export interface components {
         RotaResponse: {
             shifts: components["schemas"]["ShiftResponse"][];
             absences: components["schemas"]["AbsenceResponse"][];
+        };
+        SafetyCheckRequest: {
+            medicationIds: string[];
+        };
+        SafetyCheckResponse: {
+            allergyStatus: components["schemas"]["AllergyStatus"];
+            report: components["schemas"]["SafetyReport"];
+        };
+        SafetyReport: {
+            source: string;
+            isSample: boolean;
+            allergies: components["schemas"]["AllergyMatch"][];
+            interactions: components["schemas"]["InteractionWarning"][];
+            notChecked: string[];
         };
         SessionResponse: {
             stage: null | components["schemas"]["SessionStage"];
@@ -3596,7 +3999,7 @@ export interface components {
             consultationId: null | string;
         };
         /** @enum {unknown} */
-        TimelineKind: "Consultation" | "Vitals" | "Condition" | "Allergy" | "Document";
+        TimelineKind: "Consultation" | "Vitals" | "Condition" | "Allergy" | "Document" | "Prescription";
         VitalsItem: {
             /** Format: uuid */
             id: string;

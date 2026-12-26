@@ -28,6 +28,9 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 | Tamper evidence outside the database | The application cannot change the audit log, but the database owner could. Copy events to separate storage. |
 | Authenticator code reuse | A code stays valid for its short window after use. It is not yet blocked from a second use. |
 | Phishing-resistant sign-in | Passkeys or NHS Care Identity are not supported |
+| Medicine safety checks | The sample check knows only invented medicines. A licensed medicines database must replace `SampleMedicationSafety`. |
+| Prescription format | The printed copy is a plain document. It is not an official prescription form and is not sent to any pharmacy. |
+| PDF library licence | QuestPDF is used under its Community licence, which is free only below a revenue limit. Check it before commercial use. |
 | Virus scanning of uploads | Files are checked by size and type only |
 | Dependency checks | `npm audit` reports 4 high findings in one chain used only by the Astryx command-line tool. They are not in the shipped application. |
 

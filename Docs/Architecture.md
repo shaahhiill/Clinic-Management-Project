@@ -72,6 +72,7 @@ Records that do not exist and records the user may not open both return 404.
 - Staff endpoints are under `/api/`, and patient endpoints under `/api/portal/`. A patient session cannot call the first, and a staff session cannot call the second.
 - URLs contain random IDs only. Patient searches are POST requests, so names do not reach URLs or access logs.
 - Lists are paged on the server.
+- Lists inside a request are declared as `IReadOnlyList<T>`, never `T[]`. .NET skips the rules of a type it only finds inside an array, without a warning. A test guards this.
 - A field left out of a request is an error. It never becomes a default value.
 - Edits send the row version they were based on. If someone else saved first, the user is told and nothing is overwritten.
 - Payments, prescription issue and stock movements carry a client-generated key, so a repeated click does not repeat the action.
@@ -123,8 +124,8 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | Table | Key contents |
 |---|---|
 | `Medication` | Name, form, strength, allergy groups, sample-data flag |
-| `Prescription` | Patient, prescriber, consultation, status, issued, repeats allowed, review date |
-| `PrescriptionItem` | Medication, dose, frequency, route, duration, quantity, instructions |
+| `Prescription` | Patient, prescriber, consultation, issued, repeats allowed, review date, and who cancelled it and why |
+| `PrescriptionItem` | Medication, its name as issued, dose, frequency, route, duration, quantity, instructions |
 | `RepeatIssue` | Prescription, issue number, issued by, date |
 | `AllergyOverride` | Prescription item, allergy, reason, doctor, time |
 | `StockBatch` | Site, medication, batch number, expiry, quantity, reorder level |
@@ -157,6 +158,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | No overlapping shifts for one person | Exclusion constraint |
 | Audit events cannot be changed or deleted | Trigger, plus no update or delete right for the application |
 | Signed notes, their diagnoses and amendments cannot be changed | Triggers, which also stop the schema owner |
+| Issued medicines, allergy overrides and repeats cannot be changed | Trigger, plus no update or delete right |
 | Issued invoice lines cannot be changed | Trigger |
 | Stock never below zero, payments above zero | Check constraints |
 | Records with dependants cannot be deleted | Restricting foreign keys |

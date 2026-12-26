@@ -6,6 +6,7 @@ using Clinic.Domain.Access;
 using Clinic.Domain.Patients;
 using Clinic.Tests.Support;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Patients;
 using Clinic.Web.Features.Visits;
 using Clinic.Web.Security;
@@ -45,6 +46,10 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /documents/administrative"] = Pdf,
         ["POST /care-team"] = new CareTeamRequest(Guid.NewGuid(), CareRole.Assigned, new(2026, 1, 1), null),
         ["POST /care-team/{id:guid}/end"] = null,
+        ["POST /prescriptions"] = new IssueRequest(Guid.NewGuid(), null, [new(Guid.NewGuid(), "1", "Daily", "By mouth", 7, "7", null)], 0, null, [], false),
+        ["POST /prescriptions/check"] = new SafetyCheckRequest([Guid.NewGuid()]),
+        ["POST /prescriptions/{id:guid}/repeats"] = new RepeatRequest(1),
+        ["POST /prescriptions/{id:guid}/cancel"] = new ReasonRequest("Wrong"),
         ["POST /vitals"] = new VitalsRequest(null, 120, 80, null, null, null, null, null, null),
         ["POST /vitals/{id:guid}/withdraw"] = new ReasonRequest("Wrong"),
     };
@@ -77,7 +82,7 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         var leaks = new List<string>();
         foreach (var endpoint in app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>())
         {
-            var route = endpoint.RoutePattern.RawText!;
+            var route = endpoint.RoutePattern.RawText!.TrimEnd('/');
             if (!route.StartsWith(prefix, StringComparison.Ordinal) || route.EndsWith("/emergency-access", StringComparison.Ordinal)) continue;
             if (!PermissionMatrix.Allows(role, endpoint.Metadata.GetMetadata<RequiresPermissionAttribute>()!.Permission)) continue;
 

@@ -1,8 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Clinic.Domain.Medicines;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Account;
+using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Organisation;
 using Clinic.Web.Features.Patients;
 using Clinic.Web.Features.Visits;
@@ -60,6 +62,10 @@ services.AddRateLimiter(o =>
             Window = TimeSpan.FromMinutes(1),
         }));
 });
+
+// Free only for organisations below a revenue limit. See Docs/COMPLIANCE.md before commercial use.
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+services.AddSingleton<IMedicationSafetyProvider, SampleMedicationSafety>();
 
 services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 services.AddSingleton<IMessageSender, MailMessageSender>();
@@ -122,6 +128,7 @@ app.MapRecordAccess();
 app.MapAppointments();
 app.MapConsultations();
 app.MapVitalsAndTimeline();
+app.MapPrescriptions();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

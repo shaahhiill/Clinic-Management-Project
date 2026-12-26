@@ -62,10 +62,10 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 6. Prescriptions
 
-- [ ] Sample medicines behind a replaceable interface
-- [ ] Allergy block with recorded reason
-- [ ] Repeats and cancellation
-- [ ] Printable PDF
+- [x] Sample medicines behind a replaceable interface
+- [x] Allergy block with recorded reason
+- [x] Repeats and cancellation
+- [x] Printable PDF
 
 ## 7. Billing
 

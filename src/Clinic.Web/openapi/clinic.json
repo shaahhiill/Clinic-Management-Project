@@ -456,6 +456,28 @@
         }
       }
     },
+    "/api/medications": {
+      "get": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MedicationItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/staff": {
       "get": {
         "tags": [
@@ -2495,6 +2517,269 @@
           }
         }
       }
+    },
+    "/api/patients/{patientId}/prescriptions": {
+      "get": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrescriptionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/prescriptions/check": {
+      "post": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SafetyCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyCheckResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/prescriptions/{id}/repeats": {
+      "post": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepeatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/prescriptions/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/prescriptions/{id}/print": {
+      "get": {
+        "tags": [
+          "Prescriptions"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2571,6 +2856,31 @@
           "Other",
           null
         ]
+      },
+      "AllergyMatch": {
+        "required": [
+          "medicationId",
+          "medicine",
+          "allergyId",
+          "allergy"
+        ],
+        "type": "object",
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicine": {
+            "type": "string"
+          },
+          "allergyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allergy": {
+            "type": "string"
+          }
+        }
       },
       "AllergyRequest": {
         "required": [
@@ -3410,6 +3720,100 @@
         "type": "string",
         "format": "binary"
       },
+      "InteractionWarning": {
+        "required": [
+          "first",
+          "second",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "string"
+          },
+          "second": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "IssueRequest": {
+        "required": [
+          "id",
+          "consultationId",
+          "items",
+          "repeatsAllowed",
+          "reviewDate",
+          "overrides",
+          "hasSeenInteractions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consultationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "items": {
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemRequest"
+            }
+          },
+          "repeatsAllowed": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverrideRequest"
+            }
+          },
+          "hasSeenInteractions": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MedicationItem": {
+        "required": [
+          "id",
+          "name",
+          "isSample"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isSample": {
+            "type": "boolean"
+          }
+        }
+      },
       "NoteItem": {
         "required": [
           "id",
@@ -3576,6 +3980,28 @@
           "Medical",
           "Nursing"
         ]
+      },
+      "OverrideRequest": {
+        "required": [
+          "medicationId",
+          "allergyId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allergyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        }
       },
       "PatientBanner": {
         "required": [
@@ -3935,6 +4361,169 @@
           "PortalView"
         ]
       },
+      "PrescriptionItemRequest": {
+        "required": [
+          "medicationId",
+          "dose",
+          "frequency",
+          "route",
+          "durationDays",
+          "quantity",
+          "instructions"
+        ],
+        "type": "object",
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dose": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "frequency": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "route": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "durationDays": {
+            "maximum": 365,
+            "minimum": 1,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "instructions": {
+            "maxLength": 300,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PrescriptionItemResponse": {
+        "required": [
+          "medicine",
+          "dose",
+          "frequency",
+          "route",
+          "durationDays",
+          "quantity",
+          "instructions",
+          "overrideReasons"
+        ],
+        "type": "object",
+        "properties": {
+          "medicine": {
+            "type": "string"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "durationDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overrideReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PrescriptionResponse": {
+        "required": [
+          "id",
+          "prescriber",
+          "issuedAt",
+          "isCurrent",
+          "cancelReason",
+          "repeatsAllowed",
+          "repeatsIssued",
+          "reviewDate",
+          "whyNoRepeat",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prescriber": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "cancelReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "repeatsAllowed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repeatsIssued": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "whyNoRepeat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemResponse"
+            }
+          }
+        }
+      },
       "ReasonRequest": {
         "required": [
           "reason"
@@ -4003,6 +4592,18 @@
             "items": {
               "$ref": "#/components/schemas/PatientMatch"
             }
+          }
+        }
+      },
+      "RepeatRequest": {
+        "required": [
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4160,6 +4761,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AbsenceResponse"
+            }
+          }
+        }
+      },
+      "SafetyCheckRequest": {
+        "required": [
+          "medicationIds"
+        ],
+        "type": "object",
+        "properties": {
+          "medicationIds": {
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "SafetyCheckResponse": {
+        "required": [
+          "allergyStatus",
+          "report"
+        ],
+        "type": "object",
+        "properties": {
+          "allergyStatus": {
+            "$ref": "#/components/schemas/AllergyStatus"
+          },
+          "report": {
+            "$ref": "#/components/schemas/SafetyReport"
+          }
+        }
+      },
+      "SafetyReport": {
+        "required": [
+          "source",
+          "isSample",
+          "allergies",
+          "interactions",
+          "notChecked"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "allergies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllergyMatch"
+            }
+          },
+          "interactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InteractionWarning"
+            }
+          },
+          "notChecked": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -4755,7 +5424,8 @@
           "Vitals",
           "Condition",
           "Allergy",
-          "Document"
+          "Document",
+          "Prescription"
         ]
       },
       "VitalsItem": {
@@ -4988,6 +5658,9 @@
     },
     {
       "name": "Consultations"
+    },
+    {
+      "name": "Prescriptions"
     },
     {
       "name": "Staff"

@@ -1,5 +1,6 @@
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Medicines;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Visits;
@@ -45,6 +46,42 @@ public static class DemoSeed
         if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
         if (!await db.Appointments.AnyAsync()) await AddAppointmentsAsync(db);
         if (!await db.Consultations.AnyAsync()) await AddConsultationsAsync(db);
+        if (!await db.Medications.AnyAsync()) await AddMedicinesAsync(db);
+    }
+
+    /// <summary>Invented medicines, so that nothing here can be mistaken for medical advice.</summary>
+    private static async Task AddMedicinesAsync(ClinicDb db)
+    {
+        Medication Sample(string name, string strength, string form, params string[] groups) =>
+            new() { Name = name, Strength = strength, Form = form, AllergyGroups = groups, IsSample = true };
+        Medication[] medicines =
+        [
+            Sample("Samplicillin", "250 mg", "capsules", "penicillin"), Sample("Samplicillin", "500 mg", "capsules", "penicillin"),
+            Sample("Demoprofen", "200 mg", "tablets", "ibuprofen"), Sample("Fictapine", "5 mg", "tablets"), Sample("Placebolol", "50 mg", "tablets"),
+            Sample("Exemplazole", "20 mg", "capsules"), Sample("Testamol", "500 mg", "tablets"), Sample("Mocksalbine", "100 micrograms", "inhaler"),
+        ];
+        db.AddRange(medicines);
+
+        var visits = await db.Consultations.Join(db.Users.Where(u => u.Role == Role.Doctor), c => c.ClinicianId, u => u.Id, (c, _) => c)
+            .Join(db.Patients.Where(p => p.AllergyStatus != AllergyStatus.NotRecorded), c => c.PatientId, p => p.Id, (c, _) => c)
+            .Where(c => c.CompletedAt != null).OrderBy(c => c.StartedAt).ToListAsync();
+        foreach (var (visit, i) in visits.Where((_, i) => i % 3 == 0).Select((v, i) => (v, i)))
+        {
+            var medicine = medicines[4 + i % 4]; // Only those that match no allergy.
+            var repeats = i % 2 == 0 ? 3 : 0;
+            var prescription = new Prescription
+            {
+                PatientId = visit.PatientId, PrescriberId = visit.ClinicianId, ConsultationId = visit.Id, IssuedAt = visit.CompletedAt!.Value,
+                RepeatsAllowed = repeats, ReviewDate = repeats > 0 ? ClinicTime.Date(visit.StartedAt).AddDays(180) : null,
+            };
+            prescription.Items.Add(new PrescriptionItem
+            {
+                PrescriptionId = prescription.Id, PatientId = visit.PatientId, MedicationId = medicine.Id, Medicine = medicine.FullName,
+                Dose = "1", Frequency = "Once a day", Route = "By mouth", DurationDays = 28, Quantity = "28",
+            });
+            db.Add(prescription);
+        }
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Notes for the finished visits. Invented text, not clinical guidance.</summary>

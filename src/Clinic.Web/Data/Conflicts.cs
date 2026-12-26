@@ -19,6 +19,8 @@ public sealed class Conflicts : IExceptionHandler
         ["ix_room_site_id_name"] = "This site already has a room with this name.",
         ["ix_patient_nhs_number"] = "Another patient already has this NHS number.",
         ["ex_care_assignment_assigned"] = "Someone else has just assigned a doctor. Reload to see who.",
+        ["pk_prescription"] = "This prescription has already been issued.",
+        ["ix_repeat_issue_prescription_id_number"] = "This repeat has already been issued. Reload to see it.",
         ["ix_consultation_appointment_id"] = "This consultation has already been started. Reload to open it.",
         ["ix_clinical_note_consultation_id_author_id"] = "Your note is open somewhere else. Reload to see it.",
         ["ex_appointment_clinician"] = "This clinician is already booked at that time. Choose another time.",

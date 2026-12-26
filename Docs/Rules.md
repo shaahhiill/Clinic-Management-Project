@@ -104,7 +104,11 @@ Arrived   -> Cancelled (left before being seen)
 - If the allergy status is "not recorded", it must be recorded before issue.
 - A medicine matching a recorded allergy cannot be issued until the doctor enters a reason.
 - An issued prescription cannot be edited. It is cancelled and replaced.
-- Repeats stop at the allowed number or the review date, whichever comes first.
+- Repeats stop at the allowed number or the review date, whichever comes first. At most 12 repeats. **Proposed**
+- Every repeat checks allergies again. If an allergy was added since, the repeat is refused.
+- Interaction warnings must be read and accepted before issue, and accepting is logged.
+- "No match found" never means "safe". The screen names the source of the check and any recorded allergy the check does not cover.
+- The sample medicines are invented names, so that no warning can be mistaken for real advice.
 
 ### Billing
 - An invoice is draft, issued, part paid, paid or credited.

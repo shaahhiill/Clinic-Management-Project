@@ -33,6 +33,8 @@ public static class AuditActions
     public const string Created = "created";
     public const string Updated = "updated";
     public const string Deleted = "deleted";
+    public const string Printed = "printed";
+    public const string InteractionAccepted = "interaction-accepted";
     public const string NoteSigned = "note-signed";
     public const string Viewed = "viewed";
     public const string RecordRefused = "record-refused";
