@@ -1,0 +1,36 @@
+# Compliance gaps
+
+This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance. **Do not use it with real patient data** until the gaps below are closed by the organisation that would run it.
+
+## Needs people, not code
+
+| Gap | Who | Why it matters |
+|---|---|---|
+| Independent penetration test | Qualified tester | The controls have only been tested by their author |
+| Clinical safety case and hazard log (DCB0129 and DCB0160 in England) | Clinical safety officer | Required for health software in NHS use |
+| Data protection impact assessment, lawful basis, privacy notices | Data protection officer | Health data is special category data |
+| Contracts with hosting, email and support suppliers | Organisation | They would process patient data |
+| Retention and disposal schedule | Records manager | The software never deletes patient records or audit events |
+| Review of access rules marked **Proposed** in [Rules.md](Rules.md) | Clinic leadership | Time limits and nurse access are software defaults, not policy |
+| Procedures for joiners, leavers, lost phones and breaches | Organisation | Software can support these but not replace them |
+| Real medicine, allergy, interaction and lab reference data | Licensed supplier, clinical review | The supplied data is sample data |
+| Accessibility test with disabled users | Specialist | Automated checks find only some barriers |
+
+## Needs technical work before live use
+
+| Gap | Detail |
+|---|---|
+| Encryption at rest | Relies on the disk or hosting provider. Not configured here. |
+| Backups and tested recovery | No schedule or restore test exists |
+| Server key storage | Password reset links are protected by keys held in the server's user profile. Several servers would need a shared, encrypted store. |
+| Reverse proxy settings | Behind a proxy, sign-in rate limits would see the proxy's address until forwarded headers are configured |
+| Monitoring and alerts | Refusals and lockouts are logged but nobody is notified |
+| Tamper evidence outside the database | The application cannot change the audit log, but the database owner could. Copy events to separate storage. |
+| Authenticator code reuse | A code stays valid for its short window after use. It is not yet blocked from a second use. |
+| Phishing-resistant sign-in | Passkeys or NHS Care Identity are not supported |
+| Virus scanning of uploads | Files are checked by size and type only |
+| Dependency checks | `npm audit` reports 4 high findings in one chain used only by the Astryx command-line tool. They are not in the shipped application. |
+
+## In place
+
+Controls and the tests behind them are described in [Architecture.md](Architecture.md) and [Rules.md](Rules.md). They reduce risk but do not amount to certification.

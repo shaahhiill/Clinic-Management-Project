@@ -1,6 +1,6 @@
 # Rebuild plan
 
-**Status:** Phase 1 approved on 26 December 2026. Step 1 (foundation) in progress.
+**Status:** Phase 1 approved on 26 December 2026. Step 1 (foundation) is done. Step 2 is next.
 
 The old WinForms program is replaced by a web application whose server, rules, data access, documents and tests are written in C#. React is used only for the screens.
 
@@ -15,7 +15,7 @@ The old WinForms program is replaced by a web application whose server, rules, d
 | Screen list and visual rules | [Design.md](Design.md) |
 | What is done and what is next? | [Tasks.md](Tasks.md) |
 | Why was something decided? | [Memory.md](Memory.md) |
-| What stops this being used with real patients? | `COMPLIANCE.md`, written in Phase 2 |
+| What stops this being used with real patients? | [COMPLIANCE.md](COMPLIANCE.md) |
 
 Each fact lives in one document. If two disagree, the one listed here for that question is correct, and the other must be fixed.
 
@@ -35,7 +35,7 @@ A module is finished only when its database, server, screens, tests and document
 | Step | Module | Depends on | Status |
 |---|---|---|---|
 | 0 | Phase 1 documents | – | Done |
-| 1 | Foundation: tools, schema, sign-in, roles, audit, seed, app shell | 0 | In progress |
+| 1 | Foundation: tools, schema, sign-in, roles, audit, seed, app shell | 0 | Done |
 | 2 | Sites, staff, rooms, rotas | 1 | Not started |
 | 3 | Patients and record access | 2 | Not started |
 | 4 | Appointments and waiting queue | 3 | Not started |

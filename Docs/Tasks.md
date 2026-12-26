@@ -7,7 +7,7 @@ A box is ticked only when the work is finished and checked, in the same commit a
 ## Outside the code
 
 - [ ] Account owner: change the exposed Gmail password and check account activity ([AUDIT.md](AUDIT.md), S1)
-- [ ] Project owner: install `/hairline-create` before step 14
+- [x] Project owner: install `/hairline-create` before step 14
 - [ ] Project owner: check QuestPDF licence terms before any commercial use
 
 ## 0. Phase 1
@@ -18,17 +18,17 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 1. Foundation
 
-- [ ] Tag `legacy-v0`, create `rebuild`, move the old code to `legacy/`
-- [ ] Install the .NET 10 SDK and PostgreSQL 18 for the current user
-- [ ] Solution, projects, build rules, `scripts/dev.ps1`
-- [ ] Move the package files to `web/`, match Astryx versions, run its `init`
-- [ ] Database users, first migration, append-only audit
-- [ ] Sign-in, authenticator, sessions, idle timeout, password reset
-- [ ] Permission system, and the test that every endpoint declares one
-- [ ] Generated API types
-- [ ] App shell, theme, shared states
-- [ ] Fictional seed data for every role
-- [ ] `COMPLIANCE.md`
+- [x] Tag `legacy-v0`, create `rebuild`, move the old code to `legacy/`
+- [x] Install the .NET 10 SDK and PostgreSQL 18 for the current user
+- [x] Solution, projects, build rules, `scripts/dev.ps1`
+- [x] Move the package files to `web/`, match Astryx versions, run its `init`
+- [x] Database users, first migration, append-only audit
+- [x] Sign-in, authenticator, sessions, idle timeout, password reset
+- [x] Permission system, and the test that every endpoint declares one
+- [x] Generated API types
+- [x] App shell, theme, shared states
+- [x] Fictional seed data for every role
+- [x] `COMPLIANCE.md`
 
 ## 2. Sites, staff, rooms, rotas
 
