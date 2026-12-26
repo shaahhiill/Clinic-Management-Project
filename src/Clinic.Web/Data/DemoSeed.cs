@@ -44,6 +44,47 @@ public static class DemoSeed
         if (!await db.Sites.AnyAsync()) await AddOrganisationAsync(db);
         if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
         if (!await db.Appointments.AnyAsync()) await AddAppointmentsAsync(db);
+        if (!await db.Consultations.AnyAsync()) await AddConsultationsAsync(db);
+    }
+
+    /// <summary>Notes for the finished visits. Invented text, not clinical guidance.</summary>
+    private static async Task AddConsultationsAsync(ClinicDb db)
+    {
+        (string History, string Assessment, string Plan, string Diagnosis)[] notes =
+        [
+            ("Demo note. Cough for ten days, no fever at home.", "Likely viral cough.", "Rest and fluids. Return if no better in two weeks.", "Viral cough"),
+            ("Demo note. Lower back pain after gardening.", "Muscle strain.", "Stay active. Review if it continues.", "Muscle strain"),
+            ("Demo note. Here for a planned review. Feels well.", "Stable.", "Continue as before. Review in six months.", "Planned review"),
+        ];
+        var doctors = await db.Users.Where(u => u.Role == Role.Doctor).Select(u => u.Id).ToListAsync();
+        var visits = await db.Appointments.Where(a => a.Status == AppointmentStatus.Completed).OrderBy(a => a.Start).ToListAsync();
+        var random = new Random(2026);
+        foreach (var (visit, i) in visits.Select((v, i) => (v, i)))
+        {
+            var (at, by, text) = (visit.Start, visit.ClinicianId, notes[i % notes.Length]);
+            var isDoctor = doctors.Contains(by);
+            var consultation = new Consultation { AppointmentId = visit.Id, PatientId = visit.PatientId, ClinicianId = by, StartedAt = at, CompletedAt = visit.End };
+            var note = new ClinicalNote
+            {
+                ConsultationId = consultation.Id, PatientId = visit.PatientId, AuthorId = by, Type = isDoctor ? NoteType.Medical : NoteType.Nursing,
+                History = isDoctor ? text.History : "Demo note. Routine check completed.", Assessment = isDoctor ? text.Assessment : null,
+                Plan = isDoctor ? text.Plan : null, UpdatedAt = visit.End,
+            };
+            db.AddRange(consultation, note, new VitalSet
+            {
+                PatientId = visit.PatientId, AppointmentId = visit.Id, Systolic = 110 + random.Next(35), Diastolic = 65 + random.Next(20), Pulse = 58 + random.Next(30),
+                Temperature = 36.2m + random.Next(10) / 10m, TakenBy = by, TakenAt = at,
+            });
+            if (isDoctor)
+                db.Add(new Diagnosis
+                {
+                    ConsultationId = consultation.Id, PatientId = visit.PatientId, Description = text.Diagnosis, Certainty = Certainty.Confirmed, RecordedBy = by, RecordedAt = at,
+                });
+        }
+        await db.SaveChangesAsync();
+        // Signed afterwards, because the database locks diagnoses as soon as their note is signed.
+        foreach (var note in await db.Notes.ToListAsync()) note.Sign(note.UpdatedAt);
+        await db.SaveChangesAsync();
     }
 
     /// <summary>A week of finished visits, today at its current stage, and a week of bookings, all inside the rota.</summary>

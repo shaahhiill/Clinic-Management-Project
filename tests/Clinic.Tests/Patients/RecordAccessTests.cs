@@ -7,6 +7,7 @@ using Clinic.Domain.Patients;
 using Clinic.Tests.Support;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Patients;
+using Clinic.Web.Features.Visits;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,8 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /documents/administrative"] = Pdf,
         ["POST /care-team"] = new CareTeamRequest(Guid.NewGuid(), CareRole.Assigned, new(2026, 1, 1), null),
         ["POST /care-team/{id:guid}/end"] = null,
+        ["POST /vitals"] = new VitalsRequest(null, 120, 80, null, null, null, null, null, null),
+        ["POST /vitals/{id:guid}/withdraw"] = new ReasonRequest("Wrong"),
     };
 
     private const string Pdf = "file";

@@ -16,7 +16,7 @@ namespace Clinic.Web.Features.Visits;
 public sealed record AppointmentItem(
     Guid Id, Guid PatientId, string Patient, DateOnly DateOfBirth, string ClinicId, Guid ClinicianId, string Clinician, Guid? RoomId,
     DateOnly Date, TimeOnly Start, TimeOnly End, AppointmentType Type, AppointmentStatus Status, DateTimeOffset? ArrivedAt,
-    bool CanOpen, bool IsClinicianAway);
+    bool CanOpen, bool IsClinicianAway, Guid? ConsultationId);
 
 public sealed record StatusChangeItem(AppointmentStatus To, string By, DateTimeOffset At, string? Reason);
 
@@ -78,7 +78,11 @@ public static class AppointmentEndpoints
                            join p in db.Patients on a.PatientId equals p.Id
                            join u in db.Users on a.ClinicianId equals u.Id
                            orderby a.Start, u.DisplayName
-                           select new { a, p, Clinician = u.DisplayName, CanOpen = visible.Any(v => v.Id == p.Id) }).AsNoTracking().ToListAsync(ct);
+                           select new
+                           {
+                               a, p, Clinician = u.DisplayName, CanOpen = visible.Any(v => v.Id == p.Id),
+                               ConsultationId = db.Consultations.Where(c => c.AppointmentId == a.Id).Select(c => (Guid?)c.Id).FirstOrDefault(),
+                           }).AsNoTracking().ToListAsync(ct);
         if (found.Count == 0) return [];
 
         var clinicians = found.Select(x => x.a.ClinicianId).Distinct().ToList();
@@ -89,7 +93,8 @@ public static class AppointmentEndpoints
             var date = DateOnly.FromDateTime(start);
             return new AppointmentItem(x.a.Id, x.p.Id, $"{x.p.LastName}, {x.p.FirstName}", x.p.DateOfBirth, x.p.ClinicId, x.a.ClinicianId, x.Clinician,
                 x.a.RoomId, date, TimeOnly.FromDateTime(start), TimeOnly.FromDateTime(end), x.a.Type, x.a.Status, x.a.ArrivedAt, x.CanOpen,
-                x.a.Status is AppointmentStatus.Scheduled && absences.Any(b => b.UserId == x.a.ClinicianId && b.From <= date && date <= b.To));
+                x.a.Status is AppointmentStatus.Scheduled && absences.Any(b => b.UserId == x.a.ClinicianId && b.From <= date && date <= b.To),
+                x.ConsultationId);
         })];
     }
 

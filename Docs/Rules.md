@@ -88,11 +88,16 @@ Arrived   -> Cancelled (left before being seen)
 - Everyone at a site can see who is booked and when. The reason for the visit is shown only to reception and to clinicians who can open the record.
 
 ### Consultations and notes
-- A consultation starts from an arrived appointment.
+- A consultation starts from an arrived appointment. The clinician who is booked can start it, or any doctor who may open the record. **Proposed**
+- Only the person who started a consultation can finish it. It needs at least one signed note and no unsigned ones.
 - Notes are draft, then signed. Only the author can sign or amend.
+- Each person writes one note per visit. Drafts save by themselves and are shown to others as "Draft, not signed".
+- Diagnoses belong to the medical note and lock with it when it is signed.
+- An unsigned note keeps the record open to its author until it is signed, even after other access ends. **Proposed**
 - A signed note never changes. An amendment is added with its author, time and reason, and the original stays visible.
 - A consultation cannot be completed while its note is unsigned.
 - Vitals outside a possible range are refused as typing errors. No clinical interpretation is given.
+- Vitals are never edited. A wrong set is withdrawn with a reason and stays visible, crossed out.
 
 ### Prescriptions
 - Only a doctor can prescribe.

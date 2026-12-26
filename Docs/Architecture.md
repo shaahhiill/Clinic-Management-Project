@@ -114,11 +114,10 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | `Appointment` | Patient, clinician, site, room, start, end, type, status, reason, reason for booking outside the rota |
 | `AppointmentStatusChange` | From, to, by, at, reason |
 | `Consultation` | Appointment, patient, clinician, started, completed |
-| `VitalSet` | Blood pressure, pulse, temperature, breathing rate, oxygen, weight, height, taken by |
-| `ClinicalNote` | Consultation, type, structured sections, status, signed by, signed at |
+| `VitalSet` | Patient, appointment, blood pressure, pulse, temperature, breathing rate, oxygen, weight, height, taken by, and who withdrew it and why |
+| `ClinicalNote` | Consultation, author, type, history, examination, assessment, plan, advice, signed at |
 | `NoteAmendment` | Note, text, reason, author, time |
 | `Diagnosis` | Consultation, description, optional code, certainty |
-| `TreatmentPlan` | Consultation, plan, patient advice |
 
 ### Medicines and stock
 | Table | Key contents |
@@ -157,7 +156,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | No overlapping appointments for a clinician or a room | Exclusion constraints covering active statuses |
 | No overlapping shifts for one person | Exclusion constraint |
 | Audit events cannot be changed or deleted | Trigger, plus no update or delete right for the application |
-| Signed notes and amendments cannot be changed | Trigger |
+| Signed notes, their diagnoses and amendments cannot be changed | Triggers, which also stop the schema owner |
 | Issued invoice lines cannot be changed | Trigger |
 | Stock never below zero, payments above zero | Check constraints |
 | Records with dependants cannot be deleted | Restricting foreign keys |

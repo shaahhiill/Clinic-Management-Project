@@ -120,6 +120,8 @@ app.MapPatients();
 app.MapPatientHistory();
 app.MapRecordAccess();
 app.MapAppointments();
+app.MapConsultations();
+app.MapVitalsAndTimeline();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

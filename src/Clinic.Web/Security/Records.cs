@@ -23,10 +23,12 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
         if (current is not { Stage: SessionStage.Active, Role: Role.Doctor or Role.Nurse }) return InCare();
         var (me, now, care) = (current.UserId, Now, InCare().Select(p => p.Id));
         return db.Patients.Where(p => care.Contains(p.Id)
-            || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now));
+            || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now)
+            // An unsigned note is an open task: its author must be able to come back and sign it.
+            || db.Notes.Any(n => n.PatientId == p.Id && n.AuthorId == me && n.SignedAt == null));
     }
 
-    /// <summary>As <see cref="Visible"/>, but without emergency access.</summary>
+    /// <summary>As <see cref="Visible"/>, but without emergency access or unsigned notes.</summary>
     public IQueryable<Patient> InCare()
     {
         var (me, today) = (current.UserId, Today);

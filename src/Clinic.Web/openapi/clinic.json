@@ -422,6 +422,40 @@
         }
       }
     },
+    "/api/appointments/{id}/start": {
+      "post": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/staff": {
       "get": {
         "tags": [
@@ -2012,6 +2046,455 @@
           }
         }
       }
+    },
+    "/api/consultations/{id}": {
+      "get": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/consultations/{id}/complete": {
+      "post": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/consultations/{id}/diagnoses": {
+      "post": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiagnosisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/consultations/{id}/diagnoses/{diagnosisId}": {
+      "delete": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "diagnosisId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/consultations/{id}/notes/medical": {
+      "put": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteSaved"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/consultations/{id}/notes/nursing": {
+      "put": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteSaved"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/notes/{id}/sign": {
+      "post": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/notes/{id}/amendments": {
+      "post": {
+        "tags": [
+          "Consultations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AmendmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/vitals": {
+      "get": {
+        "tags": [
+          "Vitals and timeline"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VitalsItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Vitals and timeline"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VitalsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/vitals/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "Vitals and timeline"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/timeline": {
+      "get": {
+        "tags": [
+          "Vitals and timeline"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimelineItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2141,6 +2624,47 @@
           "Recorded"
         ]
       },
+      "AmendmentItem": {
+        "required": [
+          "author",
+          "at",
+          "text",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AmendmentRequest": {
+        "required": [
+          "text",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        }
+      },
       "AppointmentDetails": {
         "required": [
           "appointment",
@@ -2200,7 +2724,8 @@
           "status",
           "arrivedAt",
           "canOpen",
-          "isClinicianAway"
+          "isClinicianAway",
+          "consultationId"
         ],
         "type": "object",
         "properties": {
@@ -2266,6 +2791,13 @@
           },
           "isClinicianAway": {
             "type": "boolean"
+          },
+          "consultationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -2408,6 +2940,12 @@
           }
         }
       },
+      "Certainty": {
+        "enum": [
+          "Suspected",
+          "Confirmed"
+        ]
+      },
       "ChangePasswordRequest": {
         "required": [
           "currentPassword",
@@ -2443,6 +2981,129 @@
           "Active",
           "Resolved"
         ]
+      },
+      "ConsultationResponse": {
+        "required": [
+          "id",
+          "patientId",
+          "appointmentId",
+          "clinician",
+          "isMine",
+          "reason",
+          "startedAt",
+          "completedAt",
+          "notes",
+          "diagnoses",
+          "canChangeDiagnoses"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clinician": {
+            "type": "string"
+          },
+          "isMine": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteItem"
+            }
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnosisItem"
+            }
+          },
+          "canChangeDiagnoses": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DiagnosisItem": {
+        "required": [
+          "id",
+          "description",
+          "code",
+          "certainty",
+          "recordedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "certainty": {
+            "$ref": "#/components/schemas/Certainty"
+          },
+          "recordedBy": {
+            "type": "string"
+          }
+        }
+      },
+      "DiagnosisRequest": {
+        "required": [
+          "description",
+          "code",
+          "certainty"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 30,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "certainty": {
+            "$ref": "#/components/schemas/Certainty"
+          }
+        }
       },
       "DocumentItem": {
         "required": [
@@ -2748,6 +3409,173 @@
       "IFormFile": {
         "type": "string",
         "format": "binary"
+      },
+      "NoteItem": {
+        "required": [
+          "id",
+          "type",
+          "author",
+          "isMine",
+          "history",
+          "examination",
+          "assessment",
+          "plan",
+          "advice",
+          "updatedAt",
+          "signedAt",
+          "amendments",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NoteType"
+          },
+          "author": {
+            "type": "string"
+          },
+          "isMine": {
+            "type": "boolean"
+          },
+          "history": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "examination": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assessment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "advice": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "amendments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmendmentItem"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
+      "NoteRequest": {
+        "required": [
+          "history",
+          "examination",
+          "assessment",
+          "plan",
+          "advice",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "history": {
+            "maxLength": 8000,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "examination": {
+            "maxLength": 8000,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assessment": {
+            "maxLength": 8000,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plan": {
+            "maxLength": 8000,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "advice": {
+            "maxLength": 8000,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint32"
+          }
+        }
+      },
+      "NoteSaved": {
+        "required": [
+          "id",
+          "version",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NoteType": {
+        "enum": [
+          "Medical",
+          "Nursing"
+        ]
       },
       "PatientBanner": {
         "required": [
@@ -3520,6 +4348,18 @@
           }
         }
       },
+      "SignRequest": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
       "SiteName": {
         "required": [
           "id",
@@ -3870,6 +4710,225 @@
           }
         }
       },
+      "TimelineItem": {
+        "required": [
+          "at",
+          "kind",
+          "title",
+          "by",
+          "lines",
+          "consultationId"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TimelineKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "consultationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "TimelineKind": {
+        "enum": [
+          "Consultation",
+          "Vitals",
+          "Condition",
+          "Allergy",
+          "Document"
+        ]
+      },
+      "VitalsItem": {
+        "required": [
+          "id",
+          "systolic",
+          "diastolic",
+          "pulse",
+          "temperature",
+          "breathingRate",
+          "oxygenSaturation",
+          "weightKg",
+          "heightCm",
+          "takenBy",
+          "takenAt",
+          "withdrawnReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "systolic": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "diastolic": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pulse": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "temperature": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "breathingRate": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "oxygenSaturation": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "weightKg": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "heightCm": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "takenBy": {
+            "type": "string"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "VitalsRequest": {
+        "required": [
+          "appointmentId",
+          "systolic",
+          "diastolic",
+          "pulse",
+          "temperature",
+          "breathingRate",
+          "oxygenSaturation",
+          "weightKg",
+          "heightCm"
+        ],
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "systolic": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "diastolic": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pulse": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "temperature": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "breathingRate": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "oxygenSaturation": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "weightKg": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "heightCm": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "WorkingResponse": {
         "required": [
           "userId",
@@ -3928,6 +4987,9 @@
       "name": "Appointments"
     },
     {
+      "name": "Consultations"
+    },
+    {
       "name": "Staff"
     },
     {
@@ -3941,6 +5003,9 @@
     },
     {
       "name": "Record access"
+    },
+    {
+      "name": "Vitals and timeline"
     }
   ]
 }

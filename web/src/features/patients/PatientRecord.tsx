@@ -9,6 +9,7 @@ import { useBanner, usePatientId } from './queries';
 
 const tabs: { path: string; label: string; needs: Permission[] }[] = [
   { path: '', label: 'Summary', needs: ['DemographicsRead'] },
+  { path: 'timeline', label: 'Timeline', needs: ['NotesRead'] },
   { path: 'history', label: 'History', needs: ['ClinicalHistoryRead'] },
   { path: 'appointments', label: 'Appointments', needs: ['AppointmentsRead'] },
   { path: 'documents', label: 'Documents', needs: ['ClinicalHistoryRead', 'AdminDocumentsRead'] },

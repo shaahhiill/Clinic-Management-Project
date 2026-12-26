@@ -16,6 +16,7 @@ import { EditDrawer, useSave } from '../../app/EditDrawer';
 import { Part } from '../../app/Page';
 import { useCan } from '../../app/session';
 import { fieldStatus, Loaded } from '../../app/states';
+import { VitalsPart } from '../consultations/Vitals';
 import { forPatient, useBanner, usePatientId } from './queries';
 
 type Allergy = Schemas['AllergyResponse'];
@@ -25,6 +26,7 @@ export const History = () => (
   <VStack gap={8} maxWidth={920}>
     <Allergies />
     <Conditions />
+    <VitalsPart patientId={usePatientId()} />
   </VStack>
 );
 
