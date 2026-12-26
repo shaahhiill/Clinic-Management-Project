@@ -7,9 +7,9 @@ export type Schemas = components['schemas'];
 export const api = createClient<paths>({ headers: { 'X-Clinic-Request': '1' } });
 
 api.use({
-  onResponse({ response, schemaPath }) {
+  onResponse({ request, response, schemaPath }) {
     if (response.status === 401 && schemaPath !== '/api/auth/sign-in') leave('ended');
-    else if (response.ok && schemaPath !== '/api/auth/sign-out') markActive();
+    else if (response.ok && schemaPath !== '/api/auth/sign-out' && !request.headers.has('X-Clinic-Background')) markActive();
   },
 });
 

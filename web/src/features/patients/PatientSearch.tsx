@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
-import { pixel, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -74,6 +74,7 @@ export function PatientSearch() {
                 {
                   key: 'lastName',
                   header: 'Name',
+                  width: proportional(1, { minWidth: 140 }),
                   renderCell: (p) => {
                     const name = `${p.lastName}, ${p.firstName}`;
                     return p.canOpen ? <Link href={`/patients/${p.id}`}>{name}</Link> : name;

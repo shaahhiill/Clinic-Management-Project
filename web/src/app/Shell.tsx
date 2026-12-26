@@ -3,7 +3,7 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { BuildingOffice2Icon, ShieldExclamationIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { BuildingOffice2Icon, CalendarIcon, ClockIcon, ShieldExclamationIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import type { ComponentType, SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
@@ -13,7 +13,15 @@ import { signOut, useCan, useSession, type Permission } from './session';
 type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGElement>>; needs?: Permission };
 
 const sections: { title: string; links: NavLink[] }[] = [
-  { title: 'Work', links: [{ label: 'Home', to: '/', icon: HomeIcon }, { label: 'Patients', to: '/patients', icon: UserGroupIcon, needs: 'DemographicsRead' }] },
+  {
+    title: 'Work',
+    links: [
+      { label: 'Home', to: '/', icon: HomeIcon },
+      { label: 'Appointments', to: '/appointments', icon: CalendarIcon, needs: 'AppointmentsRead' },
+      { label: 'Waiting queue', to: '/queue', icon: ClockIcon, needs: 'AppointmentsRead' },
+      { label: 'Patients', to: '/patients', icon: UserGroupIcon, needs: 'DemographicsRead' },
+    ],
+  },
   {
     title: 'Organisation',
     links: [

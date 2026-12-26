@@ -47,11 +47,11 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 4. Appointments
 
-- [ ] Overlap protection, tested with simultaneous bookings
-- [ ] Day, week and list views
-- [ ] Book, reschedule, cancel
-- [ ] Check-in and waiting queue
-- [ ] Add bookings to the record access rules for doctors and nurses (`Records.Visible`)
+- [x] Overlap protection, tested with simultaneous bookings
+- [x] Day, week and list views
+- [x] Book, reschedule, cancel
+- [x] Check-in and waiting queue
+- [x] Add bookings to the record access rules for doctors and nurses (`Records.Visible`)
 
 ## 5. Consultations
 
