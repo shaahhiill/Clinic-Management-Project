@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Medicines;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Visits;
@@ -33,6 +34,8 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<ClinicalNote> Notes => Set<ClinicalNote>();
     public DbSet<Diagnosis> Diagnoses => Set<Diagnosis>();
     public DbSet<VitalSet> Vitals => Set<VitalSet>();
+    public DbSet<Medication> Medications => Set<Medication>();
+    public DbSet<Prescription> Prescriptions => Set<Prescription>();
     public DbSet<StaffAbsence> Absences => Set<StaffAbsence>();
 
     /// <summary>Saving fails with a conflict if the record has changed since the version the user was editing.</summary>
@@ -126,6 +129,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         OrganisationModel.Configure(builder);
         PatientModel.Configure(builder);
         VisitModel.Configure(builder);
+        MedicineModel.Configure(builder);
 
         foreach (var entity in builder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersioned))).ToList())
             builder.Entity(entity.ClrType).Property(nameof(IVersioned.Version)).IsRowVersion();

@@ -234,6 +234,274 @@ namespace Clinic.Web.Data.Migrations
                     b.ToTable("user_session");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Medicines.AllergyOverride", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Allergy")
+                        .IsRequired()
+                        .HasMaxLength(330)
+                        .HasColumnType("character varying(330)")
+                        .HasColumnName("allergy");
+
+                    b.Property<Guid>("AllergyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("allergy_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doctor_id");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_allergy_override");
+
+                    b.HasIndex("AllergyId")
+                        .HasDatabaseName("ix_allergy_override_allergy_id");
+
+                    b.HasIndex("ItemId")
+                        .HasDatabaseName("ix_allergy_override_item_id");
+
+                    b.ToTable("allergy_override");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.Medication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<string[]>("AllergyGroups")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("allergy_groups");
+
+                    b.Property<string>("Form")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("form");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsSample")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_sample");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Strength")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("strength");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medication");
+
+                    b.HasIndex("Name", "Strength", "Form")
+                        .IsUnique()
+                        .HasDatabaseName("ix_medication_name_strength_form");
+
+                    b.ToTable("medication");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.Prescription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid?>("CancelledBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by");
+
+                    b.Property<Guid?>("ConsultationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("consultation_id");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("issued_at");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<Guid>("PrescriberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prescriber_id");
+
+                    b.Property<int>("RepeatsAllowed")
+                        .HasColumnType("integer")
+                        .HasColumnName("repeats_allowed");
+
+                    b.Property<DateOnly?>("ReviewDate")
+                        .HasColumnType("date")
+                        .HasColumnName("review_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_prescription");
+
+                    b.HasIndex("ConsultationId")
+                        .HasDatabaseName("ix_prescription_consultation_id");
+
+                    b.HasIndex("PrescriberId")
+                        .HasDatabaseName("ix_prescription_prescriber_id");
+
+                    b.HasIndex("PatientId", "IssuedAt")
+                        .HasDatabaseName("ix_prescription_patient_id_issued_at");
+
+                    b.ToTable("prescription", t =>
+                        {
+                            t.HasCheckConstraint("ck_prescription_repeats", "repeats_allowed = 0 OR review_date IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.PrescriptionItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Dose")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("dose");
+
+                    b.Property<int?>("DurationDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_days");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("frequency");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("instructions");
+
+                    b.Property<Guid>("MedicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medication_id");
+
+                    b.Property<string>("Medicine")
+                        .IsRequired()
+                        .HasMaxLength(230)
+                        .HasColumnType("character varying(230)")
+                        .HasColumnName("medicine");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<Guid>("PrescriptionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prescription_id");
+
+                    b.Property<string>("Quantity")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Route")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("route");
+
+                    b.HasKey("Id")
+                        .HasName("pk_prescription_item");
+
+                    b.HasIndex("MedicationId")
+                        .HasDatabaseName("ix_prescription_item_medication_id");
+
+                    b.HasIndex("PrescriptionId")
+                        .HasDatabaseName("ix_prescription_item_prescription_id");
+
+                    b.ToTable("prescription_item");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.RepeatIssue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("IssuedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("issued_by");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<Guid>("PrescriptionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prescription_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_repeat_issue");
+
+                    b.HasIndex("PrescriptionId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_repeat_issue_prescription_id_number");
+
+                    b.ToTable("repeat_issue");
+                });
+
             modelBuilder.Entity("Clinic.Domain.Organisation.Room", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1391,6 +1659,73 @@ namespace Clinic.Web.Data.Migrations
                         .HasConstraintName("fk_user_session_asp_net_users_user_id");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Medicines.AllergyOverride", b =>
+                {
+                    b.HasOne("Clinic.Domain.Patients.Allergy", null)
+                        .WithMany()
+                        .HasForeignKey("AllergyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_allergy_override_allergy_allergy_id");
+
+                    b.HasOne("Clinic.Domain.Medicines.PrescriptionItem", null)
+                        .WithMany("Overrides")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_allergy_override_prescription_item_item_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.Prescription", b =>
+                {
+                    b.HasOne("Clinic.Domain.Visits.Consultation", null)
+                        .WithMany()
+                        .HasForeignKey("ConsultationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_prescription_consultations_consultation_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prescription_patients_patient_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("PrescriberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prescription_asp_net_users_prescriber_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.PrescriptionItem", b =>
+                {
+                    b.HasOne("Clinic.Domain.Medicines.Medication", null)
+                        .WithMany()
+                        .HasForeignKey("MedicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prescription_item_medication_medication_id");
+
+                    b.HasOne("Clinic.Domain.Medicines.Prescription", null)
+                        .WithMany("Items")
+                        .HasForeignKey("PrescriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prescription_item_prescription_prescription_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.RepeatIssue", b =>
+                {
+                    b.HasOne("Clinic.Domain.Medicines.Prescription", null)
+                        .WithMany("Repeats")
+                        .HasForeignKey("PrescriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_repeat_issue_prescription_prescription_id");
+                });
+
             modelBuilder.Entity("Clinic.Domain.Organisation.Room", b =>
                 {
                     b.HasOne("Clinic.Domain.Organisation.Site", null)
@@ -1661,6 +1996,18 @@ namespace Clinic.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_identity_user_token_app_user_user_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.Prescription", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("Repeats");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Medicines.PrescriptionItem", b =>
+                {
+                    b.Navigation("Overrides");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Organisation.Site", b =>

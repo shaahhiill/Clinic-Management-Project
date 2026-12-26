@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 26 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 5 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals and the timeline.
+- Steps 1 to 6 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline and prescriptions.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 6 in [Tasks.md](Tasks.md): prescriptions.
+**Next step:** step 7 in [Tasks.md](Tasks.md): billing, and the first automated browser test of the whole journey.
 
 ## Decisions
 
@@ -29,6 +29,7 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 26 Dec 2026 | Do not rewrite Git history to remove the exposed password | It would not undo the exposure and would break existing clones |
 | 26 Dec 2026 | Staff details are columns on the user, not a separate `StaffProfile` table | One person has one account, so a second table added a join and nothing else |
 | 26 Dec 2026 | Clashes are refused by database constraints and translated to words in `Conflicts.cs` | A check in code alone loses when two requests arrive together |
+| 27 Dec 2026 | Sample medicines have invented names | Real names beside invented warnings could be mistaken for advice |
 | 27 Dec 2026 | The treatment plan is part of the clinical note, not its own table | It is written, signed and locked with the note |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -72,3 +73,4 @@ Measured after each module. Generated files are excluded.
 | 3. Patients | 3250 | 2572 |
 | 4. Appointments | 3937 | 3417 |
 | 5. Consultations | 4682 | 4028 |
+| 6. Prescriptions | 5410 | 4340 |

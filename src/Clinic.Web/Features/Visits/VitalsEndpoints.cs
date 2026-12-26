@@ -35,7 +35,7 @@ public sealed record VitalsItem(
     Guid Id, int? Systolic, int? Diastolic, int? Pulse, decimal? Temperature, int? BreathingRate, int? OxygenSaturation, decimal? WeightKg,
     decimal? HeightCm, string TakenBy, DateTimeOffset TakenAt, string? WithdrawnReason);
 
-public enum TimelineKind { Consultation, Vitals, Condition, Allergy, Document }
+public enum TimelineKind { Consultation, Vitals, Condition, Allergy, Document, Prescription }
 
 /// <param name="Lines">What happened, in the words that were recorded.</param>
 /// <param name="ConsultationId">Set when there is more to open.</param>
@@ -101,6 +101,8 @@ public static class VitalsEndpoints
         var documents = await db.Documents.Where(d => d.PatientId == patientId && d.Category == DocumentCategory.Clinical)
             .Select(d => new { d.FileName, d.UploadedAt, d.UploadedBy }).ToListAsync(ct);
 
+        var prescriptions = await db.Prescriptions.AsNoTracking().Include(p => p.Items).Where(p => p.PatientId == patientId).ToListAsync(ct);
+
         List<(DateTimeOffset At, TimelineKind Kind, string Title, Guid By, List<string> Lines, Guid? Visit)> items =
         [
             .. visits.Select(c => (c.StartedAt, TimelineKind.Consultation, c.CompletedAt is null ? "Consultation, in progress" : "Consultation", c.ClinicianId, Lines(c), (Guid?)c.Id)),
@@ -109,6 +111,8 @@ public static class VitalsEndpoints
                 new List<string> { h.OnsetYear is { } year ? $"{h.Status}, since {year}" : $"{h.Status}" }, (Guid?)null)),
             .. allergies.Select(a => (a.RecordedAt, TimelineKind.Allergy, $"Allergy added: {a.Substance}", a.RecordedBy, new List<string> { $"{a.Reaction}, {a.Severity.ToString().ToLowerInvariant()}" }, (Guid?)null)),
             .. allergies.Where(a => a.EndedAt is not null).Select(a => (a.EndedAt!.Value, TimelineKind.Allergy, $"Allergy ended: {a.Substance}", a.EndedBy!.Value, new List<string> { a.EndReason! }, (Guid?)null)),
+            .. prescriptions.Select(p => (p.IssuedAt, TimelineKind.Prescription, p.CancelledAt is null ? "Prescription" : "Prescription, later cancelled", p.PrescriberId,
+                p.Items.Select(i => $"{i.Medicine}: {i.Dose}, {i.Frequency}").Order().ToList(), (Guid?)null)),
             .. documents.Select(d => (d.UploadedAt, TimelineKind.Document, $"Document added: {d.FileName}", d.UploadedBy, new List<string>(), (Guid?)null)),
         ];
         var people = items.Select(i => i.By).Distinct().ToList();
