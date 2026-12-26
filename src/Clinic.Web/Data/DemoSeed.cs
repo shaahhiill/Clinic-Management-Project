@@ -1,5 +1,6 @@
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
+using Clinic.Domain.Patients;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +40,58 @@ public static class DemoSeed
 
         var db = services.GetRequiredService<ClinicDb>();
         if (!await db.Sites.AnyAsync()) await AddOrganisationAsync(db);
+        if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
+    }
+
+    /// <summary>Invented people. NHS numbers are from the 999 test range and phone numbers from the range reserved for fiction.</summary>
+    private static async Task AddPatientsAsync(ClinicDb db)
+    {
+        string[] first = ["Amara", "Daniel", "Sofia", "George", "Mei", "Callum", "Fatima", "Owen", "Ingrid", "Joseph", "Leila", "Arthur",
+            "Nadia", "Patrick", "Rosa", "Samuel", "Yasmin", "Edward", "Chloe", "Victor", "Hannah", "Ravi", "Beatrice", "Luca"];
+        string[] last = ["Okafor", "Hartley", "Marchetti", "Pemberton", "Lin", "Fraser", "Rahimi", "Prosser", "Dahl", "Mensah", "Haddad", "Winslow",
+            "Kowalska", "Doyle", "Santos", "Adeyemi", "Karim", "Thornbury", "Bennett", "Novak", "Sinclair", "Menon", "Ashdown", "Ferrari"];
+        string[] streets = ["Quay Road", "Linden Avenue", "Church Lane", "Station Terrace", "Orchard Close"];
+        (string Condition, int Year, ConditionStatus Status)[] conditions =
+            [("Asthma", 1998, ConditionStatus.Active), ("Hypertension", 2015, ConditionStatus.Active), ("Appendicectomy", 2009, ConditionStatus.Resolved),
+             ("Type 2 diabetes", 2018, ConditionStatus.Active), ("Fractured wrist", 2021, ConditionStatus.Resolved)];
+        (string Substance, string Reaction, Severity Severity)[] allergies =
+            [("Penicillin", "Anaphylaxis", Severity.Severe), ("Latex", "Contact rash", Severity.Mild), ("Ibuprofen", "Wheezing", Severity.Moderate)];
+
+        var random = new Random(2026); // Fixed, so every demo database is the same.
+        var doctors = await db.Users.Where(u => u.Role == Role.Doctor).OrderBy(u => u.Email).Select(u => u.Id).ToListAsync();
+        var (now, today) = (DateTimeOffset.UtcNow, DateOnly.FromDateTime(DateTime.Today));
+        for (var i = 0; i < first.Length; i++)
+        {
+            var patient = new Patient
+            {
+                FirstName = first[i], LastName = last[i], Sex = i % 2 == 0 ? Sex.Female : Sex.Male,
+                DateOfBirth = new DateOnly(1938 + random.Next(80), 1 + random.Next(12), 1 + random.Next(28)),
+                NhsNumber = i % 6 == 5 ? null : Enumerable.Range(0, 10).Select(d => NhsNumber.Parse($"99900{i:D4}{d}")).FirstOrDefault(n => n is not null),
+                Phone = $"07700 900{100 + i}", Email = $"{first[i]}.{last[i]}@example.com".ToLowerInvariant(),
+                Address = $"{1 + random.Next(90)} {streets[i % streets.Length]}, Bristol", NextOfKinName = $"{first[(i + 7) % 24]} {last[i]}",
+                NextOfKinPhone = $"07700 900{200 + i}", RegisteredAt = now.AddDays(-random.Next(30, 900)),
+            };
+            var doctor = doctors[i % doctors.Count];
+            db.Add(patient);
+            db.Add(new CareAssignment { PatientId = patient.Id, DoctorId = doctor, Role = CareRole.Assigned, From = today.AddDays(-400) });
+            // Some have allergies, some have none, and some have not been asked.
+            if (i % 3 == 0)
+            {
+                foreach (var a in allergies.Skip(i % 2).Take(1 + i % 4 / 2))
+                    patient.Add(new Allergy
+                    {
+                        PatientId = patient.Id, Substance = a.Substance, Reaction = a.Reaction, Severity = a.Severity,
+                        RecordedBy = doctor, RecordedAt = patient.RegisteredAt,
+                    });
+            }
+            else if (i % 3 == 1) patient.RecordNoKnownAllergies();
+            foreach (var c in conditions.Skip(i % 5).Take(i % 3))
+                db.Add(new MedicalHistoryEntry
+                {
+                    PatientId = patient.Id, Condition = c.Condition, OnsetYear = c.Year, Status = c.Status, RecordedBy = doctor, RecordedAt = patient.RegisteredAt,
+                });
+        }
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Two sites, their rooms, and a rota from last month to two months ahead.</summary>

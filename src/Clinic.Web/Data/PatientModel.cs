@@ -1,0 +1,60 @@
+using Clinic.Domain.Access;
+using Clinic.Domain.Patients;
+using Microsoft.EntityFrameworkCore;
+
+namespace Clinic.Web.Data;
+
+internal static class PatientModel
+{
+    public static void Configure(ModelBuilder builder)
+    {
+        builder.Entity<Patient>(e =>
+        {
+            e.Property(x => x.ClinicNumber).UseIdentityAlwaysColumn().HasIdentityOptions(startValue: 1001);
+            e.HasIndex(x => x.ClinicNumber).IsUnique();
+            e.HasIndex(x => x.NhsNumber).IsUnique();
+            e.HasIndex(x => x.DateOfBirth);
+            e.Property(x => x.NhsNumber).HasMaxLength(10).IsFixedLength();
+            e.Property(x => x.FirstName).HasMaxLength(100);
+            e.Property(x => x.LastName).HasMaxLength(100);
+            e.Property(x => x.Phone).HasMaxLength(30);
+            e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.Address).HasMaxLength(300);
+            e.Property(x => x.NextOfKinName).HasMaxLength(200);
+            e.Property(x => x.NextOfKinPhone).HasMaxLength(30);
+        });
+        builder.Entity<Allergy>(e =>
+        {
+            e.Property(x => x.Substance).HasMaxLength(100);
+            e.Property(x => x.Reaction).HasMaxLength(200);
+            e.Property(x => x.EndReason).HasMaxLength(200);
+            e.HasOne<Patient>().WithMany(x => x.Allergies).HasForeignKey(x => x.PatientId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<MedicalHistoryEntry>(e =>
+        {
+            e.Property(x => x.Condition).HasMaxLength(200);
+            e.Property(x => x.Notes).HasMaxLength(2000);
+        });
+        builder.Entity<PatientDocument>(e => e.Property(x => x.FileName).HasMaxLength(200));
+        builder.Entity<CareAssignment>(e =>
+        {
+            e.HasIndex(x => x.DoctorId);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.DoctorId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<EmergencyAccess>(e =>
+        {
+            e.HasIndex(x => new { x.UserId, x.ExpiresAt });
+            e.Property(x => x.Reason).HasMaxLength(500);
+            e.Property(x => x.ReviewNote).HasMaxLength(500);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        BelongsToPatient<MedicalHistoryEntry>();
+        BelongsToPatient<PatientDocument>();
+        BelongsToPatient<CareAssignment>();
+        BelongsToPatient<EmergencyAccess>();
+
+        void BelongsToPatient<T>() where T : class => builder.Entity<T>()
+            .HasOne<Patient>().WithMany().HasForeignKey("PatientId").OnDelete(DeleteBehavior.Restrict);
+    }
+}

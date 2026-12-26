@@ -17,6 +17,8 @@ public sealed class Conflicts : IExceptionHandler
         ["user_name_index"] = "Someone already has an account with this email.",
         ["ix_site_name"] = "There is already a site with this name.",
         ["ix_room_site_id_name"] = "This site already has a room with this name.",
+        ["ix_patient_nhs_number"] = "Another patient already has this NHS number.",
+        ["ex_care_assignment_assigned"] = "Someone else has just assigned a doctor. Reload to see who.",
         ["ex_rota_shift_person"] = "This person already has a shift that overlaps. Nothing was added.",
         ["ex_staff_absence_person"] = "This person already has an absence that overlaps.",
     };
