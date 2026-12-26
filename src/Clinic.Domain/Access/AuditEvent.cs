@@ -25,6 +25,8 @@ public static class AuditActions
     public const string SignedOut = "signed-out";
     public const string AuthenticatorFailed = "authenticator-failed";
     public const string AuthenticatorEnabled = "authenticator-enabled";
+    public const string AuthenticatorReset = "authenticator-reset";
+    public const string Invited = "invited";
     public const string PasswordResetRequested = "password-reset-requested";
     public const string PasswordChanged = "password-changed";
     public const string AccessRefused = "access-refused";

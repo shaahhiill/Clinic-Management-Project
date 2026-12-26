@@ -1,4 +1,5 @@
 using Clinic.Domain.Access;
+using Clinic.Domain.Organisation;
 using Clinic.Web.Data;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Hosting;
@@ -78,6 +79,29 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
         var user = new User { UserName = email, Email = email, DisplayName = $"Test {role}", Role = role, IsActive = active };
         var result = await scope.ServiceProvider.GetRequiredService<UserManager<User>>().CreateAsync(user, Password);
         Assert.True(result.Succeeded);
+        return user;
+    }
+
+    public async Task<Site> AddSiteAsync()
+    {
+        var site = new Site { Name = $"Site {Guid.NewGuid():N}", Address = "1 Test Street", Phone = "0117 496 0000" };
+        site.Rooms.Add(new Room { SiteId = site.Id, Name = "Room 1", Type = RoomType.Consulting });
+        await WithDbAsync(async db =>
+        {
+            db.Add(site);
+            await db.SaveChangesAsync();
+        });
+        return site;
+    }
+
+    public async Task<User> AddStaffAsync(Role role, params Site[] sites)
+    {
+        var user = await AddUserAsync(role);
+        await WithDbAsync(async db =>
+        {
+            db.AddRange(sites.Select(s => new StaffSite { UserId = user.Id, SiteId = s.Id }));
+            await db.SaveChangesAsync();
+        });
         return user;
     }
 
