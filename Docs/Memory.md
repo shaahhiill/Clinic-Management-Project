@@ -6,11 +6,11 @@ What a person or assistant needs in order to continue the work. Read this first,
 
 **Updated:** 26 December 2026
 
-- Phase 1 documents are written and waiting for the project owner's approval.
-- No application code has changed. Work is still on `master`, and nothing has been committed.
-- The .NET SDK and PostgreSQL are not installed yet.
+- Phase 1 is approved. Work is on the branch `rebuild`. Nothing has been pushed.
+- Step 1 (foundation) is done: sign-in, roles, sessions, audit log, theme and app shell.
+- The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** after approval, start step 1 in [Tasks.md](Tasks.md).
+**Next step:** step 2 in [Tasks.md](Tasks.md): sites, staff, rooms and rotas.
 
 ## Decisions
 
@@ -42,15 +42,19 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 ## Known problems
 
 - A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
-- `/hairline-create` is not installed.
+- Browser tests (`tests/Clinic.E2E`) do not exist yet. They start with the core journey in step 7. Until then each screen is checked by hand in a browser.
+- `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
 - `/review-animations` and `/ask-emil` can be run only by the project owner.
 
 ## Environment notes
 
+- The content security policy allows one Astryx style block by its hash. If an upgrade changes it, the browser console shows the new hash. See `RequestProtection.cs`.
+- `npx astryx` takes up to 40 seconds to start here. The component docs are also in `web/node_modules/@astryxdesign/core/src/<Name>/<Name>.doc.mjs`.
 - Windows 10, no administrator rights, no Docker, no Python. Node 24 is available.
 - 7.8 GB of memory, so avoid running heavy tasks side by side.
 - `prisma` and `@prisma/client` are not used.
-- Keep TypeScript at 6.0 until the lint tools support 7.
+- Keep ESLint at 9 until `eslint-plugin-jsx-a11y` supports a later version.
+- Keep TypeScript at 5.9 until `openapi-typescript` supports a later version.
 - A private copy of the approved plan is in `plans/`, which Git ignores.
 
 ## Language split
@@ -59,4 +63,4 @@ Measured after each module. Generated files are excluded.
 
 | Module | C# lines | TypeScript lines |
 |---|---|---|
-| – | – | – |
+| 1. Foundation | 1,407 | 830 |

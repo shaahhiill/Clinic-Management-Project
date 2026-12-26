@@ -11,11 +11,22 @@ Calm, clinical and quick for people who use it all day. The patient and the next
 ## Foundations
 
 - **Components:** Astryx for the whole application. Read `npx astryx component <Name>` before using one.
-- **Theme:** start from Astryx `neutral`, the maintained theme, with one restrained blue-green accent. The final values are chosen and contrast-tested in step 1, then recorded here.
+- **Theme:** start from Astryx `neutral`, the maintained theme, extended in `web/src/themes/clinic/clinicTheme.ts`. Rebuild it with `npx astryx theme build src/themes/clinic/clinicTheme.ts` after a change.
 - **Tokens only:** no fixed colours, spacing or sizes in application code.
 - **Light and dark:** follows the system setting, and the user can change it.
 - **Text:** 14 px base. Numbers in tables use equal-width figures and align right.
 - **Dates:** `26 Dec 2026`, 24-hour time. Never a purely numeric date.
+
+### Theme values
+
+| Role | Light | Dark | Contrast (light, dark) |
+|---|---|---|---|
+| Accent: links, primary button, selection | `#0f6a73` | `#7ccad1` | 6.3:1, 8.1:1 on the surface |
+| Text on accent | `#ffffff` | `#08272b` | 6.3:1, 8.4:1 |
+| Border of inputs | `#767c7e` | `#8b9193` | 4.2:1, 4.7:1. The original theme was below the required 3:1. |
+| Information banner | `#e4eef2` | Accent at 12% | Text 9.2:1 in light |
+
+Information is deliberately pale, so that red and amber stand out.
 
 ## Colour meaning
 
@@ -122,9 +133,9 @@ The appointment day and week grid is the one large custom component, because Ast
 
 | Tool | Used for | State on 26 Dec 2026 |
 |---|---|---|
-| Astryx | Whole application | Installed. Project CLI (0.7.11) to be matched to core (0.7.36). |
+| Astryx | Whole application | Set up in `web/`, all parts at 0.7.36 |
 | `/hallmark` | Landing page only | Available |
-| `/hairline-create` | One landing figure, and sign-in if useful | Not installed. Packaged `Cabinet` figure if still missing at step 14. |
+| `/hairline-create` | One landing figure, and sign-in if useful | Available |
 | `/apple-design` | Drawers, sheets, tabs, dialogs | Available. A general Apple guidelines skill, not clearly Emil Kowalski's. |
 | `/animate` | Purposeful transitions | Available |
 | `/review-animations`, `/ask-emil` | Motion review and questions | Installed, but only the project owner can run them |

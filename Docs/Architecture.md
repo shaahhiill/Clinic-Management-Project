@@ -29,7 +29,7 @@ One application, one database. Modules are folders, not services: a clinic group
 | PDF | QuestPDF | C# documents. Free only below a revenue limit, so check the licence before commercial use. |
 | Email | MailKit | Used only when a mail server is configured |
 | Background work | .NET hosted service | Reminders and expiry checks. No queue needed. |
-| Screens | React 19, TypeScript 6.0 strict, Vite | Astryx requires React 19. TypeScript 7 is not yet supported by the lint tools. |
+| Screens | React 19, TypeScript 5.9 strict, Vite | Astryx requires React 19. The API type generator supports TypeScript 5 only. |
 | Components | Astryx | See [Design.md](Design.md) |
 | Tests | xUnit, Playwright for .NET, axe | Tests stay in C# |
 
@@ -177,7 +177,7 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 
 ## Local development
 
-The .NET 10 SDK and PostgreSQL 18 are installed for the current Windows user, outside the repo, with no administrator rights or Docker. `scripts/dev.ps1` will start the database, the application and the screens. Secrets come from .NET user secrets or environment variables, never from tracked files.
+The .NET 10 SDK and PostgreSQL 18 are installed for the current Windows user, outside the repo, with no administrator rights or Docker. `scripts/setup.ps1` prepares the database once. `scripts/dev.ps1` starts the database, the application and the screens (`-Seed` adds the demo data). Secrets come from .NET user secrets or environment variables, never from tracked files.
 
 ## Decisions
 
