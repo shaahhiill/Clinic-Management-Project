@@ -62,7 +62,11 @@ services.AddSingleton<IMessageSender, MailMessageSender>();
 services.AddSingleton<PasswordResetQueue>();
 services.AddHostedService(sp => sp.GetRequiredService<PasswordResetQueue>());
 
-services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 services.AddValidation();
 services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
 {
