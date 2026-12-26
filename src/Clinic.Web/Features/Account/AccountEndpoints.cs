@@ -30,7 +30,8 @@ public sealed record StageResponse(SessionStage Stage);
 
 /// <param name="Stage">Null when nobody is signed in.</param>
 public sealed record SessionResponse(
-    SessionStage? Stage, string? DisplayName, Role? Role, IReadOnlyList<Permission> Permissions, int IdleSeconds);
+    SessionStage? Stage, string? DisplayName, Role? Role, IReadOnlyList<Permission> Permissions, int IdleSeconds,
+    bool HasAuthenticator = false);
 
 public sealed record AuthenticatorSetup(string Key, string QrCode);
 
@@ -73,8 +74,9 @@ public static class AccountEndpoints
         if (stage is not SessionStage.Active)
             return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle));
 
-        var name = await db.Users.Where(x => x.Id == id).Select(x => x.DisplayName).SingleAsync(ct);
-        return TypedResults.Ok(new SessionResponse(stage, name, role, [.. PermissionMatrix.For(role).Order()], idle));
+        var user = await db.Users.Where(x => x.Id == id).Select(x => new { x.DisplayName, x.TwoFactorEnabled }).SingleAsync(ct);
+        return TypedResults.Ok(new SessionResponse(
+            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Order()], idle, user.TwoFactorEnabled));
     }
 
     private static async Task<Results<Ok<StageResponse>, ProblemHttpResult>> SignIn(
