@@ -1,0 +1,106 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Clinic.Web.Data;
+using Clinic.Web.Features.Account;
+using Clinic.Web.Messaging;
+using Clinic.Web.Security;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+var services = builder.Services;
+
+// "migrate" and "seed" run as the schema owner. The web application never does.
+var command = args.FirstOrDefault(a => a is "migrate" or "seed");
+var connectionName = command is null ? "App" : "Owner";
+
+services.AddSingleton(TimeProvider.System);
+services.AddHttpContextAccessor();
+services.AddScoped<CurrentUser>();
+services.AddScoped<Sessions>();
+services.AddDbContext<ClinicDb>((sp, o) =>
+    o.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString(connectionName)));
+
+services.AddIdentityCore<User>(o =>
+    {
+        o.User.RequireUniqueEmail = true;
+        // Length matters more than character rules. See Docs/Rules.md.
+        o.Password.RequiredLength = 12;
+        o.Password.RequireDigit = o.Password.RequireLowercase = o.Password.RequireUppercase = false;
+        o.Password.RequireNonAlphanumeric = false;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<ClinicDb>()
+    .AddDefaultTokenProviders();
+services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
+
+services.AddAuthentication(SessionAuthentication.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, SessionAuthentication>(SessionAuthentication.SchemeName, null);
+// An endpoint that declares no access rule is refused to everyone.
+services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAssertion(_ => false).Build());
+services.AddScoped<IAuthorizationHandler, AccessHandler>();
+services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuditRefusals>();
+
+services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(AccountEndpoints.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue("AccountRequestsPerMinute", 20),
+            Window = TimeSpan.FromMinutes(1),
+        }));
+});
+
+services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
+services.AddSingleton<IMessageSender, MailMessageSender>();
+services.AddSingleton<PasswordResetQueue>();
+services.AddHostedService(sp => sp.GetRequiredService<PasswordResetQueue>());
+
+services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+services.AddValidation();
+services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
+{
+    // Name fields in errors the way the rest of the API does, so a form can match them.
+    if (context.ProblemDetails is HttpValidationProblemDetails problem)
+        problem.Errors = problem.Errors.ToDictionary(
+            e => string.Join('.', e.Key.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName)), e => e.Value);
+});
+services.AddOpenApi();
+
+var app = builder.Build();
+
+if (command is not null)
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<ClinicDb>().Database.MigrateAsync();
+    if (command is "seed") await DemoSeed.RunAsync(scope.ServiceProvider);
+    return;
+}
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+app.UseRequestProtection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapAccount();
+app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
+app.MapFallbackToFile("index.html").AllowAnonymous();
+
+app.Run();
+
+public partial class Program;

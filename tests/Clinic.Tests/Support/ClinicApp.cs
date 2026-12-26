@@ -1,0 +1,138 @@
+using Clinic.Domain.Access;
+using Clinic.Web.Data;
+using Clinic.Web.Security;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+namespace Clinic.Tests.Support;
+
+/// <summary>The real application on a real PostgreSQL database of its own. Each test class gets a fresh copy,
+/// cloned from one migrated template, so classes can run in parallel.</summary>
+public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    public const string Password = "correct horse battery";
+
+    private static readonly IConfiguration Secrets = new ConfigurationBuilder()
+        .AddUserSecrets<Program>().AddEnvironmentVariables().Build();
+    private static readonly string Template = $"clinic_test_template_{Environment.ProcessId}";
+    private static readonly Lazy<Task> TemplateReady = new(CreateTemplateAsync);
+    private static readonly SemaphoreSlim Cloning = new(1);
+
+    private readonly string _database = $"clinic_test_{Guid.NewGuid():N}";
+
+    public TestClock Clock { get; } = new();
+
+    public static string ConnectionFor(string user, string database) =>
+        new NpgsqlConnectionStringBuilder(Secrets.GetConnectionString(user)
+            ?? throw new InvalidOperationException("Run scripts/setup.ps1 before the tests.")) { Database = database }.ConnectionString;
+
+    public string Connection(string user) => ConnectionFor(user, _database);
+
+    public async ValueTask InitializeAsync()
+    {
+        await TemplateReady.Value;
+        await Cloning.WaitAsync();
+        try { await AdminAsync($"CREATE DATABASE {_database} TEMPLATE {Template}"); }
+        finally { Cloning.Release(); }
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await AdminAsync($"DROP DATABASE IF EXISTS {_database} WITH (FORCE)");
+        GC.SuppressFinalize(this);
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:App"] = Connection("App"),
+            ["ConnectionStrings:Portal"] = Connection("Portal"),
+            ["AccountRequestsPerMinute"] = "10000",
+            ["PublicUrl"] = "https://clinic.test",
+        }));
+        builder.ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock));
+    }
+
+    public HttpClient NewClient()
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false,
+        });
+        client.DefaultRequestHeaders.Add(RequestProtection.RequestHeader, "1");
+        return client;
+    }
+
+    public async Task<User> AddUserAsync(Role role, bool active = true)
+    {
+        using var scope = Services.CreateScope();
+        var email = $"{role}-{Guid.NewGuid():N}@clinic.example".ToLowerInvariant();
+        var user = new User { UserName = email, Email = email, DisplayName = $"Test {role}", Role = role, IsActive = active };
+        var result = await scope.ServiceProvider.GetRequiredService<UserManager<User>>().CreateAsync(user, Password);
+        Assert.True(result.Succeeded);
+        return user;
+    }
+
+    /// <summary>A client with an active session, without going through the sign-in screens.</summary>
+    public async Task<HttpClient> SignedInAsync(User user, SessionStage stage = SessionStage.Active)
+    {
+        var token = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+        await WithDbAsync(async db =>
+        {
+            db.Sessions.Add(new UserSession
+            {
+                UserId = user.Id, TokenHash = System.Security.Cryptography.SHA256.HashData(token),
+                CreatedAt = Clock.GetUtcNow(), LastActiveAt = Clock.GetUtcNow(), Stage = stage,
+            });
+            await db.SaveChangesAsync();
+        });
+        var client = NewClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"{Sessions.CookieName}={Convert.ToHexString(token)}");
+        return client;
+    }
+
+    public async Task WithDbAsync(Func<ClinicDb, Task> work)
+    {
+        using var scope = Services.CreateScope();
+        await work(scope.ServiceProvider.GetRequiredService<ClinicDb>());
+    }
+
+    public async Task<T> QueryAsync<T>(Func<ClinicDb, Task<T>> query)
+    {
+        using var scope = Services.CreateScope();
+        return await query(scope.ServiceProvider.GetRequiredService<ClinicDb>());
+    }
+
+    private static async Task CreateTemplateAsync()
+    {
+        await AdminAsync($"CREATE DATABASE {Template}");
+        var options = new DbContextOptionsBuilder<ClinicDb>()
+            .UseNpgsql(new NpgsqlConnectionStringBuilder(ConnectionFor("Owner", Template)) { Pooling = false }.ConnectionString).Options;
+        await using (var db = new ClinicDb(options, new CurrentUser(), TimeProvider.System)) await db.Database.MigrateAsync();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => AdminAsync($"DROP DATABASE IF EXISTS {Template}").GetAwaiter().GetResult();
+    }
+
+    private static async Task AdminAsync(string sql)
+    {
+        await using var connection = new NpgsqlConnection(ConnectionFor("Owner", "postgres"));
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+}
+
+/// <summary>Real time plus an offset that tests can move forward.</summary>
+public sealed class TestClock : TimeProvider
+{
+    private TimeSpan _offset;
+    public void Advance(TimeSpan by) => _offset += by;
+    public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + _offset;
+}
