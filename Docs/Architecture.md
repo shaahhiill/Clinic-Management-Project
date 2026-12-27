@@ -128,8 +128,9 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | `PrescriptionItem` | Medication, its name as issued, dose, frequency, route, duration, quantity, instructions |
 | `RepeatIssue` | Prescription, issue number, issued by, date |
 | `AllergyOverride` | Prescription item, allergy, reason, doctor, time |
-| `StockBatch` | Site, medication, batch number, expiry, quantity, reorder level |
-| `StockMovement` | Batch, type, quantity, reason, by, at |
+| `StockItem` | Site, medication, unit counted in, when to reorder. One for each medicine at each site |
+| `StockBatch` | Stock item, batch number, expiry, quantity. The database checks that the quantity is the sum of its movements |
+| `StockMovement` | Batch, type, change, balance, reason, prescription if given to a patient, by, at. Append-only |
 
 ### Billing
 | Table | Key contents |

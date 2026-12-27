@@ -1962,6 +1962,160 @@ namespace Clinic.Web.Data.Migrations
                     b.ToTable("referral_step");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Stock.StockBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("ExpiresOn")
+                        .HasColumnType("date")
+                        .HasColumnName("expires_on");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("number");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_batch");
+
+                    b.HasIndex("ItemId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stock_batch_item_id_number");
+
+                    b.ToTable("stock_batch", t =>
+                        {
+                            t.HasCheckConstraint("ck_stock_batch_quantity", "quantity >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Stock.StockItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("MedicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medication_id");
+
+                    b.Property<int>("ReorderAt")
+                        .HasColumnType("integer")
+                        .HasColumnName("reorder_at");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("site_id");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("unit");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_item");
+
+                    b.HasIndex("MedicationId")
+                        .HasDatabaseName("ix_stock_item_medication_id");
+
+                    b.HasIndex("SiteId", "MedicationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stock_item_site_id_medication_id");
+
+                    b.ToTable("stock_item", t =>
+                        {
+                            t.HasCheckConstraint("ck_stock_item_reorder", "reorder_at >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Stock.StockMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<int>("Balance")
+                        .HasColumnType("integer")
+                        .HasColumnName("balance");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<int>("Change")
+                        .HasColumnType("integer")
+                        .HasColumnName("change");
+
+                    b.Property<Guid?>("PrescriptionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prescription_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_movement");
+
+                    b.HasIndex("By")
+                        .HasDatabaseName("ix_stock_movement_by");
+
+                    b.HasIndex("PrescriptionId")
+                        .HasDatabaseName("ix_stock_movement_prescription_id");
+
+                    b.HasIndex("BatchId", "At")
+                        .HasDatabaseName("ix_stock_movement_batch_id_at");
+
+                    b.ToTable("stock_movement", t =>
+                        {
+                            t.HasCheckConstraint("ck_stock_movement_balance", "balance >= 0");
+
+                            t.HasCheckConstraint("ck_stock_movement_direction", "type = 'Counted' OR (type = 'Received') = (change > 0) AND change <> 0");
+
+                            t.HasCheckConstraint("ck_stock_movement_prescription", "prescription_id IS NULL OR type = 'Issued'");
+                        });
+                });
+
             modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3081,6 +3235,56 @@ namespace Clinic.Web.Data.Migrations
                         .HasConstraintName("fk_referral_step_referral_referral_id");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Stock.StockBatch", b =>
+                {
+                    b.HasOne("Clinic.Domain.Stock.StockItem", null)
+                        .WithMany("Batches")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_batch_stock_items_item_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Stock.StockItem", b =>
+                {
+                    b.HasOne("Clinic.Domain.Medicines.Medication", null)
+                        .WithMany()
+                        .HasForeignKey("MedicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_item_medication_medication_id");
+
+                    b.HasOne("Clinic.Domain.Organisation.Site", null)
+                        .WithMany()
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_item_site_site_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Stock.StockMovement", b =>
+                {
+                    b.HasOne("Clinic.Domain.Stock.StockBatch", null)
+                        .WithMany("Movements")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_movement_stock_batch_batch_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("By")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_movement_asp_net_users_by");
+
+                    b.HasOne("Clinic.Domain.Medicines.Prescription", null)
+                        .WithMany()
+                        .HasForeignKey("PrescriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_stock_movement_prescription_prescription_id");
+                });
+
             modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>
                 {
                     b.HasOne("Clinic.Web.Data.User", null)
@@ -3309,6 +3513,16 @@ namespace Clinic.Web.Data.Migrations
             modelBuilder.Entity("Clinic.Domain.Referrals.Referral", b =>
                 {
                     b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Stock.StockBatch", b =>
+                {
+                    b.Navigation("Movements");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Stock.StockItem", b =>
+                {
+                    b.Navigation("Batches");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Visits.Appointment", b =>

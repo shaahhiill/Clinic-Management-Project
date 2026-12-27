@@ -7,6 +7,7 @@ using Clinic.Domain.Messages;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Referrals;
+using Clinic.Domain.Stock;
 using Clinic.Domain.Visits;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -54,6 +55,30 @@ public static class DemoSeed
         if (!await db.Services.AnyAsync()) await AddBillingAsync(db);
         if (!await db.LabTests.AnyAsync()) await AddLabsAsync(db);
         if (!await db.FollowUps.AnyAsync()) await AddFollowUpsAsync(db);
+        if (!await db.StockItems.AnyAsync()) await AddStockAsync(db);
+    }
+
+    /// <summary>Some of each kind: plenty, low, none, expiring soon and expired.</summary>
+    private static async Task AddStockAsync(ClinicDb db)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var today = ClinicTime.Date(now);
+        var nurse = await db.Users.Where(u => u.Role == Role.Nurse).Select(u => u.Id).FirstAsync();
+        var medicines = await db.Medications.Where(m => m.IsSample).OrderBy(m => m.Name).ThenBy(m => m.Strength).ToListAsync();
+        foreach (var site in await db.Sites.OrderBy(s => s.Name).Select(s => s.Id).ToListAsync())
+            foreach (var (medicine, i) in medicines.Select((m, i) => (m, i)))
+            {
+                var item = new StockItem { SiteId = site, MedicationId = medicine.Id, Unit = medicine.Form == "inhaler" ? "inhalers" : medicine.Form, ReorderAt = 100 };
+                void Deliver(int expiresIn, int quantity, int daysAgo) =>
+                    item.Receive(Guid.NewGuid(), $"DEMO-{i + 1}{expiresIn:D3}", today.AddDays(expiresIn), quantity, "Demo delivery", nurse, now.AddDays(-daysAgo));
+                if (i % 4 != 1) Deliver(400 + i, 280, 60);
+                if (i % 4 == 1) Deliver(300, 60, 40);
+                if (i % 4 == 2) Deliver(30, 84, 90);
+                if (i % 4 == 3) Deliver(-5, 56, 200);
+                if (i % 4 == 0) item.Batches[0].Move(Guid.NewGuid(), MovementType.Issued, 28, "Demo. Used in clinic", nurse, now.AddDays(-2));
+                db.Add(item);
+            }
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Some overdue, some due and some later, referrals at every step, and a failed message.</summary>
