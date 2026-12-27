@@ -76,8 +76,8 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 8. Labs
 
-- [ ] Orders and collection
-- [ ] Results, flags, review, release
+- [x] Orders and collection
+- [x] Results, flags, review, release
 
 ## 9. Referrals, follow-ups, messages
 

@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Labs;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Visits;
 using Clinic.Web.Data;
@@ -35,7 +36,7 @@ public sealed record VitalsItem(
     Guid Id, int? Systolic, int? Diastolic, int? Pulse, decimal? Temperature, int? BreathingRate, int? OxygenSaturation, decimal? WeightKg,
     decimal? HeightCm, string TakenBy, DateTimeOffset TakenAt, string? WithdrawnReason);
 
-public enum TimelineKind { Consultation, Vitals, Condition, Allergy, Document, Prescription }
+public enum TimelineKind { Consultation, Vitals, Condition, Allergy, Document, Prescription, Labs }
 
 /// <param name="Lines">What happened, in the words that were recorded.</param>
 /// <param name="ConsultationId">Set when there is more to open.</param>
@@ -102,6 +103,8 @@ public static class VitalsEndpoints
             .Select(d => new { d.FileName, d.UploadedAt, d.UploadedBy }).ToListAsync(ct);
 
         var prescriptions = await db.Prescriptions.AsNoTracking().Include(p => p.Items).Where(p => p.PatientId == patientId).ToListAsync(ct);
+        var labs = await db.LabOrders.AsNoTracking().AsSplitQuery().Include(o => o.Items).ThenInclude(i => i.Results).Include(o => o.Steps)
+            .Where(o => o.PatientId == patientId).ToListAsync(ct);
 
         List<(DateTimeOffset At, TimelineKind Kind, string Title, Guid By, List<string> Lines, Guid? Visit)> items =
         [
@@ -113,6 +116,11 @@ public static class VitalsEndpoints
             .. allergies.Where(a => a.EndedAt is not null).Select(a => (a.EndedAt!.Value, TimelineKind.Allergy, $"Allergy ended: {a.Substance}", a.EndedBy!.Value, new List<string> { a.EndReason! }, (Guid?)null)),
             .. prescriptions.Select(p => (p.IssuedAt, TimelineKind.Prescription, p.CancelledAt is null ? "Prescription" : "Prescription, later cancelled", p.PrescriberId,
                 p.Items.Select(i => $"{i.Medicine}: {i.Dose}, {i.Frequency}").Order().ToList(), (Guid?)null)),
+            .. labs.Select(o => (o.OrderedAt, TimelineKind.Labs, o.Status switch
+                {
+                    LabStatus.Cancelled => "Lab tests, cancelled", LabStatus.Ordered or LabStatus.Collected => "Lab tests, waiting for results",
+                    LabStatus.Resulted => "Lab tests, not reviewed yet", _ => "Lab tests",
+                }, o.Steps.MinBy(s => s.Number)!.By, o.Items.OrderBy(i => i.Test).Select(Line).ToList(), (Guid?)null)),
             .. documents.Select(d => (d.UploadedAt, TimelineKind.Document, $"Document added: {d.FileName}", d.UploadedBy, new List<string>(), (Guid?)null)),
         ];
         var people = items.Select(i => i.By).Distinct().ToList();
@@ -133,6 +141,13 @@ public static class VitalsEndpoints
         if (visit.Notes.Any(n => n.SignedAt is null)) lines.Add("Has an unsigned draft note.");
         return lines;
     }
+
+    private static string Line(LabOrderItem item) => item.Current switch
+    {
+        null => item.Test,
+        { Value: { } value } r => string.Create(CultureInfo.InvariantCulture, $"{item.Test}: {value:0.####} {r.Unit}{(r.Flag is LabFlag.Low or LabFlag.High ? $", {r.Flag.ToString().ToLowerInvariant()}" : "")}"),
+        var r => $"{item.Test}: {r.Text}",
+    };
 
     private static List<string> Lines(VitalSet v)
     {

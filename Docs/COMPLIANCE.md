@@ -13,7 +13,7 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 | Retention and disposal schedule | Records manager | The software never deletes patient records or audit events |
 | Review of access rules marked **Proposed** in [Rules.md](Rules.md) | Clinic leadership | Time limits and nurse access are software defaults, not policy |
 | Procedures for joiners, leavers, lost phones and breaches | Organisation | Software can support these but not replace them |
-| Real medicine, allergy, interaction and lab reference data | Licensed supplier, clinical review | The supplied data is sample data |
+| Real medicine, allergy, interaction and lab reference data | Licensed supplier, clinical review | The supplied data is sample data. Lab ranges do not vary by age or sex, and results are typed in by hand. |
 | Accessibility test with disabled users | Specialist | Automated checks find only some barriers |
 
 ## Needs technical work before live use

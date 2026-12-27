@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Billing;
+using Clinic.Domain.Labs;
 using Clinic.Domain.Medicines;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
@@ -37,6 +38,8 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<VitalSet> Vitals => Set<VitalSet>();
     public DbSet<Medication> Medications => Set<Medication>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<LabTest> LabTests => Set<LabTest>();
+    public DbSet<LabOrder> LabOrders => Set<LabOrder>();
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<NoCharge> NoCharges => Set<NoCharge>();
@@ -139,6 +142,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         VisitModel.Configure(builder);
         MedicineModel.Configure(builder);
         BillingModel.Configure(builder);
+        LabModel.Configure(builder);
 
         foreach (var entity in builder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersioned))).ToList())
             builder.Entity(entity.ClrType).Property(nameof(IVersioned.Version)).IsRowVersion();

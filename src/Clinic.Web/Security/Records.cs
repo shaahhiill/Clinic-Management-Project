@@ -1,5 +1,6 @@
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Labs;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Visits;
 using Clinic.Web.Data;
@@ -21,14 +22,22 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
     public IQueryable<Patient> Visible()
     {
         if (current is not { Stage: SessionStage.Active, Role: Role.Doctor or Role.Nurse }) return InCare();
-        var (me, now, care) = (current.UserId, Now, InCare().Select(p => p.Id));
+        var (me, now, care, isNurse) = (current.UserId, Now, InCare().Select(p => p.Id), current.Role is Role.Nurse);
+        var dayStart = ClinicTime.StartOf(Today);
         return db.Patients.Where(p => care.Contains(p.Id)
             || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now)
             // An unsigned note is an open task: its author must be able to come back and sign it.
-            || db.Notes.Any(n => n.PatientId == p.Id && n.AuthorId == me && n.SignedAt == null));
+            || db.Notes.Any(n => n.PatientId == p.Id && n.AuthorId == me && n.SignedAt == null)
+            // So is a lab order: for the doctor who must review it, and for the nurses who collect it and enter its results.
+            || db.LabOrders.Any(o => o.PatientId == p.Id && o.ReviewerId == me
+                && (o.Status == LabStatus.Ordered || o.Status == LabStatus.Collected || o.Status == LabStatus.Resulted))
+            || (isNurse && db.LabOrders.Any(o => o.PatientId == p.Id && (o.Status == LabStatus.Ordered || o.Status == LabStatus.Collected)
+                && db.StaffSites.Any(s => s.UserId == me && s.SiteId == o.SiteId)))
+            // Until the end of the day, so that a slip can be put right and a reviewed result can be released.
+            || db.LabOrders.Any(o => o.PatientId == p.Id && o.Steps.Any(s => s.By == me && s.At >= dayStart)));
     }
 
-    /// <summary>As <see cref="Visible"/>, but without emergency access or unsigned notes.</summary>
+    /// <summary>As <see cref="Visible"/>, but without emergency access or open tasks.</summary>
     public IQueryable<Patient> InCare()
     {
         var (me, today) = (current.UserId, Today);

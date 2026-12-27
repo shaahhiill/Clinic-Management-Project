@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 27 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 7 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments and credit notes.
+- Steps 1 to 8 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 8 in [Tasks.md](Tasks.md): labs.
+**Next step:** step 9 in [Tasks.md](Tasks.md): referrals, follow-ups and messages.
 
 ## Decisions
 
@@ -32,6 +32,8 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | Sample medicines have invented names | Real names beside invented warnings could be mistaken for advice |
 | 27 Dec 2026 | The treatment plan is part of the clinical note, not its own table | It is written, signed and locked with the note |
 | 27 Dec 2026 | A mistaken payment is reversed by a refund with a reason | One rule covers both money given back and typing errors, and nothing is rewritten |
+| 27 Dec 2026 | Lab steps and results are append-only rows, and only the order's status changes | Corrections and repeat reviews stay in the record |
+| 27 Dec 2026 | The lab worklist logs a view of each patient it lists | It shows what was tested and how many results are out of range |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -45,11 +47,13 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - Allergies visible to every role in the patient banner
 - Reception may book outside a shift with a reason
 - Invoices are due 30 days after issue
+- An open lab order keeps the record open to its reviewer and to nurses at its site
 
 ## Known problems
 
 - A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
 - `tests/Clinic.E2E` covers the core journey only. The other screens are checked by hand in a browser until step 15.
+- If a reviewing doctor leaves and the patient has no assigned doctor, no doctor is told about the result. Reception must assign one. Step 13 should show such orders to an administrator.
 - `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
 - `/review-animations` and `/ask-emil` can be run only by the project owner.
 
@@ -79,3 +83,4 @@ Measured after each module. Generated files are excluded.
 | 5. Consultations | 4682 | 4028 |
 | 6. Prescriptions | 5410 | 4340 |
 | 7. Billing | 6513 | 5003 |
+| 8. Labs | 7417 | 5570 |

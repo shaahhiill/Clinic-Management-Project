@@ -16,6 +16,8 @@ import { PatientBilling } from '../features/billing/PatientBilling';
 import { Services } from '../features/billing/Services';
 import { Consultation } from '../features/consultations/Consultation';
 import { Timeline } from '../features/consultations/Timeline';
+import { Labs } from '../features/labs/Labs';
+import { LabWork } from '../features/labs/LabWork';
 import { Medicines } from '../features/medicines/Medicines';
 import { Prescribe } from '../features/medicines/Prescribe';
 import { Rota } from '../features/organisation/Rota';
@@ -85,6 +87,9 @@ export function App() {
                 <Route element={<Needs permission="PrescriptionsWrite" />}>
                   <Route path="medicines/new" element={<Prescribe />} />
                 </Route>
+                <Route element={<Needs permission="LabsRead" />}>
+                  <Route path="labs" element={<Labs />} />
+                </Route>
                 <Route path="documents" element={<Documents />} />
                 <Route element={<Needs permission="AppointmentsRead" />}>
                   <Route path="appointments" element={<PatientAppointments />} />
@@ -105,6 +110,9 @@ export function App() {
             <Route element={<Needs permission="AppointmentsRead" />}>
               <Route path="/appointments" element={<Appointments />} />
               <Route path="/queue" element={<Queue />} />
+            </Route>
+            <Route element={<Needs permission="LabsRead" />}>
+              <Route path="/labs" element={<LabWork />} />
             </Route>
             <Route element={<Needs permission="DemographicsWrite" />}>
               <Route path="/patients/new" element={<RegisterPatient />} />
