@@ -141,9 +141,25 @@ Arrived   -> Cancelled (left before being seen)
 - Quantity cannot go below zero. Expired batches cannot be issued.
 - The batch expiring soonest is suggested first.
 
+### Referrals
+- Steps: written, sent, appointment made, closed. The appointment can be changed. An open referral can be cancelled with a reason.
+- A letter cannot be edited once saved. A wrong one is cancelled and written again.
+- Sending is recorded by a person. The system does not send letters.
+- Reception sees the dates and status of a referral. It does not see the specialty, the destination or the letter.
+
+### Follow-ups
+- A follow-up has a due date, one responsible doctor or nurse, and a reason. Closing it needs a few words on what was done or why it is not needed.
+- It appears on the responsible person's home page from 7 days before it is due until it is closed, and is marked overdue after its date. **Proposed**
+- It opens the record to that person for the same time, and until the end of the day they close it. So it can be planned only for patients in the planner's care. Emergency access does not count. **Proposed**
+- Reception sees who and when, to book the visit, but not why.
+
 ### Messages
-- Status is recorded, queued, sent or failed. "Sent" means the mail server accepted it.
-- Messages contain no clinical information. They ask the reader to sign in or call.
+- Status is waiting, sent, recorded or failed. "Sent" means the mail server accepted it. "Recorded" means no mail server is set up, so nothing was sent, and the screen says so.
+- Messages contain no clinical information. The wording is fixed, so nobody can type any. They give the site's name and phone number, and a reminder gives the time of the visit.
+- Only patients who agreed to be emailed get messages. The patient's details record this, and it starts as "no".
+- An appointment reminder is sent once, from 2 days to 3 hours before the visit. A moved appointment gets a new one. **Proposed**
+- Just before sending, the patient's agreement, address and appointment are checked again.
+- A failed message is tried 3 times. After that a person decides whether to try again.
 
 ## Clinical safety
 

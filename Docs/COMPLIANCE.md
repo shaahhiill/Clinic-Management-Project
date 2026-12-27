@@ -32,6 +32,7 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 | Prescription format | The printed copy is a plain document. It is not an official prescription form and is not sent to any pharmacy. |
 | PDF library licence | QuestPDF is used under its Community licence, which is free only below a revenue limit. Check it before commercial use. |
 | Invoices and VAT | The invoice does not show a VAT registration number. A part credit on an invoice with several VAT rates splits the VAT in proportion. An accountant should review both. |
+| Email delivery | Sent means accepted by the mail server. Messages that bounce later are not detected. Referral letters are printed or sent by staff outside the system. |
 | Virus scanning of uploads | Files are checked by size and type only |
 | Dependency checks | `npm audit` reports 4 high findings in one chain used only by the Astryx command-line tool. They are not in the shipped application. |
 

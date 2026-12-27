@@ -25,7 +25,7 @@ public sealed record PatientBanner(
 
 public sealed record PatientDetails(
     string? NhsNumber, string FirstName, string LastName, DateOnly DateOfBirth, Sex Sex, string? Phone, string? Email,
-    string? Address, string? NextOfKinName, string? NextOfKinPhone, bool IsActive, uint Version);
+    string? Address, string? NextOfKinName, string? NextOfKinPhone, bool AllowsEmail, bool IsActive, uint Version);
 
 public sealed record PatientRequest(
     [property: MaxLength(20)] string? NhsNumber,
@@ -37,7 +37,7 @@ public sealed record PatientRequest(
     [property: MaxLength(300)] string? Address,
     [property: MaxLength(200)] string? NextOfKinName,
     [property: MaxLength(30)] string? NextOfKinPhone,
-    bool IsActive, uint Version) : IValidatableObject
+    bool AllowsEmail, bool IsActive, uint Version) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -49,6 +49,7 @@ public sealed record PatientRequest(
             yield return new("Enter a phone number, email or address.", [nameof(Phone)]);
         if (Email.Clean() is { } email && !new EmailAddressAttribute().IsValid(email))
             yield return new("Enter a full email address.", [nameof(Email)]);
+        if (AllowsEmail && Email.Clean() is null) yield return new("Enter the address to use, or turn off email messages.", [nameof(Email)]);
     }
 }
 
@@ -163,7 +164,7 @@ public static class PatientEndpoints
     private static async Task<Results<Ok<PatientDetails>, NotFound>> GetDetails(Guid patientId, Records records, CancellationToken ct) =>
         await records.OpenAsync(patientId, "Details", ct) is { } p
             ? TypedResults.Ok(new PatientDetails(p.NhsNumber, p.FirstName, p.LastName, p.DateOfBirth, p.Sex, p.Phone, p.Email, p.Address,
-                p.NextOfKinName, p.NextOfKinPhone, p.IsActive, p.Version))
+                p.NextOfKinName, p.NextOfKinPhone, p.AllowsEmail, p.IsActive, p.Version))
             : TypedResults.NotFound();
 
     private static async Task<Results<NoContent, NotFound>> Edit(
@@ -188,6 +189,7 @@ public static class PatientEndpoints
         patient.Address = request.Address.Clean();
         patient.NextOfKinName = request.NextOfKinName.Clean();
         patient.NextOfKinPhone = request.NextOfKinPhone.Clean();
+        patient.AllowsEmail = request.AllowsEmail;
         patient.IsActive = request.IsActive;
     }
 

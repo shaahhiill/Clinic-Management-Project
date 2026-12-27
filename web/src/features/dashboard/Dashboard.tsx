@@ -1,11 +1,16 @@
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Text } from '@astryxdesign/core/Text';
-import { Page } from '../../app/Page';
-import { useSession } from '../../app/session';
+import { useQuery } from '@tanstack/react-query';
+import { api, call } from '../../api/client';
+import { Page, Part } from '../../app/Page';
+import { useCan, useSession } from '../../app/session';
+import { Loaded } from '../../app/states';
+import { FollowUpTable } from '../referrals/FollowUps';
 
 export function Dashboard() {
   const { displayName, role, hasAuthenticator } = useSession();
+  const isClinical = useCan()('ReferralsRead');
   return (
     <Page title="Home">
       <Text>
@@ -19,6 +24,18 @@ export function Dashboard() {
           endContent={<Button label="Set up" href="/account" />}
         />
       )}
+      {isClinical && <MyFollowUps />}
     </Page>
+  );
+}
+
+function MyFollowUps() {
+  const mine = useQuery({ queryKey: ['follow-ups', 'mine'], queryFn: () => call(api.GET('/api/follow-ups/mine')) });
+  return (
+    <Part title="Your follow-ups due">
+      <Loaded query={mine} rows={2}>
+        {(items) => <FollowUpTable label="Your follow-ups due" items={items} empty="Nothing is due within a week" />}
+      </Loaded>
+    </Part>
   );
 }

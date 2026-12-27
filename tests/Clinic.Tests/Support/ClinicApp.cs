@@ -3,6 +3,7 @@ using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Visits;
 using Clinic.Web.Data;
+using Clinic.Web.Messaging;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -29,6 +30,7 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly string _database = $"clinic_test_{Guid.NewGuid():N}";
 
     public TestClock Clock { get; } = new();
+    public TestMail Mail { get; } = new();
 
     public static string ConnectionFor(string user, string database) =>
         new NpgsqlConnectionStringBuilder(Secrets.GetConnectionString(user)
@@ -59,9 +61,10 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
             ["ConnectionStrings:App"] = Connection("App"),
             ["ConnectionStrings:Portal"] = Connection("Portal"),
             ["AccountRequestsPerMinute"] = "10000",
+            ["Mail:PollSeconds"] = "0",
             ["PublicUrl"] = "https://clinic.test",
         }));
-        builder.ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock));
+        builder.ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock).AddSingleton<IMessageSender>(Mail));
     }
 
     public HttpClient NewClient()
@@ -188,6 +191,22 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 120 };
         await command.ExecuteNonQueryAsync();
+    }
+}
+
+/// <summary>Keeps messages instead of sending them.</summary>
+public sealed class TestMail : IMessageSender
+{
+    public System.Collections.Concurrent.ConcurrentQueue<(string To, string Subject, string Body)> Sent { get; } = new();
+
+    /// <summary>What the mail server does. Accepts everything unless a test says otherwise.</summary>
+    public Func<SendOutcome> Answer { get; set; } = () => SendOutcome.Sent;
+
+    public Task<SendOutcome> SendAsync(string recipient, string subject, string body, CancellationToken ct)
+    {
+        var outcome = Answer();
+        if (outcome is SendOutcome.Sent) Sent.Enqueue((recipient, subject, body));
+        return Task.FromResult(outcome);
     }
 }
 

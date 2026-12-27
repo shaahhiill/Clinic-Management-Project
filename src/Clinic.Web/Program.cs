@@ -7,8 +7,10 @@ using Clinic.Web.Features.Account;
 using Clinic.Web.Features.Billing;
 using Clinic.Web.Features.Labs;
 using Clinic.Web.Features.Medicines;
+using Clinic.Web.Features.Messages;
 using Clinic.Web.Features.Organisation;
 using Clinic.Web.Features.Patients;
+using Clinic.Web.Features.Referrals;
 using Clinic.Web.Features.Visits;
 using Clinic.Web.Messaging;
 using Clinic.Web.Security;
@@ -73,6 +75,8 @@ services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 services.AddSingleton<IMessageSender, MailMessageSender>();
 services.AddSingleton<PasswordResetQueue>();
 services.AddHostedService(sp => sp.GetRequiredService<PasswordResetQueue>());
+services.AddSingleton<Outbox>();
+services.AddHostedService(sp => sp.GetRequiredService<Outbox>());
 
 services.ConfigureHttpJsonOptions(o =>
 {
@@ -132,6 +136,9 @@ app.MapConsultations();
 app.MapVitalsAndTimeline();
 app.MapPrescriptions();
 app.MapLabs();
+app.MapReferrals();
+app.MapFollowUps();
+app.MapMessages();
 app.MapServices();
 app.MapInvoices();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();

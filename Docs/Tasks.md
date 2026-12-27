@@ -81,9 +81,9 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 9. Referrals, follow-ups, messages
 
-- [ ] Referrals
-- [ ] Follow-ups and reminders
-- [ ] Message log and delivery
+- [x] Referrals
+- [x] Follow-ups and reminders
+- [x] Message log and delivery
 
 ## 10. Pharmacy stock
 

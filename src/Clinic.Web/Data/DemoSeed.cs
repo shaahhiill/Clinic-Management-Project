@@ -3,8 +3,10 @@ using Clinic.Domain.Access;
 using Clinic.Domain.Billing;
 using Clinic.Domain.Labs;
 using Clinic.Domain.Medicines;
+using Clinic.Domain.Messages;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Referrals;
 using Clinic.Domain.Visits;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +53,50 @@ public static class DemoSeed
         if (!await db.Medications.AnyAsync()) await AddMedicinesAsync(db);
         if (!await db.Services.AnyAsync()) await AddBillingAsync(db);
         if (!await db.LabTests.AnyAsync()) await AddLabsAsync(db);
+        if (!await db.FollowUps.AnyAsync()) await AddFollowUpsAsync(db);
+    }
+
+    /// <summary>Some overdue, some due and some later, referrals at every step, and a failed message.</summary>
+    private static async Task AddFollowUpsAsync(ClinicDb db)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var today = ClinicTime.Date(now);
+        var site = await db.Sites.OrderBy(s => s.Name).FirstAsync();
+        var care = await db.CareAssignments.Where(a => a.Role == CareRole.Assigned && a.To == null)
+            .Join(db.Patients, a => a.PatientId, p => p.Id, (a, p) => new { a.DoctorId, Patient = p }).OrderBy(x => x.Patient.ClinicNumber).ToListAsync();
+        string[] reasons = ["Demo. Ask how the new plan is going.", "Demo. Repeat blood pressure.", "Demo. Check that the referral was received."];
+        (string Specialty, string Destination)[] places =
+            [("Dermatology", "Example Hospital, Dermatology"), ("Physiotherapy", "Example Physiotherapy Centre"), ("Cardiology", "Example Hospital, Cardiology")];
+        foreach (var (x, i) in care.Select((x, i) => (x, i)))
+        {
+            // Every other patient has agreed to be emailed. Nothing leaves this machine without a mail server.
+            x.Patient.AllowsEmail = i % 2 == 0 && x.Patient.Email is not null;
+            if (i % 2 == 0)
+                db.Add(new FollowUp
+                {
+                    PatientId = x.Patient.Id, SiteId = site.Id, Reason = reasons[i / 2 % 3], DueOn = today.AddDays(i * 3 - 8), ResponsibleId = x.DoctorId, CreatedBy = x.DoctorId, CreatedAt = now.AddDays(-20),
+                });
+            if (i % 3 != 0) continue;
+            var (specialty, destination) = places[i / 3 % 3];
+            var referral = new Referral
+            {
+                PatientId = x.Patient.Id, SiteId = site.Id, AuthorId = x.DoctorId, Specialty = specialty, Destination = destination,
+                Urgency = i % 4 == 0 ? ReferralUrgency.Urgent : ReferralUrgency.Routine, WrittenAt = now.AddDays(-i - 2),
+                Letter = "Dear colleague,\n\nDemo letter. Thank you for seeing this patient.\n\nYours sincerely,",
+            }.Begin();
+            if (i >= 6) referral.Send("By post", x.DoctorId, now.AddDays(-i - 1));
+            if (i >= 12) referral.Book(today.AddDays(i), x.DoctorId, now.AddDays(-3));
+            if (i >= 18) referral.Close("Demo. Advice received and filed.", x.DoctorId, now.AddDays(-1));
+            db.Add(referral);
+        }
+        var (subject, body) = Message.Compose(MessageKind.AskToCall, site.Name, site.Phone, null);
+        var failed = new Message
+        {
+            PatientId = care[0].Patient.Id, SiteId = site.Id, Kind = MessageKind.AskToCall, Recipient = care[0].Patient.Email!, Subject = subject, Body = body, CreatedBy = care[0].DoctorId, CreatedAt = now.AddDays(-1),
+        };
+        failed.Finish(MessageStatus.Failed, now.AddDays(-1), "The mail server could not be reached or refused it.");
+        db.Add(failed);
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Invented tests with invented ranges, and orders at every step.</summary>

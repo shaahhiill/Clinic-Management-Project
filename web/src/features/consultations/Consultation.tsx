@@ -14,6 +14,7 @@ import { LabList } from '../labs/Labs';
 import { PrescriptionList } from '../medicines/Medicines';
 import { PatientBanner } from '../patients/PatientBanner';
 import { useBanner } from '../patients/queries';
+import { PatientFollowUps } from '../referrals/FollowUps';
 import { Diagnoses } from './Diagnoses';
 import { NoteEditor } from './NoteEditor';
 import { NoteView } from './NoteView';
@@ -98,6 +99,7 @@ function Workspace({ visit }: { visit: Schemas['ConsultationResponse'] }) {
             <Diagnoses visit={visit} />
             <PrescriptionList patientId={visit.patientId} consultationId={visit.id} />
             <LabList patientId={visit.patientId} consultationId={visit.id} />
+            <PatientFollowUps patientId={visit.patientId} isCompact />
           </VStack>
         </HStack>
       </VStack>

@@ -17,7 +17,7 @@ public sealed class PatientTests(ClinicApp app) : IClassFixture<ClinicApp>
     private async Task<HttpClient> Reception() => await app.SignedInAsync(await app.AddUserAsync(Role.Receptionist));
 
     private static PatientRequest Person(string first, string last) =>
-        new(null, first, last, new(1990, 2, 3), Sex.Female, "0117 496 0321", null, null, null, null, true, 0);
+        new(null, first, last, new(1990, 2, 3), Sex.Female, "0117 496 0321", null, null, null, null, false, true, 0);
 
     private static async Task<JsonElement> Register(HttpClient client, PatientRequest patient, bool confirmed = false, Guid? doctor = null)
     {

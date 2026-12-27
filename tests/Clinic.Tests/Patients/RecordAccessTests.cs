@@ -4,12 +4,16 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Clinic.Domain.Access;
 using Clinic.Domain.Labs;
+using Clinic.Domain.Messages;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Referrals;
 using Clinic.Tests.Support;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Labs;
 using Clinic.Web.Features.Medicines;
+using Clinic.Web.Features.Messages;
 using Clinic.Web.Features.Patients;
+using Clinic.Web.Features.Referrals;
 using Clinic.Web.Features.Visits;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Routing;
@@ -38,7 +42,7 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
     /// <summary>A valid body for every request that changes a record. A new endpoint fails the test below until it is added here.</summary>
     private static readonly Dictionary<string, object?> Changes = new()
     {
-        ["PUT /details"] = new PatientRequest(null, "A", "B", new(1980, 1, 1), Sex.Male, "0117 496 0000", null, null, null, null, true, 1),
+        ["PUT /details"] = new PatientRequest(null, "A", "B", new(1980, 1, 1), Sex.Male, "0117 496 0000", null, null, null, null, false, true, 1),
         ["POST /allergies"] = new AllergyRequest("Latex", "Rash", Severity.Mild),
         ["POST /allergies/none-known"] = null,
         ["POST /allergies/{id:guid}/end"] = new ReasonRequest("Wrong"),
@@ -58,6 +62,17 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /labs/{id:guid}/cancel"] = new LabCancelRequest("Wrong", 1),
         ["POST /labs/{id:guid}/review"] = new LabNoteRequest(null, 1),
         ["POST /labs/{id:guid}/release"] = new LabNoteRequest(null, 1),
+        ["POST /follow-ups"] = new FollowUpRequest(Guid.NewGuid(), Guid.NewGuid(), new(2027, 1, 1), null, "x"),
+        ["PUT /follow-ups/{id:guid}"] = new FollowUpChange(new(2027, 1, 1), Guid.NewGuid(), 1),
+        ["POST /follow-ups/{id:guid}/done"] = new OutcomeRequest("x", 1),
+        ["POST /follow-ups/{id:guid}/cancel"] = new OutcomeRequest("x", 1),
+        ["POST /referrals"] = new ReferralRequest(Guid.NewGuid(), Guid.NewGuid(), ReferralUrgency.Routine, "x", "x", "x"),
+        ["POST /referrals/{id:guid}/sent"] = new SentRequest(null, 1),
+        ["POST /referrals/{id:guid}/booked"] = new BookedRequest(DateOnly.FromDateTime(DateTime.UtcNow), 1),
+        ["POST /referrals/{id:guid}/close"] = new OutcomeRequest("x", 1),
+        ["POST /referrals/{id:guid}/cancel"] = new OutcomeRequest("x", 1),
+        ["POST /messages"] = new MessageRequest(Guid.NewGuid(), Guid.NewGuid(), MessageKind.AskToCall),
+        ["POST /messages/{id:guid}/try-again"] = null,
         ["POST /vitals"] = new VitalsRequest(null, 120, 80, null, null, null, null, null, null),
         ["POST /vitals/{id:guid}/withdraw"] = new ReasonRequest("Wrong"),
     };

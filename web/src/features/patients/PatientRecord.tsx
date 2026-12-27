@@ -13,8 +13,10 @@ const tabs: { path: string; label: string; needs: Permission[] }[] = [
   { path: 'history', label: 'History', needs: ['ClinicalHistoryRead'] },
   { path: 'medicines', label: 'Medicines', needs: ['PrescriptionsRead'] },
   { path: 'labs', label: 'Labs', needs: ['LabsRead'] },
+  { path: 'follow-up', label: 'Follow-up', needs: ['FollowUpDatesRead'] },
   { path: 'appointments', label: 'Appointments', needs: ['AppointmentsRead'] },
   { path: 'billing', label: 'Billing', needs: ['InvoicesRead'] },
+  { path: 'messages', label: 'Messages', needs: ['MessagesRead'] },
   { path: 'documents', label: 'Documents', needs: ['ClinicalHistoryRead', 'AdminDocumentsRead'] },
 ];
 
