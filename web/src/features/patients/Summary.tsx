@@ -16,14 +16,17 @@ import { useCan } from '../../app/session';
 import { fieldStatus, Loaded } from '../../app/states';
 import { useStaff } from '../organisation/queries';
 import { PatientFields, type PatientInput } from './PatientFields';
+import { PatientAccount } from '../portal/PatientAccount';
 import { forPatient, usePatientId } from './queries';
 
 export function Summary() {
   const can = useCan();
+  const patientId = usePatientId();
   return (
     <VStack gap={8} maxWidth={820}>
       <Details />
       {can('CareTeamRead') && <CareTeam />}
+      {can('PortalInvite') && <PatientAccount patientId={patientId} />}
     </VStack>
   );
 }

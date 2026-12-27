@@ -10,6 +10,7 @@ using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Messages;
 using Clinic.Web.Features.Organisation;
 using Clinic.Web.Features.Patients;
+using Clinic.Web.Features.Portal;
 using Clinic.Web.Features.Referrals;
 using Clinic.Web.Features.Reports;
 using Clinic.Web.Features.Stock;
@@ -33,6 +34,7 @@ services.AddHttpContextAccessor();
 services.AddScoped<CurrentUser>();
 services.AddScoped<Sessions>();
 services.AddScoped<Records>();
+services.AddScoped<PortalDb>();
 services.AddDbContext<ClinicDb>((sp, o) =>
     o.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString(connectionName)));
 
@@ -143,6 +145,8 @@ app.MapFollowUps();
 app.MapMessages();
 app.MapStock();
 app.MapReports();
+app.MapPatientAccounts();
+app.MapPortal();
 app.MapServices();
 app.MapInvoices();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();

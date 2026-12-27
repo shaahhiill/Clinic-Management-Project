@@ -5964,6 +5964,270 @@
         }
       }
     },
+    "/api/patients/{patientId}/portal": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitePatientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/portal/send-link": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/portal/end": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/details": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/appointments": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyAppointment"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/prescriptions": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyPrescription"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/results": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyResults"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/invoices": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyInvoice"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/invoices/{id}/print": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/services": {
       "get": {
         "tags": [
@@ -7794,6 +8058,14 @@
           }
         }
       },
+      "IdentityCheck": {
+        "enum": [
+          "Passport",
+          "DrivingLicence",
+          "OtherPhotoId",
+          "KnownToStaff"
+        ]
+      },
       "IFormFile": {
         "type": "string",
         "format": "binary"
@@ -7814,6 +8086,17 @@
           },
           "text": {
             "type": "string"
+          }
+        }
+      },
+      "InvitePatientRequest": {
+        "required": [
+          "identityCheck"
+        ],
+        "type": "object",
+        "properties": {
+          "identityCheck": {
+            "$ref": "#/components/schemas/IdentityCheck"
           }
         }
       },
@@ -8834,6 +9117,377 @@
           "Counted"
         ]
       },
+      "MyAllergy": {
+        "required": [
+          "substance",
+          "reaction",
+          "severity"
+        ],
+        "type": "object",
+        "properties": {
+          "substance": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        }
+      },
+      "MyAppointment": {
+        "required": [
+          "id",
+          "date",
+          "start",
+          "type",
+          "status",
+          "clinician",
+          "site",
+          "address",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "start": {
+            "type": "string",
+            "format": "time"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AppointmentType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "clinician": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "MyDetails": {
+        "required": [
+          "name",
+          "dateOfBirth",
+          "clinicId",
+          "nhsNumber",
+          "phone",
+          "email",
+          "address",
+          "allergyStatus",
+          "allergies"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "clinicId": {
+            "type": "string"
+          },
+          "nhsNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allergyStatus": {
+            "$ref": "#/components/schemas/AllergyStatus"
+          },
+          "allergies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyAllergy"
+            }
+          }
+        }
+      },
+      "MyInvoice": {
+        "required": [
+          "id",
+          "reference",
+          "issuedOn",
+          "dueDate",
+          "status",
+          "isOverdue",
+          "total",
+          "balance",
+          "site",
+          "phone",
+          "services"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "site": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MyMedicine": {
+        "required": [
+          "medicine",
+          "dose",
+          "frequency",
+          "route",
+          "durationDays",
+          "quantity",
+          "instructions"
+        ],
+        "type": "object",
+        "properties": {
+          "medicine": {
+            "type": "string"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "durationDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MyPrescription": {
+        "required": [
+          "id",
+          "issuedOn",
+          "prescriber",
+          "isCurrent",
+          "isSample",
+          "repeatsLeft",
+          "reviewDate",
+          "medicines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "prescriber": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "repeatsLeft": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "medicines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyMedicine"
+            }
+          }
+        }
+      },
+      "MyResult": {
+        "required": [
+          "test",
+          "value",
+          "text",
+          "unit",
+          "low",
+          "high",
+          "flag"
+        ],
+        "type": "object",
+        "properties": {
+          "test": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "low": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "high": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "flag": {
+            "$ref": "#/components/schemas/LabFlag"
+          }
+        }
+      },
+      "MyResults": {
+        "required": [
+          "id",
+          "orderedOn",
+          "releasedOn",
+          "releasedBy",
+          "isSample",
+          "message",
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "releasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "releasedBy": {
+            "type": "string"
+          },
+          "isSample": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyResult"
+            }
+          }
+        }
+      },
       "NewInvoiceRequest": {
         "required": [
           "id",
@@ -9100,6 +9754,34 @@
           "reason": {
             "maxLength": 500,
             "type": "string"
+          }
+        }
+      },
+      "PatientAccountResponse": {
+        "required": [
+          "email",
+          "hasSignedIn",
+          "identityCheck",
+          "invitedBy",
+          "invitedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "hasSignedIn": {
+            "type": "boolean"
+          },
+          "identityCheck": {
+            "$ref": "#/components/schemas/IdentityCheck"
+          },
+          "invitedBy": {
+            "type": "string"
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -9598,6 +10280,31 @@
           "AuditRead",
           "PortalView"
         ]
+      },
+      "PortalStatus": {
+        "required": [
+          "account",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PatientAccountResponse"
+              }
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "PrescriptionItemRequest": {
         "required": [
@@ -11826,6 +12533,9 @@
     },
     {
       "name": "Reports"
+    },
+    {
+      "name": "Portal"
     },
     {
       "name": "Billing"

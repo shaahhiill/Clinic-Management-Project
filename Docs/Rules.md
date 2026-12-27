@@ -157,6 +157,15 @@ Arrived   -> Cancelled (left before being seen)
 - It opens the record to that person for the same time, and until the end of the day they close it. So it can be planned only for patients in the planner's care. Emergency access does not count. **Proposed**
 - Reception sees who and when, to book the visit, but not why.
 
+### Patient portal
+- Reception opens an account after checking who the patient is, in person. The kind of check is recorded, and the document's details are not.
+- The invitation goes to the email address in the patient's details. The link works once, for one hour. "Forgotten your password?" sends another.
+- One address opens one record, for good. Families who share an address need one each. **Proposed**
+- Patients read only: their details, current allergies, appointments, medicines, released results with the doctor's message, and issued invoices. They do not see reasons for visits, cancelled prescriptions, drafts, or anything staff wrote for each other.
+- A corrected result disappears until a doctor releases it again.
+- Closing an account ends its sessions at once and spoils unused links. Opening it again needs a new check, and the old password does not come back.
+- Everything a patient opens is logged, like any other view.
+
 ### Reports
 - Each report belongs to one permission, and shows one site the reader works at. The screen, the CSV file and the PDF are made from the same figures.
 - Administrators see appointments, schedules, attendance, income, money owed and stock. Reception sees the first three, and billing the two about money.

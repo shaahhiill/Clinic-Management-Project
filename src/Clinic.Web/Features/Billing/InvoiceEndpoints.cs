@@ -359,5 +359,16 @@ public static class InvoiceEndpoints
         return TypedResults.File(InvoicePdf.Create(invoice, patient, site), "application/pdf", $"{invoice.Reference}.pdf");
     }
 
+    /// <summary>For the patient's own copy. The caller must already know that this issued invoice is theirs.</summary>
+    public static async Task<FileContentHttpResult> PrintAsync(Guid id, ClinicDb db, CancellationToken ct)
+    {
+        var invoice = await db.Invoices.AsNoTracking().AsSplitQuery().Include(i => i.Lines).Include(i => i.Payments).Include(i => i.CreditNotes).SingleAsync(i => i.Id == id, ct);
+        var patient = await db.Patients.AsNoTracking().SingleAsync(p => p.Id == invoice.PatientId, ct);
+        var site = await db.Sites.AsNoTracking().SingleAsync(s => s.Id == invoice.SiteId, ct);
+        db.Audit(AuditActions.Printed, nameof(Invoice), id, invoice.PatientId);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.File(InvoicePdf.Create(invoice, patient, site), "application/pdf", $"{invoice.Reference}.pdf");
+    }
+
     private static ProblemHttpResult Conflict(string message) => TypedResults.Problem(message, statusCode: StatusCodes.Status409Conflict);
 }

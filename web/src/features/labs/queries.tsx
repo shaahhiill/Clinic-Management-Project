@@ -26,10 +26,12 @@ export const Urgent = () => <Token size="sm" color="red" icon={<Icon icon={Excla
 export const showRange = ({ low, high }: Pick<Result, 'low' | 'high'>) =>
   low != null && high != null ? `${low} to ${high}` : low != null ? `${low} or more` : high != null ? `${high} or less` : 'None';
 
-export const showValue = (r: Result) => (r.value == null ? r.text! : `${r.value} ${r.unit}`);
+type Shown = Pick<Result, 'value' | 'text' | 'unit' | 'flag'>;
+
+export const showValue = (r: Shown) => (r.value == null ? r.text! : `${r.value} ${r.unit}`);
 
 /** The result, and in words whether it is outside its range. */
-export function ResultValue({ result: r }: { result: Result }) {
+export function ResultValue({ result: r }: { result: Shown }) {
   return (
     <HStack gap={2} vAlign="center" wrap="wrap">
       <Text hasTabularNumbers weight="semibold">

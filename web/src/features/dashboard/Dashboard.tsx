@@ -6,16 +6,22 @@ import { api, call } from '../../api/client';
 import { Page, Part } from '../../app/Page';
 import { useCan, useSession } from '../../app/session';
 import { Loaded } from '../../app/states';
+import { PortalHome } from '../portal/Portal';
 import { FollowUpTable } from '../referrals/FollowUps';
 
 export function Dashboard() {
   const { displayName, role, hasAuthenticator } = useSession();
   const isClinical = useCan()('ReferralsRead');
+  const isPatient = role === 'Patient';
   return (
     <Page title="Home">
-      <Text>
-        Signed in as {displayName} ({role}).
-      </Text>
+      {isPatient ? (
+        <PortalHome />
+      ) : (
+        <Text>
+          Signed in as {displayName} ({role}).
+        </Text>
+      )}
       {!hasAuthenticator && (
         <Banner
           status="info"

@@ -33,6 +33,7 @@ import { PatientRecord } from '../features/patients/PatientRecord';
 import { PatientSearch } from '../features/patients/PatientSearch';
 import { RegisterPatient } from '../features/patients/RegisterPatient';
 import { Summary } from '../features/patients/Summary';
+import { MyAppointments, MyDetails, MyInvoices, MyMedicines, MyResults } from '../features/portal/Portal';
 import { FollowUpWork } from '../features/referrals/FollowUpWork';
 import { PatientFollowUp } from '../features/referrals/Referrals';
 import { Reports } from '../features/reports/Reports';
@@ -138,6 +139,13 @@ export function App() {
             </Route>
             <Route element={<Needs permission={reportPermissions} />}>
               <Route path="/reports/:slug?" element={<Reports />} />
+            </Route>
+            <Route element={<Needs permission="PortalView" />}>
+              <Route path="/my/appointments" element={<MyAppointments />} />
+              <Route path="/my/medicines" element={<MyMedicines />} />
+              <Route path="/my/results" element={<MyResults />} />
+              <Route path="/my/invoices" element={<MyInvoices />} />
+              <Route path="/my/details" element={<MyDetails />} />
             </Route>
             <Route element={<Needs permission="DemographicsWrite" />}>
               <Route path="/patients/new" element={<RegisterPatient />} />
