@@ -12,7 +12,7 @@ export const lastActive = () => Number(localStorage.getItem(KEY) ?? 0);
 export function leave(reason: 'ended' | 'signed-out') {
   if (location.pathname === '/sign-in') return;
   localStorage.setItem(KEY, '0');
-  const next = reason === 'ended' ? `&next=${encodeURIComponent(location.pathname)}` : '';
+  const next = reason === 'ended' ? `&next=${encodeURIComponent(location.pathname + location.search)}` : '';
   location.replace(`/sign-in?reason=${reason}${next}`);
 }
 

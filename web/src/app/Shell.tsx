@@ -3,14 +3,14 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, ChartBarIcon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import type { ComponentType, SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
 import { setSite, useSite } from './site';
-import { signOut, useCan, useSession, type Permission } from './session';
+import { reportPermissions, signOut, useCan, useSession, type Permission } from './session';
 
-type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGElement>>; needs?: Permission };
+type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGElement>>; needs?: Permission | Permission[] };
 
 const sections: { title: string; links: NavLink[] }[] = [
   {
@@ -24,6 +24,7 @@ const sections: { title: string; links: NavLink[] }[] = [
       { label: 'Stock', to: '/stock', icon: ArchiveBoxIcon, needs: 'StockRead' },
       { label: 'Follow-ups', to: '/follow-ups', icon: FlagIcon, needs: 'FollowUpDatesRead' },
       { label: 'Messages', to: '/messages', icon: EnvelopeIcon, needs: 'MessagesRead' },
+      { label: 'Reports', to: '/reports', icon: ChartBarIcon, needs: reportPermissions },
     ],
   },
   {
@@ -88,7 +89,7 @@ export function Shell() {
       sideNav={
         <SideNav collapsible>
           {sections.map(({ title, links }) => {
-            const allowed = links.filter((l) => !l.needs || can(l.needs));
+            const allowed = links.filter((l) => !l.needs || [l.needs].flat().some(can));
             return (
               allowed.length > 0 && (
                 <SideNavSection key={title} title={title}>

@@ -1,6 +1,6 @@
 # Rebuild plan
 
-**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 10 are done. Step 11 (reports and the patient portal) is next.
+**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 10 are done. In step 11 the reports are done and the patient portal is next.
 
 The old WinForms program is replaced by a web application whose server, rules, data access, documents and tests are written in C#. React is used only for the screens.
 

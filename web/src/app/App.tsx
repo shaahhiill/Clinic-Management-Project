@@ -35,9 +35,10 @@ import { RegisterPatient } from '../features/patients/RegisterPatient';
 import { Summary } from '../features/patients/Summary';
 import { FollowUpWork } from '../features/referrals/FollowUpWork';
 import { PatientFollowUp } from '../features/referrals/Referrals';
+import { Reports } from '../features/reports/Reports';
 import { StockHistory } from '../features/stock/History';
 import { Stock } from '../features/stock/Stock';
-import { useCan, useSessionQuery, type Permission } from './session';
+import { reportPermissions, useCan, useSessionQuery, type Permission } from './session';
 import { Page } from './Page';
 import { Shell } from './Shell';
 import { LoadError, NoPermission, NotFound } from './states';
@@ -135,6 +136,9 @@ export function App() {
               <Route path="/stock" element={<Stock />} />
               <Route path="/stock/:itemId" element={<StockHistory />} />
             </Route>
+            <Route element={<Needs permission={reportPermissions} />}>
+              <Route path="/reports/:slug?" element={<Reports />} />
+            </Route>
             <Route element={<Needs permission="DemographicsWrite" />}>
               <Route path="/patients/new" element={<RegisterPatient />} />
             </Route>
@@ -160,8 +164,8 @@ export function App() {
   );
 }
 
-function Needs({ permission }: { permission: Permission }) {
-  return useCan()(permission) ? (
+function Needs({ permission }: { permission: Permission | Permission[] }) {
+  return [permission].flat().some(useCan()) ? (
     <Outlet />
   ) : (
     <Page title="No access">
@@ -171,8 +175,8 @@ function Needs({ permission }: { permission: Permission }) {
 }
 
 function ToSignIn() {
-  const { pathname } = useLocation();
-  return <Navigate to={pathname === '/' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(pathname)}`} replace />;
+  const { pathname, search } = useLocation();
+  return <Navigate to={pathname === '/' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(pathname + search)}`} replace />;
 }
 
 function AfterSignIn() {
