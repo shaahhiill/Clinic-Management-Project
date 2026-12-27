@@ -10,8 +10,8 @@ namespace Clinic.Web.Messaging;
 /// <summary>Adds appointment reminders and sends whatever is waiting. Messages wait in the database, so a restart loses nothing.</summary>
 public sealed partial class Outbox(IServiceScopeFactory scopes, IConfiguration config, TimeProvider clock, ILogger<Outbox> log) : BackgroundService
 {
-    /// <summary>How long before a visit the reminder goes, and the shortest notice worth giving. Proposed: see Docs/Rules.md.</summary>
-    private static readonly (TimeSpan Earliest, TimeSpan Latest) Notice = (TimeSpan.FromDays(2), TimeSpan.FromHours(3));
+    /// <summary>The shortest notice worth giving. How early a reminder goes is a setting.</summary>
+    private static readonly TimeSpan ShortestNotice = TimeSpan.FromHours(3);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -37,7 +37,8 @@ public sealed partial class Outbox(IServiceScopeFactory scopes, IConfiguration c
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ClinicDb>();
         var now = clock.GetUtcNow();
-        var (from, to) = (now + Notice.Latest, now + Notice.Earliest);
+        var hours = await db.Settings.Select(s => s.ReminderHoursBefore).SingleAsync(ct);
+        var (from, to) = (now + ShortestNotice, now.AddHours(hours));
         var due = await (from a in db.Appointments
                          join p in db.Patients on a.PatientId equals p.Id
                          join s in db.Sites on a.SiteId equals s.Id

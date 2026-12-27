@@ -5,7 +5,7 @@ public enum FollowUpStatus { Open, Done, Cancelled }
 /// <summary>Something one person has promised to do for a patient by a date.</summary>
 public sealed class FollowUp : Entity, IAudited, IPatientOwned, IVersioned
 {
-    /// <summary>How long before the date it appears as work, and opens the record to the person responsible. Proposed: see Docs/Rules.md.</summary>
+    /// <summary>How long before the date it appears as work, and opens the record to the person responsible, unless the organisation has chosen something else.</summary>
     public const int DaysAhead = 7;
 
     public required Guid PatientId { get; init; }

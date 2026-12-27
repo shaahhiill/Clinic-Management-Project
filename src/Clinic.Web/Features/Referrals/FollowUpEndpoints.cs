@@ -15,7 +15,7 @@ public sealed record FollowUpItem(
 
 public sealed record FollowUpPage(IReadOnlyList<FollowUpItem> Items, int Total, int PageSize);
 
-/// <summary>Due includes everything overdue and the coming week.</summary>
+/// <summary>Due includes everything overdue and what is coming soon.</summary>
 public enum FollowUpView { Due, Later }
 
 /// <param name="ResponsibleId">Null means the person asking.</param>
@@ -50,7 +50,7 @@ public static class FollowUpEndpoints
     {
         if (page is < 1 or > 10_000) return Input.Invalid("page", "Choose a page.");
         if (!await db.SitesFor(current).AnyAsync(s => s.Id == siteId, ct)) return TypedResults.NotFound();
-        var (soon, patients) = (records.Today.AddDays(FollowUp.DaysAhead), records.Visible());
+        var (soon, patients) = (records.Today.AddDays(current.Settings.FollowUpDaysAhead), records.Visible());
         var found = db.FollowUps.Where(f => f.SiteId == siteId && f.Status == FollowUpStatus.Open && patients.Any(p => p.Id == f.PatientId)
             && (view == FollowUpView.Due ? f.DueOn <= soon : f.DueOn > soon));
         var total = await found.CountAsync(ct);
@@ -62,7 +62,7 @@ public static class FollowUpEndpoints
     /// <summary>What this person has to deal with now, at every site.</summary>
     private static async Task<Ok<List<FollowUpItem>>> Mine(ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
-        var (soon, patients) = (records.Today.AddDays(FollowUp.DaysAhead), records.Visible());
+        var (soon, patients) = (records.Today.AddDays(current.Settings.FollowUpDaysAhead), records.Visible());
         var items = await Items(db.FollowUps.Where(f => f.ResponsibleId == current.UserId && f.Status == FollowUpStatus.Open && f.DueOn <= soon && patients.Any(p => p.Id == f.PatientId))
             .OrderBy(f => f.DueOn).ThenBy(f => f.Id).Take(100), db, records, current, ct);
         await LogAsync(items, db, ct);

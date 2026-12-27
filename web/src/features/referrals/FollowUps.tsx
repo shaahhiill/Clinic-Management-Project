@@ -188,7 +188,7 @@ function Plan({ patientId, onClose }: { patientId: string; onClose: () => void }
   if (!site) return null;
   return (
     <EditDrawer title="Plan follow-up" save={save} submitLabel="Save follow-up" onClose={onClose}>
-      <Text>For {site.name}. It appears on the home page of the person responsible a week before it is due, and lets them open this record.</Text>
+      <Text>For {site.name}. It appears on the home page of the person responsible shortly before it is due, and lets them open this record.</Text>
       <TextInput label="What needs to happen" value={reason} onChange={setReason} status={fieldStatus(save.error, 'reason')} />
       <DateInput label="Due" weekStartsOn="mon" min={today()} value={dueOn} onChange={setDueOn} status={fieldStatus(save.error, 'dueOn') ?? (save.error && !dueOn ? { type: 'error', message: 'Choose a date.' } : undefined)} />
       <Selector label="Who is responsible" options={[{ value: ME, label: 'Me' }, ...people]} value={who} onChange={setWho} status={fieldStatus(save.error, 'responsibleId')} />

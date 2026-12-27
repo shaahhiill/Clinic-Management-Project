@@ -9,7 +9,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDeferredValue, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { api, call, type Schemas } from '../../api/client';
 import { showDate } from '../../app/dates';
 import { EditDrawer, useSave } from '../../app/EditDrawer';
@@ -23,7 +23,15 @@ type Match = Schemas['PatientMatch'];
 /** Kept in memory so that coming back from a record returns to the same results. Never in the address. */
 let last = { text: '', page: 1 };
 
-export function PatientSearch() {
+/** The next visit to the page starts with this search. */
+export const showPatients = (text: string) => {
+  last = { text, page: 1 };
+};
+
+/** Starts afresh on each visit, even from the page itself. */
+export const PatientSearch = () => <Body key={useLocation().key} />;
+
+function Body() {
   const can = useCan();
   const { role } = useSession();
   const [search, setSearch] = useState(last);
@@ -116,9 +124,11 @@ export function PatientSearch() {
 function RequestAccess({ patient, onClose }: { patient: Match; onClose: () => void }) {
   const [reason, setReason] = useState('');
   const navigate = useNavigate();
+  const { emergencyHours } = useSession();
+  const hours = emergencyHours === 1 ? '1 hour' : `${emergencyHours} hours`;
   const save = useSave(() => call(api.POST('/api/patients/{patientId}/emergency-access', { ...forPatient(patient.id), body: { reason } })), {
     refresh: ['patients', 'patient'],
-    message: 'Access given for 4 hours',
+    message: `Access given for ${hours}`,
     onDone: () => void navigate(`/patients/${patient.id}`),
   });
   return (
@@ -129,7 +139,7 @@ function RequestAccess({ patient, onClose }: { patient: Match; onClose: () => vo
       <Banner
         status="warning"
         title="You are not on this patient's care team"
-        description="Your name, the time and your reason are recorded. An administrator reviews every request. Access lasts 4 hours."
+        description={`Your name, the time and your reason are recorded. An administrator reviews every request. Access lasts ${hours}.`}
       />
       <TextArea label="Why do you need this record now?" value={reason} onChange={setReason} rows={4} status={fieldStatus(save.error, 'reason')} />
     </EditDrawer>

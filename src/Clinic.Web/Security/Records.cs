@@ -13,9 +13,6 @@ namespace Clinic.Web.Security;
 /// every view. Permissions decide what a role may do. This decides to whom.</summary>
 public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock)
 {
-    /// <summary>A booking opens the record this long before the visit, and keeps it open this long after. Proposed values: see Docs/Rules.md.</summary>
-    private static readonly (TimeSpan Before, TimeSpan After) Booked = (TimeSpan.FromDays(7), TimeSpan.FromDays(30));
-
     public DateTimeOffset Now => clock.GetUtcNow();
     public DateOnly Today => ClinicTime.Date(Now);
 
@@ -24,7 +21,7 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
     {
         if (current is not { Stage: SessionStage.Active, Role: Role.Doctor or Role.Nurse }) return InCare();
         var (me, now, care, isNurse) = (current.UserId, Now, InCare().Select(p => p.Id), current.Role is Role.Nurse);
-        var (dayStart, soon) = (ClinicTime.StartOf(Today), Today.AddDays(FollowUp.DaysAhead));
+        var (dayStart, soon) = (ClinicTime.StartOf(Today), Today.AddDays(current.Settings.FollowUpDaysAhead));
         return db.Patients.Where(p => care.Contains(p.Id)
             || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now)
             // An unsigned note is an open task: its author must be able to come back and sign it.
@@ -45,7 +42,7 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
     {
         var (me, today) = (current.UserId, Today);
         var (dayStart, dayEnd) = (ClinicTime.StartOf(today), ClinicTime.StartOf(today.AddDays(1)));
-        var (earliest, latest) = (Now - Booked.After, Now + Booked.Before);
+        var (earliest, latest) = (Now.AddDays(-current.Settings.BookingDaysAfter), Now.AddDays(current.Settings.BookingDaysBefore));
         // A cancelled booking gives no access.
         var bookings = db.Appointments.Where(a => a.Status != AppointmentStatus.Cancelled);
         var all = db.Patients.AsQueryable();

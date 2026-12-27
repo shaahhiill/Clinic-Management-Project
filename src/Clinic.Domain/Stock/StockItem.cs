@@ -3,7 +3,7 @@ namespace Clinic.Domain.Stock;
 /// <summary>A medicine that a site keeps, how it is counted, and when to order more.</summary>
 public sealed class StockItem : Entity, IAudited, IVersioned
 {
-    /// <summary>Batches this close to their last day are shown as expiring soon. Proposed: see Docs/Rules.md.</summary>
+    /// <summary>Batches this close to their last day are shown as expiring soon, unless the organisation has chosen something else.</summary>
     public const int ExpiringDays = 60;
     public const int MostAllowed = 1_000_000;
 
@@ -49,7 +49,7 @@ public sealed class StockBatch : Entity, IVersioned
 
     public bool IsExpired(DateOnly today) => ExpiresOn < today;
 
-    public bool IsExpiringSoon(DateOnly today) => !IsExpired(today) && ExpiresOn <= today.AddDays(StockItem.ExpiringDays);
+    public bool IsExpiringSoon(DateOnly today, int days) => !IsExpired(today) && ExpiresOn <= today.AddDays(days);
 
     /// <summary>The only way to change the quantity.</summary>
     /// <param name="quantity">How many came or went. For a count, how many are really there.</param>

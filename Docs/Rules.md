@@ -191,12 +191,35 @@ Arrived   -> Cancelled (left before being seen)
 4. If a safety check cannot run, the action stops with an explanation. A failed check is never treated as "no problem found".
 5. Clinical records are never silently deleted or overwritten.
 
+## Settings
+
+An administrator can change these without a new version of the software. The starting values are the ones marked **Proposed** above. The database refuses anything outside the limits.
+
+| Setting | Starts at | Limits |
+|---|---|---|
+| A booking opens the record before the visit | 7 days | 0 to 14 |
+| A booking keeps the record open after the visit | 30 days | 1 to 90 |
+| Emergency access lasts | 4 hours | 1 to 12 |
+| A follow-up is shown, and opens the record, before its date | 7 days | 1 to 30 |
+| An invoice is due after | 30 days | 0 to 90 |
+| Stock is shown as expiring soon | 60 days | 7 to 180 |
+| An appointment reminder is sent before the visit | 48 hours | 4 to 168 |
+
+- A change applies to the next request, at every site. Emergency access already given, and invoices already issued, keep their dates.
+- Idle time, session length and password rules are fixed in the code, so that no one can relax them from a screen.
+
+## Search
+
+- Ctrl or Cmd+K opens search on every page. It offers only the pages a person's role can open.
+- It finds patients by the same rules as the Patients page, and each search is logged. Someone not in a clinician's care leads to that page, where access is requested.
+
 ## Audit
 
 - Every view and change of a patient record is logged with person, role, time, action and patient.
 - Events name the fields changed, never the clinical values.
 - Sign-ins, failures, access refusals, exports, prints and emergency access are also logged.
 - The log is append-only and enforced by the database.
+- Only administrators can read it, by date, person, action or patient. Reading it is logged too.
 
 ## Coding rules
 

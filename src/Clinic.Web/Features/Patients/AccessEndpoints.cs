@@ -107,7 +107,7 @@ public static class AccessEndpoints
         var access = new EmergencyAccess
         {
             PatientId = patientId, UserId = current.RequiredUserId, Reason = request.Reason.Trim(),
-            GrantedAt = records.Now, ExpiresAt = records.Now + EmergencyAccess.Duration,
+            GrantedAt = records.Now, ExpiresAt = records.Now.AddHours(current.Settings.EmergencyHours),
         };
         db.Add(access);
         await db.SaveChangesAsync(ct);

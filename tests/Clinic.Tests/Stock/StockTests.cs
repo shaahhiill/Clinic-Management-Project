@@ -71,7 +71,7 @@ public sealed class StockRuleTests
         Assert.False(item.IsLow(Today.AddDays(6)));
         item.Batches[1].Move(Guid.NewGuid(), MovementType.Issued, 1, "x", Me, Now);
         Assert.True(item.IsLow(Today.AddDays(6)));
-        Assert.Equal([true, false], item.Batches.Select(b => b.IsExpiringSoon(Today)));
+        Assert.Equal([true, false], item.Batches.Select(b => b.IsExpiringSoon(Today, 60)));
     }
 }
 

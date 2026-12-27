@@ -241,7 +241,7 @@ public static class InvoiceEndpoints
         // The lines first: the database locks them as soon as the invoice is issued.
         Claim(db, invoice, request.Version);
         await db.SaveChangesAsync(ct);
-        if (invoice.Issue(await NextNumberAsync(db, db.Invoices.Select(i => i.Number), ct), current.RequiredUserId, records.Now) is { } problem) return Conflict(problem);
+        if (invoice.Issue(await NextNumberAsync(db, db.Invoices.Select(i => i.Number), ct), current.RequiredUserId, records.Now, current.Settings.InvoiceDaysToPay) is { } problem) return Conflict(problem);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return TypedResults.NoContent();

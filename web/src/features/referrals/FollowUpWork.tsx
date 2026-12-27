@@ -57,7 +57,7 @@ function List({ siteId, view }: { siteId: string; view: Schemas['FollowUpView'] 
     <Loaded query={list}>
       {({ items, total, pageSize }) => (
         <>
-          <FollowUpTable label={view === 'Due' ? 'Due within a week' : 'Later'} items={items} empty={view === 'Due' ? 'Nothing is due within a week' : 'Nothing planned for later'} />
+          <FollowUpTable label={view === 'Due' ? 'Due soon' : 'Later'} items={items} empty={view === 'Due' ? 'Nothing is due soon' : 'Nothing planned for later'} />
           {total > pageSize && <Pagination page={page} onChange={setPage} totalItems={total} pageSize={pageSize} variant="count" />}
         </>
       )}

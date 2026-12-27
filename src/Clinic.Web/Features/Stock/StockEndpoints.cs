@@ -61,7 +61,7 @@ public static class StockEndpoints
         supply.MapPost("", Supply).Requires(Permission.StockWrite);
     }
 
-    private static StockBatchItem Item(StockBatch b, DateOnly today) => new(b.Id, b.Number, b.ExpiresOn, b.IsExpired(today), b.IsExpiringSoon(today), b.Quantity, b.Version);
+    private static StockBatchItem Item(StockBatch b, DateOnly today, CurrentUser current) => new(b.Id, b.Number, b.ExpiresOn, b.IsExpired(today), b.IsExpiringSoon(today, current.Settings.StockExpiringDays), b.Quantity, b.Version);
 
     // ponytail: everything a site keeps in one answer. Add paging when a site keeps more than a few hundred medicines.
     private static async Task<Results<Ok<List<StockListItem>>, NotFound>> List(Guid siteId, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
@@ -72,7 +72,7 @@ public static class StockEndpoints
             .Join(db.Medications, i => i.MedicationId, m => m.Id, (i, m) => new { i, m }).ToListAsync(ct);
         return TypedResults.Ok(found.OrderBy(x => x.m.FullName, StringComparer.OrdinalIgnoreCase).Select(x => new StockListItem(
             x.i.Id, x.m.FullName, x.m.IsSample, x.i.Unit, x.i.ReorderAt, x.i.Usable(today), x.i.IsLow(today),
-            [.. x.i.Batches.OrderBy(b => b.ExpiresOn).ThenBy(b => b.Number).Select(b => Item(b, today))], x.i.Version)).ToList());
+            [.. x.i.Batches.OrderBy(b => b.ExpiresOn).ThenBy(b => b.Number).Select(b => Item(b, today, current))], x.i.Version)).ToList());
     }
 
     /// <summary>The newest 200. Patients are named only to clinicians who may open their records.</summary>
@@ -157,7 +157,7 @@ public static class StockEndpoints
         var issued = await Issued(db).Where(x => x.PrescriptionId == id).GroupBy(x => x.MedicationId).Select(g => new { g.Key, Total = g.Sum(x => x.Quantity) }).ToDictionaryAsync(x => x.Key, x => x.Total, ct);
         return TypedResults.Ok(prescription.Items.OrderBy(i => i.Medicine).Select(i => new SupplyOption(
             i.Medicine, i.Quantity, stock.GetValueOrDefault(i.MedicationId)?.Unit ?? "", issued.GetValueOrDefault(i.MedicationId),
-            stock.TryGetValue(i.MedicationId, out var item) ? [.. item.Batches.OrderBy(b => b.ExpiresOn).ThenBy(b => b.Number).Select(b => Item(b, today))] : [])).ToList());
+            stock.TryGetValue(i.MedicationId, out var item) ? [.. item.Batches.OrderBy(b => b.ExpiresOn).ThenBy(b => b.Number).Select(b => Item(b, today, current))] : [])).ToList());
     }
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Supply(

@@ -40,7 +40,7 @@ function MyFollowUps() {
   return (
     <Part title="Your follow-ups due">
       <Loaded query={mine} rows={2}>
-        {(items) => <FollowUpTable label="Your follow-ups due" items={items} empty="Nothing is due within a week" />}
+        {(items) => <FollowUpTable label="Your follow-ups due" items={items} empty="Nothing is due soon" />}
       </Loaded>
     </Part>
   );

@@ -63,7 +63,7 @@ public static class ReportEndpoints
         db.Audit(action, $"Report: {report.Slug}", siteId);
         await db.SaveChangesAsync(ct);
         var only = current.Role is Role.Doctor ? current.UserId : null;
-        return (await report.Build(new ReportScope(db, siteId, from, to, records.Today, only), ct), site, null);
+        return (await report.Build(new ReportScope(db, siteId, from, to, records.Today, only, current.Settings.StockExpiringDays), ct), site, null);
     }
 
     private static ValidationProblem? WrongPeriod(DateOnly from, DateOnly to) =>
