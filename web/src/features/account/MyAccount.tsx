@@ -23,11 +23,12 @@ export function MyAccount() {
     <Page title="My account">
       <VStack gap={8} maxWidth={440}>
         <Text>
-          {displayName}, {role}
+          {displayName}
+          {role !== 'Patient' && `, ${role}`}
         </Text>
         <Part title="Two-step sign-in">
           {hasAuthenticator ? (
-            <Text>On. To change your phone, ask an administrator to reset it.</Text>
+            <Text>On. To change your phone, ask {role === 'Patient' ? 'reception for a new account' : 'an administrator to reset it'}.</Text>
           ) : isSettingUp ? (
             <AuthenticatorSteps />
           ) : (

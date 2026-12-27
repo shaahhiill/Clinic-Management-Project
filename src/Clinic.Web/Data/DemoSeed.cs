@@ -56,6 +56,25 @@ public static class DemoSeed
         if (!await db.LabTests.AnyAsync()) await AddLabsAsync(db);
         if (!await db.FollowUps.AnyAsync()) await AddFollowUpsAsync(db);
         if (!await db.StockItems.AnyAsync()) await AddStockAsync(db);
+        if (!await db.PatientAccounts.AnyAsync()) await AddPatientAccountAsync(db, users);
+    }
+
+    /// <summary>One patient's login, for someone with something on every page.</summary>
+    private static async Task AddPatientAccountAsync(ClinicDb db, UserManager<User> users)
+    {
+        var patient = await db.Patients.OrderByDescending(p => db.LabOrders.Any(o => o.PatientId == p.Id && o.Status == LabStatus.Released))
+            .ThenByDescending(p => db.Prescriptions.Any(x => x.PatientId == p.Id) && db.Prescriptions.Count(x => x.PatientId == p.Id) < 20)
+            .ThenByDescending(p => p.AllergyStatus == AllergyStatus.Recorded).ThenBy(p => p.ClinicNumber).FirstAsync();
+        const string email = "patient@clinic.example";
+        var user = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = $"{patient.FirstName} {patient.LastName}", Role = Role.Patient };
+        var result = await users.CreateAsync(user, Password);
+        if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
+        db.Add(new PatientAccount
+        {
+            PatientId = patient.Id, UserId = user.Id, IdentityCheck = IdentityCheck.Passport, InvitedAt = DateTimeOffset.UtcNow,
+            InvitedBy = await db.Users.Where(u => u.Role == Role.Receptionist).Select(u => u.Id).FirstAsync(),
+        });
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Some of each kind: plenty, low, none, expiring soon and expired.</summary>

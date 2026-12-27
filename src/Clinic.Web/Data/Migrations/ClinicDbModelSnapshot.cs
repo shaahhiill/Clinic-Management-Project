@@ -187,6 +187,62 @@ namespace Clinic.Web.Data.Migrations
                     b.ToTable("emergency_access");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Access.PatientAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid?>("EndedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ended_by");
+
+                    b.Property<string>("IdentityCheck")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("identity_check");
+
+                    b.Property<DateTimeOffset>("InvitedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("invited_at");
+
+                    b.Property<Guid>("InvitedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invited_by");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_patient_account");
+
+                    b.HasIndex("InvitedBy")
+                        .HasDatabaseName("ix_patient_account_invited_by");
+
+                    b.HasIndex("PatientId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_patient_account_patient_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_patient_account_user_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.ToTable("patient_account");
+                });
+
             modelBuilder.Entity("Clinic.Domain.Access.UserSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2781,6 +2837,30 @@ namespace Clinic.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_emergency_access_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Access.PatientAccount", b =>
+                {
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_patient_account_asp_net_users_invited_by");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_patient_account_patients_patient_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_patient_account_asp_net_users_user_id");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Access.UserSession", b =>

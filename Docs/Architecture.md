@@ -96,7 +96,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 |---|---|
 | Identity tables | Users with name, role, job title, specialty and registration number; authenticator keys, recovery codes |
 | `UserSession` | User, created, last active, expires, revoked |
-| `PatientAccount` | One login linked to one patient, invited by, invitation expiry |
+| `PatientAccount` | One login linked to one patient, how identity was checked, invited by, closed when and by whom |
 | `CareAssignment` | Patient, doctor, type (assigned or cover), start, end |
 | `EmergencyAccess` | Patient, staff member, reason, granted, expires, reviewed by, outcome |
 | `AuditEvent` | Time, user, role, site, action, record type, record ID, patient ID, fields changed, session |
@@ -173,6 +173,8 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | A patient login reaches only its own rows | Row-level security |
 
 Three database users separate the risks: one owns the schema and runs migrations, one serves staff requests, and one serves patient requests under row-level security.
+
+The portal's user can only read, and only the tables and columns named in the `PatientPortal` migration. The application tells the database which session is asking, never which patient. The function `portal_patient()` finds the patient from the session, so a mistake in the application cannot show someone else's record. A new table starts with no portal access.
 
 Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps them under the same backup and access rules. Move them to object storage if total size becomes a problem.
 

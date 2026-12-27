@@ -41,6 +41,14 @@ internal static class PatientModel
             e.HasIndex(x => x.DoctorId);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DoctorId).OnDelete(DeleteBehavior.Restrict);
         });
+        builder.Entity<PatientAccount>(e =>
+        {
+            // One open account for a patient, and one open patient for a login.
+            e.HasIndex(x => x.PatientId).IsUnique().HasFilter("ended_at IS NULL");
+            e.HasIndex(x => x.UserId).IsUnique().HasFilter("ended_at IS NULL");
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.InvitedBy).OnDelete(DeleteBehavior.Restrict);
+        });
         builder.Entity<EmergencyAccess>(e =>
         {
             e.HasIndex(x => new { x.UserId, x.ExpiresAt });
@@ -53,6 +61,7 @@ internal static class PatientModel
         BelongsToPatient<PatientDocument>();
         BelongsToPatient<CareAssignment>();
         BelongsToPatient<EmergencyAccess>();
+        BelongsToPatient<PatientAccount>();
 
         void BelongsToPatient<T>() where T : class => builder.Entity<T>()
             .HasOne<Patient>().WithMany().HasForeignKey("PatientId").OnDelete(DeleteBehavior.Restrict);

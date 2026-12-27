@@ -6562,6 +6562,409 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{patientId}/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PortalStatus"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InvitePatientRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/portal/send-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/portal/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyAppointment"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyPrescription"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyResults"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyInvoice"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/invoices/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services": {
         parameters: {
             query?: never;
@@ -7599,12 +8002,17 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /** @enum {unknown} */
+        IdentityCheck: "Passport" | "DrivingLicence" | "OtherPhotoId" | "KnownToStaff";
         /** Format: binary */
         IFormFile: string;
         InteractionWarning: {
             first: string;
             second: string;
             text: string;
+        };
+        InvitePatientRequest: {
+            identityCheck: components["schemas"]["IdentityCheck"];
         };
         InvoiceDetails: {
             invoice: components["schemas"]["InvoiceItem"];
@@ -7881,6 +8289,103 @@ export interface components {
         };
         /** @enum {unknown} */
         MovementType: "Received" | "Issued" | "Disposed" | "Counted";
+        MyAllergy: {
+            substance: string;
+            reaction: string;
+            severity: components["schemas"]["Severity"];
+        };
+        MyAppointment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            start: string;
+            type: components["schemas"]["AppointmentType"];
+            status: components["schemas"]["AppointmentStatus"];
+            clinician: string;
+            site: string;
+            address: string;
+            phone: string;
+        };
+        MyDetails: {
+            name: string;
+            /** Format: date */
+            dateOfBirth: string;
+            clinicId: string;
+            nhsNumber: null | string;
+            phone: null | string;
+            email: null | string;
+            address: null | string;
+            allergyStatus: components["schemas"]["AllergyStatus"];
+            allergies: components["schemas"]["MyAllergy"][];
+        };
+        MyInvoice: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            /** Format: date */
+            issuedOn: string;
+            /** Format: date */
+            dueDate: string;
+            status: components["schemas"]["InvoiceStatus"];
+            isOverdue: boolean;
+            /** Format: double */
+            total: number;
+            /** Format: double */
+            balance: number;
+            site: string;
+            phone: string;
+            services: string[];
+        };
+        MyMedicine: {
+            medicine: string;
+            dose: string;
+            frequency: string;
+            route: string;
+            /** Format: int32 */
+            durationDays: null | number;
+            quantity: string;
+            instructions: null | string;
+        };
+        MyPrescription: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            issuedOn: string;
+            prescriber: string;
+            isCurrent: boolean;
+            isSample: boolean;
+            /** Format: int32 */
+            repeatsLeft: number;
+            /** Format: date */
+            reviewDate: null | string;
+            medicines: components["schemas"]["MyMedicine"][];
+        };
+        MyResult: {
+            test: string;
+            /** Format: double */
+            value: null | number;
+            text: null | string;
+            unit: null | string;
+            /** Format: double */
+            low: null | number;
+            /** Format: double */
+            high: null | number;
+            flag: components["schemas"]["LabFlag"];
+        };
+        MyResults: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            orderedOn: string;
+            /** Format: date */
+            releasedOn: string;
+            releasedBy: string;
+            isSample: boolean;
+            message: null | string;
+            results: components["schemas"]["MyResult"][];
+        };
         NewInvoiceRequest: {
             /** Format: uuid */
             id: string;
@@ -7948,6 +8453,14 @@ export interface components {
             /** Format: uuid */
             allergyId: string;
             reason: string;
+        };
+        PatientAccountResponse: {
+            email: string;
+            hasSignedIn: boolean;
+            identityCheck: components["schemas"]["IdentityCheck"];
+            invitedBy: string;
+            /** Format: date-time */
+            invitedAt: string;
         };
         PatientBanner: {
             /** Format: uuid */
@@ -8060,6 +8573,10 @@ export interface components {
         };
         /** @enum {unknown} */
         Permission: "DemographicsRead" | "DemographicsWrite" | "AllergiesRead" | "AllergiesWrite" | "ClinicalHistoryRead" | "ClinicalHistoryWrite" | "AdminDocumentsRead" | "AdminDocumentsWrite" | "AppointmentsRead" | "AppointmentsWrite" | "AppointmentsOverrideRota" | "VitalsRead" | "VitalsWrite" | "NotesRead" | "NursingNotesWrite" | "MedicalNotesWrite" | "PrescriptionsRead" | "PrescriptionsWrite" | "LabsRead" | "LabsWrite" | "LabsRelease" | "FollowUpDatesRead" | "ReferralsRead" | "ReferralsWrite" | "InvoicesRead" | "InvoicesWrite" | "PaymentsWrite" | "ServicesRead" | "ServicesWrite" | "StockRead" | "StockWrite" | "OrganisationRead" | "OrganisationWrite" | "CareTeamRead" | "CareTeamWrite" | "EmergencyAccessRequest" | "EmergencyAccessReview" | "PortalInvite" | "MessagesRead" | "MessagesWrite" | "ReportsOperational" | "ReportsAppointments" | "ReportsClinical" | "ReportsFinancial" | "SettingsManage" | "UsersManage" | "AuditRead" | "PortalView";
+        PortalStatus: {
+            account: null | components["schemas"]["PatientAccountResponse"];
+            email: null | string;
+        };
         PrescriptionItemRequest: {
             /** Format: uuid */
             medicationId: string;

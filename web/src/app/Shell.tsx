@@ -14,9 +14,21 @@ type NavLink = { label: string; to: string; icon: ComponentType<SVGProps<SVGSVGE
 
 const sections: { title: string; links: NavLink[] }[] = [
   {
+    title: 'Your record',
+    links: [
+      { label: 'Home', to: '/', icon: HomeIcon, needs: 'PortalView' },
+      { label: 'Appointments', to: '/my/appointments', icon: CalendarIcon, needs: 'PortalView' },
+      { label: 'Medicines', to: '/my/medicines', icon: ArchiveBoxIcon, needs: 'PortalView' },
+      { label: 'Test results', to: '/my/results', icon: BeakerIcon, needs: 'PortalView' },
+      { label: 'Invoices', to: '/my/invoices', icon: BanknotesIcon, needs: 'PortalView' },
+      { label: 'Your details', to: '/my/details', icon: UserGroupIcon, needs: 'PortalView' },
+    ],
+  },
+  {
     title: 'Work',
     links: [
-      { label: 'Home', to: '/', icon: HomeIcon },
+      // Every member of staff has this one. Patients have their own link above.
+      { label: 'Home', to: '/', icon: HomeIcon, needs: 'DemographicsRead' },
       { label: 'Appointments', to: '/appointments', icon: CalendarIcon, needs: 'AppointmentsRead' },
       { label: 'Waiting queue', to: '/queue', icon: ClockIcon, needs: 'AppointmentsRead' },
       { label: 'Patients', to: '/patients', icon: UserGroupIcon, needs: 'DemographicsRead' },

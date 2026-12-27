@@ -31,6 +31,8 @@ public sealed class Conflicts : IExceptionHandler
         ["ix_stock_batch_item_id_number"] = "Someone has just added this batch. Reload to see it.",
         ["pk_stock_movement"] = "This has already been recorded.",
         ["ck_stock_batch_quantity"] = "There is not enough left in this batch. Reload to see how much there is.",
+        ["ix_patient_account_patient_id"] = "This patient already has an account.",
+        ["ix_patient_account_user_id"] = "This email address already belongs to another account.",
         ["pk_referral"] = "This referral has already been saved.",
         ["pk_follow_up"] = "This follow-up has already been saved.",
         ["pk_message"] = "This message has already been sent.",

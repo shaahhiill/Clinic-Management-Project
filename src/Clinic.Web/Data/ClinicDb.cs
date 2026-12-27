@@ -33,6 +33,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<MedicalHistoryEntry> MedicalHistory => Set<MedicalHistoryEntry>();
     public DbSet<PatientDocument> Documents => Set<PatientDocument>();
     public DbSet<CareAssignment> CareAssignments => Set<CareAssignment>();
+    public DbSet<PatientAccount> PatientAccounts => Set<PatientAccount>();
     public DbSet<EmergencyAccess> EmergencyAccess => Set<EmergencyAccess>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<Consultation> Consultations => Set<Consultation>();

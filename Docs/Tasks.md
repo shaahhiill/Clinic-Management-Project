@@ -94,9 +94,9 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 - [x] Reports, with CSV and PDF export
 - [x] Send report link
-- [ ] Portal invitation and sign-in
-- [ ] Portal screens
-- [ ] Row-level security, tested directly in the database
+- [x] Portal invitation and sign-in
+- [x] Portal screens
+- [x] Row-level security, tested directly in the database
 
 ## 12. Settings, audit, search
 

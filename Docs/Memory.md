@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 27 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 10 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock and reports.
+- Steps 1 to 11 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports and the patient portal.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** the patient portal, the second half of step 11 in [Tasks.md](Tasks.md).
+**Next step:** step 12 in [Tasks.md](Tasks.md): settings, audit viewer, search and command palette.
 
 ## Decisions
 
@@ -40,6 +40,7 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | The reorder level belongs to a medicine at a site, not to a batch | A batch runs out for good, but the medicine must still be ordered |
 | 27 Dec 2026 | Stock is given to a patient only against a prescription | The allergy check and the batch stay together in the record |
 | 27 Dec 2026 | Reports show patients by clinic ID only | A downloaded file leaves the protection of the system |
+| 27 Dec 2026 | The database finds the portal's patient from the session | If the application named the patient, one wrong ID in the code would open another record |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -56,6 +57,7 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - A follow-up opens the record to the responsible person from 7 days before it is due
 - Appointment reminders go from 2 days to 3 hours before the visit
 - A batch is shown as expiring soon in its last 60 days
+- One email address opens one patient record, for good
 - An open lab order keeps the record open to its reviewer and to nurses at its site
 
 ## Known problems
@@ -98,3 +100,4 @@ Measured after each module. Generated files are excluded.
 | 9. Referrals, follow-ups, messages | 8518 | 6349 |
 | 10. Pharmacy stock | 9103 | 6746 |
 | 11a. Reports | 9687 | 6924 |
+| 11b. Patient portal | 10226 | 7312 |
