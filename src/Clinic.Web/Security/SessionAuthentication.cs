@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Clinic.Web.Data;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace Clinic.Web.Security;
@@ -9,7 +11,7 @@ namespace Clinic.Web.Security;
 /// so revoking a session or deactivating a user takes effect immediately.</summary>
 public sealed class SessionAuthentication(
     IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder,
-    Sessions sessions, CurrentUser current)
+    Sessions sessions, CurrentUser current, ClinicDb db)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     public const string SchemeName = "Session";
@@ -23,7 +25,7 @@ public sealed class SessionAuthentication(
         if (await sessions.FindAsync(cookie, !Request.Headers.ContainsKey(BackgroundHeader), Context.RequestAborted) is not var (session, user))
             return AuthenticateResult.Fail("The session has ended.");
 
-        current.Set(session, user.Role);
+        current.Set(session, user.Role, await db.Settings.AsNoTracking().SingleAsync(Context.RequestAborted));
         var identity = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())], SchemeName);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
     }

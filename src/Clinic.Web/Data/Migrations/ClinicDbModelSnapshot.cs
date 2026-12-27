@@ -1404,6 +1404,59 @@ namespace Clinic.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Organisation.Settings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("BookingDaysAfter")
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_days_after");
+
+                    b.Property<int>("BookingDaysBefore")
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_days_before");
+
+                    b.Property<int>("EmergencyHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("emergency_hours");
+
+                    b.Property<int>("FollowUpDaysAhead")
+                        .HasColumnType("integer")
+                        .HasColumnName("follow_up_days_ahead");
+
+                    b.Property<int>("InvoiceDaysToPay")
+                        .HasColumnType("integer")
+                        .HasColumnName("invoice_days_to_pay");
+
+                    b.Property<string>("OrganisationName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("organisation_name");
+
+                    b.Property<int>("ReminderHoursBefore")
+                        .HasColumnType("integer")
+                        .HasColumnName("reminder_hours_before");
+
+                    b.Property<int>("StockExpiringDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("stock_expiring_days");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_settings");
+
+                    b.ToTable("settings");
+                });
+
             modelBuilder.Entity("Clinic.Domain.Organisation.Site", b =>
                 {
                     b.Property<Guid>("Id")

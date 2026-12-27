@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinic.Web.Features.Reports;
 
 /// <param name="ClinicianId">Set when the reader may see only their own work.</param>
-public sealed record ReportScope(ClinicDb Db, Guid SiteId, DateOnly From, DateOnly To, DateOnly Today, Guid? ClinicianId)
+public sealed record ReportScope(ClinicDb Db, Guid SiteId, DateOnly From, DateOnly To, DateOnly Today, Guid? ClinicianId, int ExpiringDays)
 {
     public DateTimeOffset Start => ClinicTime.StartOf(From);
     public DateTimeOffset End => ClinicTime.StartOf(To.AddDays(1));
@@ -180,7 +180,7 @@ public sealed record Report(
             [.. items.OrderBy(x => x.Medicine.FullName, StringComparer.OrdinalIgnoreCase).Select(x => new object?[]
             {
                 x.Medicine.FullName, x.Item.Unit, x.Item.Usable(s.Today), x.Item.ReorderAt, x.Item.IsLow(s.Today) ? "Low" : "No",
-                x.Item.Batches.Where(b => b.IsExpiringSoon(s.Today)).Sum(b => b.Quantity), x.Item.Batches.Where(b => b.IsExpired(s.Today)).Sum(b => b.Quantity),
+                x.Item.Batches.Where(b => b.IsExpiringSoon(s.Today, s.ExpiringDays)).Sum(b => b.Quantity), x.Item.Batches.Where(b => b.IsExpired(s.Today)).Sum(b => b.Quantity),
                 x.Item.Batches.Where(b => !b.IsExpired(s.Today)).Select(b => (DateOnly?)b.ExpiresOn).Min(),
             })]);
     }

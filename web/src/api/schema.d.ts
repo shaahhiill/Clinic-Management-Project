@@ -978,6 +978,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/audit/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AuditSearch"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuditPage"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff": {
         parameters: {
             query?: never;
@@ -6965,6 +7013,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettingsModel"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SettingsModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services": {
         parameters: {
             query?: never;
@@ -7769,6 +7873,38 @@ export interface components {
         AppointmentStatus: "Scheduled" | "Arrived" | "InConsultation" | "Completed" | "Cancelled" | "DidNotAttend";
         /** @enum {unknown} */
         AppointmentType: "Consultation" | "FollowUp" | "Procedure" | "HealthCheck";
+        AuditItem: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            at: string;
+            person: null | string;
+            role: null | components["schemas"]["Role"];
+            action: string;
+            subject: null | string;
+            patient: null | string;
+            clinicId: null | string;
+            fields: string[];
+        };
+        AuditPage: {
+            items: components["schemas"]["AuditItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        AuditSearch: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: uuid */
+            userId: null | string;
+            action: null | string;
+            clinicId: null | string;
+            /** Format: int32 */
+            page: number;
+        };
         AuthenticatorSetup: {
             key: string;
             qrCode: string;
@@ -8864,9 +9000,31 @@ export interface components {
             idleSeconds: number;
             hasAuthenticator: boolean;
             sites: components["schemas"]["SiteName"][];
+            organisationName: string;
+            /** Format: int32 */
+            emergencyHours: number;
         };
         /** @enum {unknown} */
         SessionStage: "NeedsCode" | "NeedsAuthenticatorSetup" | "Active" | null;
+        SettingsModel: {
+            organisationName: string;
+            /** Format: int32 */
+            bookingDaysBefore: number;
+            /** Format: int32 */
+            bookingDaysAfter: number;
+            /** Format: int32 */
+            emergencyHours: number;
+            /** Format: int32 */
+            followUpDaysAhead: number;
+            /** Format: int32 */
+            invoiceDaysToPay: number;
+            /** Format: int32 */
+            stockExpiringDays: number;
+            /** Format: int32 */
+            reminderHoursBefore: number;
+            /** Format: uint32 */
+            version: number;
+        };
         /** @enum {unknown} */
         Severity: "Mild" | "Moderate" | "Severe";
         /** @enum {unknown} */

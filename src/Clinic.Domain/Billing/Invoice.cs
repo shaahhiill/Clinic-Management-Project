@@ -19,6 +19,7 @@ public enum InvoiceStatus { Draft, Issued, PartPaid, Paid, Credited, RefundDue }
 /// <summary>Edited while a draft. Once issued, only payments, refunds and credit notes change what is owed.</summary>
 public sealed class Invoice : Entity, IAudited, IPatientOwned, IVersioned
 {
+    /// <summary>Unless the organisation has chosen something else.</summary>
     public const int DaysToPay = 30;
     public const decimal MostAllowed = 1_000_000m;
 
@@ -78,11 +79,11 @@ public sealed class Invoice : Entity, IAudited, IPatientOwned, IVersioned
         return null;
     }
 
-    public string? Issue(int number, Guid by, DateTimeOffset at)
+    public string? Issue(int number, Guid by, DateTimeOffset at, int daysToPay = DaysToPay)
     {
         if (IssuedAt is not null) return "This invoice has already been issued.";
         if (Lines.Count == 0) return "Add at least one service.";
-        (Number, IssuedBy, IssuedAt, DueDate) = (number, by, at, ClinicTime.Date(at).AddDays(DaysToPay));
+        (Number, IssuedBy, IssuedAt, DueDate) = (number, by, at, ClinicTime.Date(at).AddDays(daysToPay));
         return null;
     }
 

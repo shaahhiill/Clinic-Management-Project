@@ -100,9 +100,9 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 12. Settings, audit, search
 
-- [ ] Settings
-- [ ] Audit log viewer and emergency access review
-- [ ] Global search and command palette
+- [x] Settings
+- [x] Audit log viewer and emergency access review
+- [x] Global search and command palette
 
 ## 13. Dashboards
 

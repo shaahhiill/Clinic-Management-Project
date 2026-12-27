@@ -89,7 +89,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | `StaffSite` | Staff member and site |
 | `RotaShift` | Staff member, site, room, date, start, end |
 | `StaffAbsence` | Staff member, first and last day, type. Only rota managers see the type. |
-| `Setting` | Key, value, changed by, changed at |
+| `Settings` | One row with a column for each choice, so that each has a type and limits |
 
 ### Access
 | Table | Key contents |

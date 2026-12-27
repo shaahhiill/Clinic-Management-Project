@@ -7,6 +7,8 @@ import { ForgotPassword } from '../features/account/ForgotPassword';
 import { MyAccount } from '../features/account/MyAccount';
 import { ResetPassword } from '../features/account/ResetPassword';
 import { SignIn } from '../features/account/SignIn';
+import { AuditLog } from '../features/administration/AuditLog';
+import { Settings } from '../features/administration/Settings';
 import { Appointments } from '../features/appointments/Appointments';
 import { Queue } from '../features/appointments/Queue';
 import { EditInvoice, NewInvoice } from '../features/billing/EditInvoice';
@@ -155,6 +157,12 @@ export function App() {
             </Route>
             <Route element={<Needs permission="ServicesWrite" />}>
               <Route path="/services" element={<Services />} />
+            </Route>
+            <Route element={<Needs permission="AuditRead" />}>
+              <Route path="/audit" element={<AuditLog />} />
+            </Route>
+            <Route element={<Needs permission="SettingsManage" />}>
+              <Route path="/settings" element={<Settings />} />
             </Route>
             <Route element={<Needs permission="EmergencyAccessReview" />}>
               <Route path="/emergency-access" element={<EmergencyReview />} />

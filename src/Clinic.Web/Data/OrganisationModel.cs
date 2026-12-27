@@ -7,6 +7,7 @@ internal static class OrganisationModel
 {
     public static void Configure(ModelBuilder builder)
     {
+        builder.Entity<Settings>(e => e.Property(x => x.OrganisationName).HasMaxLength(60));
         builder.Entity<Site>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(100);

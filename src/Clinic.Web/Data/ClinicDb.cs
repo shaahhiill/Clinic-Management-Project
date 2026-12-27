@@ -26,6 +26,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<Site> Sites => Set<Site>();
+    public DbSet<Settings> Settings => Set<Settings>();
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<StaffSite> StaffSites => Set<StaffSite>();
     public DbSet<RotaShift> Shifts => Set<RotaShift>();

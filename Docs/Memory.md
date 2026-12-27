@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 27 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 11 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports and the patient portal.
+- Steps 1 to 12 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer and search.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 12 in [Tasks.md](Tasks.md): settings, audit viewer, search and command palette.
+**Next step:** step 13 in [Tasks.md](Tasks.md): dashboards.
 
 ## Decisions
 
@@ -41,6 +41,8 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | Stock is given to a patient only against a prescription | The allergy check and the batch stay together in the record |
 | 27 Dec 2026 | Reports show patients by clinic ID only | A downloaded file leaves the protection of the system |
 | 27 Dec 2026 | The database finds the portal's patient from the session | If the application named the patient, one wrong ID in the code would open another record |
+| 27 Dec 2026 | Settings are one typed row, not keys and values | The compiler and the database can both check it |
+| 27 Dec 2026 | The landing page figure is the "month tray", chosen by the project owner | It is finished and kept in `plans/figure/`, which Git ignores, until step 14 |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -101,3 +103,4 @@ Measured after each module. Generated files are excluded.
 | 10. Pharmacy stock | 9103 | 6746 |
 | 11a. Reports | 9687 | 6924 |
 | 11b. Patient portal | 10226 | 7312 |
+| 12. Settings, audit log, search | 10432 | 7622 |

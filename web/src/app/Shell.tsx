@@ -3,10 +3,11 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, ChartBarIcon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
-import type { ComponentType, SVGProps } from 'react';
+import { ClipboardDocumentListIcon, Cog6ToothIcon, ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, ChartBarIcon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { useMemo, type ComponentType, type SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
+import { Search } from './Search';
 import { setSite, useSite } from './site';
 import { reportPermissions, signOut, useCan, useSession, type Permission } from './session';
 
@@ -56,15 +57,21 @@ const sections: { title: string; links: NavLink[] }[] = [
   },
   {
     title: 'Oversight',
-    links: [{ label: 'Emergency access', to: '/emergency-access', icon: ShieldExclamationIcon, needs: 'EmergencyAccessReview' }],
+    links: [
+      { label: 'Emergency access', to: '/emergency-access', icon: ShieldExclamationIcon, needs: 'EmergencyAccessReview' },
+      { label: 'Audit log', to: '/audit', icon: ClipboardDocumentListIcon, needs: 'AuditRead' },
+      { label: 'Settings', to: '/settings', icon: Cog6ToothIcon, needs: 'SettingsManage' },
+    ],
   },
 ];
 
 export function Shell() {
-  const { displayName, sites } = useSession();
+  const { displayName, sites, organisationName } = useSession();
   const site = useSite();
   const can = useCan();
   const { pathname } = useLocation();
+  const allowed = useMemo(() => sections.map((s) => ({ ...s, links: s.links.filter((l) => !l.needs || [l.needs].flat().some(can)) })).filter((s) => s.links.length > 0), [can]);
+  const pages = useMemo(() => allowed.flatMap((s) => s.links), [allowed]);
   const isCurrent = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
 
   return (
@@ -73,9 +80,10 @@ export function Shell() {
       topNav={
         <TopNav
           label="Clinic"
-          heading={<TopNavHeading heading="Clinic" headingHref="/" />}
+          heading={<TopNavHeading heading={organisationName} headingHref="/" />}
           endContent={
             <>
+              <Search pages={pages} />
               {sites.length > 1 && (
                 <Selector
                   label="Site"
@@ -100,18 +108,13 @@ export function Shell() {
       }
       sideNav={
         <SideNav collapsible>
-          {sections.map(({ title, links }) => {
-            const allowed = links.filter((l) => !l.needs || [l.needs].flat().some(can));
-            return (
-              allowed.length > 0 && (
-                <SideNavSection key={title} title={title}>
-                  {allowed.map(({ label, to, icon }) => (
-                    <SideNavItem key={to} label={label} href={to} icon={icon} isSelected={isCurrent(to)} />
-                  ))}
-                </SideNavSection>
-              )
-            );
-          })}
+          {allowed.map(({ title, links }) => (
+            <SideNavSection key={title} title={title}>
+              {links.map(({ label, to, icon }) => (
+                <SideNavItem key={to} label={label} href={to} icon={icon} isSelected={isCurrent(to)} />
+              ))}
+            </SideNavSection>
+          ))}
         </SideNav>
       }
     >
