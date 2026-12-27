@@ -1,6 +1,7 @@
 using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Billing;
+using Clinic.Domain.Labs;
 using Clinic.Domain.Medicines;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
@@ -49,6 +50,47 @@ public static class DemoSeed
         if (!await db.Consultations.AnyAsync()) await AddConsultationsAsync(db);
         if (!await db.Medications.AnyAsync()) await AddMedicinesAsync(db);
         if (!await db.Services.AnyAsync()) await AddBillingAsync(db);
+        if (!await db.LabTests.AnyAsync()) await AddLabsAsync(db);
+    }
+
+    /// <summary>Invented tests with invented ranges, and orders at every step.</summary>
+    private static async Task AddLabsAsync(ClinicDb db)
+    {
+        LabTest Sample(string name, string? unit = null, decimal? low = null, decimal? high = null) => new() { Name = name, Unit = unit, Low = low, High = high, IsSample = true };
+        LabTest[] tests =
+        [
+            Sample("Demoglobin", "g/L", 100, 200), Sample("Samplate", "umol/L", 10, 50), Sample("Fictose", "mmol/L", 2.5m, 7.5m),
+            Sample("Mockium", "mmol/L", 30, 60), Sample("Testerol", "mmol/L", null, 6), Sample("Placebo culture"),
+        ];
+        db.AddRange(tests);
+
+        var nurse = await db.Users.Where(u => u.Role == Role.Nurse).Select(u => u.Id).FirstAsync();
+        var visits = await (from c in db.Consultations
+                            join u in db.Users on c.ClinicianId equals u.Id
+                            join a in db.Appointments on c.AppointmentId equals a.Id
+                            where u.Role == Role.Doctor && c.CompletedAt != null
+                            orderby c.StartedAt descending
+                            select new { Visit = c, a.SiteId }).Take(24).ToListAsync();
+        var random = new Random(2026);
+        foreach (var (x, i) in visits.Select((x, i) => (x, i)))
+        {
+            var (doctor, at) = (x.Visit.ClinicianId, x.Visit.CompletedAt!.Value);
+            LabTest[] asked = [tests[i % 5], tests[(i + 1) % 5], .. i % 4 == 3 ? new[] { tests[5] } : []];
+            var order = LabOrder.Place(Guid.NewGuid(), x.Visit.PatientId, x.SiteId, x.Visit.Id, doctor, i % 5 == 1 ? LabPriority.Urgent : LabPriority.Routine,
+                "Demo order", asked, doctor, at);
+            db.Add(order);
+            // The newest are waiting for a sample. The oldest have been released.
+            if (i < 4) continue;
+            order.Collect(nurse, at.AddMinutes(10));
+            if (i < 8) continue;
+            order.Enter([.. order.Items.Select(item => (Item: item, Test: asked.Single(t => t.Id == item.TestId))).Select(p => p.Test.Unit is null
+                ? new NewResult(p.Item, p.Test, null, "Nothing grown (demo result)", null)
+                : new NewResult(p.Item, p.Test, Math.Round(((p.Test.Low ?? 3) + p.Test.High!.Value) / 2 * (0.4m + random.Next(13) / 10m), 1), null, null))], nurse, at.AddHours(2));
+            if (i < 14) continue;
+            order.Review("Demo comment. Seen.", doctor, at.AddHours(3));
+            if (i >= 17) order.Release("Demo message. Your results are back. Please call if you have questions.", doctor, at.AddHours(3));
+        }
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Invented prices, and invoices at every stage. The latest visits are left to invoice.</summary>

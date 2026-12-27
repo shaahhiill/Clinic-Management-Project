@@ -125,9 +125,16 @@ Arrived   -> Cancelled (left before being seen)
 - Staff see invoices from the sites they work at. Debts at a closed site stay visible to its staff.
 
 ### Labs
-- Order steps: ordered, collected, resulted, reviewed, released.
-- A value is flagged low or high against the range stored with that result.
-- Only a doctor can review and release. Patients see released results only.
+- Order steps: ordered, collected, resulted, reviewed, released. An order can be cancelled with a reason until its first result is in.
+- Every order names the doctor who will review it. Any other doctor who may open the record can review it too.
+- Results can arrive in parts. An order is ready to review when every test has one.
+- A number is flagged low or high against the range stored with that result. The ends of the range count as inside it.
+- A result in words, or without a range, is never flagged and is never described as in range. If there is no number, the reason is entered in words.
+- Results are never edited. A correction needs a reason, and the original stays visible, crossed out.
+- A corrected order must be reviewed again. If it had been released, the patient cannot see it until it is released again.
+- Only a doctor can review and release. Patients see released results only. The comment made at review is for staff, and the message written at release is for the patient.
+- An open order keeps the record open to the reviewing doctor until it is reviewed, and to nurses at its site until its results are in. Anyone who moved an order on keeps access until the end of that day. This does not allow booking. **Proposed**
+- The sample tests and their ranges are invented. Real ranges can depend on age, sex and laboratory, which this version does not handle.
 
 ### Stock
 - Stock changes only through a movement with a person and reason.

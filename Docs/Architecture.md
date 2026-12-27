@@ -145,8 +145,10 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | Table | Key contents |
 |---|---|
 | `LabTest` | Name, unit, reference low and high, sample-data flag |
-| `LabOrder` | Patient, consultation, ordered by, priority, status |
-| `LabResult` | Order, test, value, range used, flag, reviewed by, released at |
+| `LabOrder` | Patient, site, consultation, reviewing doctor, priority, reason, status. Only the status can change. |
+| `LabOrderItem` | Order, test, and the test's name as ordered. Append-only |
+| `LabResult` | Order item, number, value or words, unit and range used, correction reason, who and when. Append-only |
+| `LabStep` | Order, step, who, when, note. Append-only |
 | `Referral` | Patient, specialty, destination, urgency, status, letter |
 | `FollowUp` | Patient, due date, reason, responsible person, status |
 | `Message` | Recipient, subject, body, status, attempts, error |

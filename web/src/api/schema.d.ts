@@ -689,6 +689,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lab-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LabTestItem"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    siteId: string;
+                    view: components["schemas"]["LabView"];
+                    page: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LabWork"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff": {
         parameters: {
             query?: never;
@@ -3337,6 +3427,326 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{patientId}/labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LabOrderResponse"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LabOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/labs/{id}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LabStepRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/labs/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LabResultsRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/labs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LabCancelRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/labs/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LabNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/labs/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LabNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services": {
         parameters: {
             query?: never;
@@ -4406,6 +4816,137 @@ export interface components {
             overrides: components["schemas"]["OverrideRequest"][];
             hasSeenInteractions: boolean;
         };
+        LabCancelRequest: {
+            reason: string;
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        LabFlag: "NotChecked" | "InRange" | "Low" | "High";
+        LabItem: {
+            /** Format: uuid */
+            id: string;
+            test: string;
+            unit: null | string;
+            results: components["schemas"]["LabResultItem"][];
+            previous: null | components["schemas"]["PreviousResult"];
+        };
+        LabNoteRequest: {
+            note: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
+        LabOrderRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            consultationId: null | string;
+            /** Format: uuid */
+            reviewerId: null | string;
+            priority: components["schemas"]["LabPriority"];
+            reason: null | string;
+            testIds: string[];
+        };
+        LabOrderResponse: {
+            /** Format: uuid */
+            id: string;
+            site: string;
+            reviewer: string;
+            priority: components["schemas"]["LabPriority"];
+            reason: null | string;
+            status: components["schemas"]["LabStatus"];
+            /** Format: date-time */
+            orderedAt: string;
+            isSample: boolean;
+            items: components["schemas"]["LabItem"][];
+            steps: components["schemas"]["LabStepItem"][];
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        LabPriority: "Routine" | "Urgent";
+        LabResultItem: {
+            /** Format: double */
+            value: null | number;
+            text: null | string;
+            unit: null | string;
+            /** Format: double */
+            low: null | number;
+            /** Format: double */
+            high: null | number;
+            flag: components["schemas"]["LabFlag"];
+            enteredBy: string;
+            /** Format: date-time */
+            enteredAt: string;
+            correctionReason: null | string;
+        };
+        LabResultRequest: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: double */
+            value: null | number;
+            text: null | string;
+            correctionReason: null | string;
+        };
+        LabResultsRequest: {
+            results: components["schemas"]["LabResultRequest"][];
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        LabStatus: "Ordered" | "Collected" | "Resulted" | "Reviewed" | "Released" | "Cancelled";
+        LabStepItem: {
+            status: components["schemas"]["LabStatus"];
+            by: string;
+            /** Format: date-time */
+            at: string;
+            note: null | string;
+        };
+        LabStepRequest: {
+            /** Format: uint32 */
+            version: number;
+        };
+        LabTestItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: null | string;
+            /** Format: double */
+            low: null | number;
+            /** Format: double */
+            high: null | number;
+            isSample: boolean;
+        };
+        /** @enum {unknown} */
+        LabView: "ToCollect" | "AwaitingResults" | "ToReview" | "ToRelease";
+        LabWork: {
+            items: components["schemas"]["LabWorkItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        LabWorkItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            patient: string;
+            clinicId: string;
+            priority: components["schemas"]["LabPriority"];
+            /** Format: date-time */
+            orderedAt: string;
+            reviewer: string;
+            tests: string[];
+            /** Format: int32 */
+            resultsIn: number;
+            /** Format: int32 */
+            outside: number;
+            /** Format: int32 */
+            notChecked: number;
+        };
         LineRequest: {
             /** Format: uuid */
             serviceId: string;
@@ -4615,6 +5156,12 @@ export interface components {
             reviewDate: null | string;
             whyNoRepeat: null | string;
             items: components["schemas"]["PrescriptionItemResponse"][];
+        };
+        PreviousResult: {
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            orderedAt: string;
         };
         ReasonRequest: {
             reason: string;
@@ -4869,7 +5416,7 @@ export interface components {
             consultationId: null | string;
         };
         /** @enum {unknown} */
-        TimelineKind: "Consultation" | "Vitals" | "Condition" | "Allergy" | "Document" | "Prescription";
+        TimelineKind: "Consultation" | "Vitals" | "Condition" | "Allergy" | "Document" | "Prescription" | "Labs";
         VisitsToInvoice: {
             items: components["schemas"]["VisitToInvoice"][];
             /** Format: int32 */

@@ -3,9 +3,11 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Clinic.Domain.Access;
+using Clinic.Domain.Labs;
 using Clinic.Domain.Patients;
 using Clinic.Tests.Support;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Labs;
 using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Patients;
 using Clinic.Web.Features.Visits;
@@ -50,6 +52,12 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /prescriptions/check"] = new SafetyCheckRequest([Guid.NewGuid()]),
         ["POST /prescriptions/{id:guid}/repeats"] = new RepeatRequest(1),
         ["POST /prescriptions/{id:guid}/cancel"] = new ReasonRequest("Wrong"),
+        ["POST /labs"] = new LabOrderRequest(Guid.NewGuid(), Guid.NewGuid(), null, Guid.NewGuid(), LabPriority.Routine, null, [Guid.NewGuid()]),
+        ["POST /labs/{id:guid}/collect"] = new LabStepRequest(1),
+        ["POST /labs/{id:guid}/results"] = new LabResultsRequest([new(Guid.NewGuid(), 1, null, null)], 1),
+        ["POST /labs/{id:guid}/cancel"] = new LabCancelRequest("Wrong", 1),
+        ["POST /labs/{id:guid}/review"] = new LabNoteRequest(null, 1),
+        ["POST /labs/{id:guid}/release"] = new LabNoteRequest(null, 1),
         ["POST /vitals"] = new VitalsRequest(null, 120, 80, null, null, null, null, null, null),
         ["POST /vitals/{id:guid}/withdraw"] = new ReasonRequest("Wrong"),
     };

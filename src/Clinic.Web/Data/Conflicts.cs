@@ -27,6 +27,7 @@ public sealed class Conflicts : IExceptionHandler
         ["pk_invoice"] = "This invoice has already been created.",
         ["pk_payment"] = "This payment has already been recorded.",
         ["pk_credit_note"] = "This credit note has already been issued.",
+        ["pk_lab_order"] = "These tests have already been ordered.",
         ["ix_consultation_appointment_id"] = "This consultation has already been started. Reload to open it.",
         ["ix_clinical_note_consultation_id_author_id"] = "Your note is open somewhere else. Reload to see it.",
         ["ex_appointment_clinician"] = "This clinician is already booked at that time. Choose another time.",
