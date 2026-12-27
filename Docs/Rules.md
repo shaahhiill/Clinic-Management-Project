@@ -137,9 +137,13 @@ Arrived   -> Cancelled (left before being seen)
 - The sample tests and their ranges are invented. Real ranges can depend on age, sex and laboratory, which this version does not handle.
 
 ### Stock
-- Stock changes only through a movement with a person and reason.
-- Quantity cannot go below zero. Expired batches cannot be issued.
-- The batch expiring soonest is suggested first.
+- Stock changes only through a movement with a person and reason: delivered, used, given to a patient, disposed of, or counted. Movements are never edited. A mistake is put right with a count.
+- Quantity cannot go below zero. A batch can be used on its expiry date, but not after. An expired batch can only be disposed of.
+- The batch expiring soonest is suggested first. It is shown as expiring soon in its last 60 days. **Proposed**
+- Each site sets when to order more of each medicine. Stock is low when what can still be used reaches that number. Expired stock does not count.
+- Stock is given to a patient only against a current prescription for that medicine. Allergies are checked again first. The batch is kept in the patient's record, so that a recall can reach them.
+- A count is refused if the batch changed after the person opened it.
+- Stock history names a patient only to clinicians who may open that record.
 
 ### Referrals
 - Steps: written, sent, appointment made, closed. The appointment can be changed. An open referral can be cancelled with a reason.

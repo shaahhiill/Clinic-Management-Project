@@ -8,6 +8,7 @@ using Clinic.Domain.Messages;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
 using Clinic.Domain.Referrals;
+using Clinic.Domain.Stock;
 using Clinic.Domain.Visits;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -45,6 +46,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<Referral> Referrals => Set<Referral>();
     public DbSet<FollowUp> FollowUps => Set<FollowUp>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<StockItem> StockItems => Set<StockItem>();
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<NoCharge> NoCharges => Set<NoCharge>();
@@ -149,6 +151,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         BillingModel.Configure(builder);
         LabModel.Configure(builder);
         FollowUpModel.Configure(builder);
+        StockModel.Configure(builder);
 
         foreach (var entity in builder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersioned))).ToList())
             builder.Entity(entity.ClrType).Property(nameof(IVersioned.Version)).IsRowVersion();

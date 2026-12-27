@@ -5,6 +5,7 @@ using Clinic.Domain.Medicines;
 using Clinic.Domain.Patients;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Patients;
+using Clinic.Web.Features.Stock;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -16,10 +17,13 @@ public sealed record MedicationItem(Guid Id, string Name, bool IsSample);
 public sealed record PrescriptionItemResponse(
     string Medicine, string Dose, string Frequency, string Route, int? DurationDays, string Quantity, string? Instructions, IReadOnlyList<string> OverrideReasons);
 
+public sealed record SupplyItem(string Medicine, int Quantity, string Unit, string Batch, string By, DateTimeOffset At);
+
 /// <param name="WhyNoRepeat">Null when it can be issued again now.</param>
+/// <param name="Supplies">What was given to the patient from the clinic's own stock.</param>
 public sealed record PrescriptionResponse(
     Guid Id, string Prescriber, DateTimeOffset IssuedAt, bool IsCurrent, string? CancelReason, int RepeatsAllowed, int RepeatsIssued, DateOnly? ReviewDate,
-    string? WhyNoRepeat, IReadOnlyList<PrescriptionItemResponse> Items);
+    string? WhyNoRepeat, IReadOnlyList<PrescriptionItemResponse> Items, IReadOnlyList<SupplyItem> Supplies);
 
 public sealed record SafetyCheckRequest([property: MinLength(1), MaxLength(20)] Guid[] MedicationIds);
 
@@ -73,7 +77,7 @@ public static class PrescriptionEndpoints
         patient.MapGet("/{id:guid}/print", Print).Requires(Permission.PrescriptionsRead);
     }
 
-    private static IQueryable<Prescription> Full(ClinicDb db) =>
+    public static IQueryable<Prescription> Full(ClinicDb db) =>
         db.Prescriptions.Include(p => p.Items).ThenInclude(i => i.Overrides).Include(p => p.Repeats).AsSplitQuery();
 
     private static async Task<Results<Ok<List<PrescriptionResponse>>, NotFound>> List(Guid patientId, ClinicDb db, Records records, CancellationToken ct)
@@ -81,11 +85,15 @@ public static class PrescriptionEndpoints
         if (await records.OpenAsync(patientId, "Medicines", ct) is null) return TypedResults.NotFound();
         var today = records.Today;
         var all = await Full(db).AsNoTracking().Where(p => p.PatientId == patientId).OrderByDescending(p => p.IssuedAt).ToListAsync(ct);
-        var names = await db.Users.Where(u => all.Select(p => p.PrescriberId).Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+        var ids = all.Select(p => p.Id).ToList();
+        var supplies = (await StockEndpoints.Issued(db).Where(s => ids.Contains(s.PrescriptionId)).OrderBy(s => s.At).ToListAsync(ct)).ToLookup(s => s.PrescriptionId);
+        var people = all.Select(p => p.PrescriberId).Concat(supplies.SelectMany(s => s).Select(s => s.By)).Distinct().ToList();
+        var names = await db.Users.Where(u => people.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
         return TypedResults.Ok(all.Select(p => new PrescriptionResponse(
             p.Id, names[p.PrescriberId], p.IssuedAt, p.IsCurrent(today), p.CancelReason, p.RepeatsAllowed, p.Repeats.Count, p.ReviewDate, p.WhyNoRepeat(today),
             [.. p.Items.OrderBy(i => i.Medicine).Select(i => new PrescriptionItemResponse(i.Medicine, i.Dose, i.Frequency, i.Route, i.DurationDays, i.Quantity,
-                i.Instructions, [.. i.Overrides.Select(o => $"{o.Allergy}. Prescribed because: {o.Reason}")]))])).ToList());
+                i.Instructions, [.. i.Overrides.Select(o => $"{o.Allergy}. Prescribed because: {o.Reason}")]))],
+            [.. supplies[p.Id].Select(s => new SupplyItem(p.Items.First(i => i.MedicationId == s.MedicationId).Medicine, s.Quantity, s.Unit, s.Batch, names[s.By], s.At))])).ToList());
     }
 
     private static async Task<Results<Ok<SafetyCheckResponse>, NotFound, ValidationProblem>> Check(
@@ -152,17 +160,24 @@ public static class PrescriptionEndpoints
         if (prescription.WhyNoRepeat(records.Today) is { } problem) return Conflict(problem);
         if (request.Number != prescription.Repeats.Count + 1) return Conflict("This repeat has already been issued. Reload to see it.");
 
-        // Allergies may have been added since it was first prescribed.
-        if (patient.AllergyStatus is AllergyStatus.NotRecorded) return Conflict("Ask about allergies and record the answer first.");
-        var ids = prescription.Items.Select(i => i.MedicationId).ToList();
-        var medicines = await db.Medications.AsNoTracking().Where(m => ids.Contains(m.Id)).ToListAsync(ct);
-        var report = await CheckAsync(patient, medicines, id, db, records, safety, ct);
-        if (report.Allergies.FirstOrDefault(m => !prescription.Items.Any(i => i.MedicationId == m.MedicationId && i.Overrides.Any(o => o.AllergyId == m.AllergyId))) is { } match)
-            return Conflict($"{match.Medicine} matches an allergy recorded later ({match.Allergy}). Cancel this prescription and review the patient.");
+        if (await WhyUnsafeNowAsync(patient, prescription, db, records, safety, ct) is { } unsafeNow) return Conflict(unsafeNow);
 
         db.Add(new RepeatIssue { PrescriptionId = id, PatientId = patientId, Number = request.Number, IssuedBy = current.RequiredUserId, At = records.Now });
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
+    }
+
+    /// <summary>Allergies may have been added since it was first prescribed. Null when nothing new matches.</summary>
+    public static async Task<string?> WhyUnsafeNowAsync(
+        Patient patient, Prescription prescription, ClinicDb db, Records records, IMedicationSafetyProvider safety, CancellationToken ct)
+    {
+        if (patient.AllergyStatus is AllergyStatus.NotRecorded) return "Ask about allergies and record the answer first.";
+        var ids = prescription.Items.Select(i => i.MedicationId).ToList();
+        var medicines = await db.Medications.AsNoTracking().Where(m => ids.Contains(m.Id)).ToListAsync(ct);
+        var report = await CheckAsync(patient, medicines, prescription.Id, db, records, safety, ct);
+        return report.Allergies.FirstOrDefault(m => !prescription.Items.Any(i => i.MedicationId == m.MedicationId && i.Overrides.Any(o => o.AllergyId == m.AllergyId))) is { } match
+            ? $"{match.Medicine} matches an allergy recorded later ({match.Allergy}). Cancel this prescription and review the patient."
+            : null;
     }
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Cancel(

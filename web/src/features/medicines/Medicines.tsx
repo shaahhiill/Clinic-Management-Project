@@ -11,6 +11,7 @@ import { Part } from '../../app/Page';
 import { useCan } from '../../app/session';
 import { fieldStatus, Loaded, SaveError } from '../../app/states';
 import { forPatient, usePatientId } from '../patients/queries';
+import { GiveStock } from '../stock/GiveStock';
 
 type Prescription = Schemas['PrescriptionResponse'];
 
@@ -63,7 +64,9 @@ export function PrescriptionList({ patientId, consultationId }: { patientId: str
 
 function Entry({ patientId, prescription: p, isCompact }: { patientId: string; prescription: Prescription; isCompact?: boolean }) {
   const canPrescribe = useCan()('PrescriptionsWrite');
+  const canGive = useCan()('StockWrite');
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isGiving, setIsGiving] = useState(false);
   const next = p.repeatsIssued + 1;
   const repeat = useSave(
     () => call(api.POST('/api/patients/{patientId}/prescriptions/{id}/repeats', { params: { path: { patientId, id: p.id } }, body: { number: next } })),
@@ -88,17 +91,24 @@ function Entry({ patientId, prescription: p, isCompact }: { patientId: string; p
         {p.repeatsAllowed > 0 && ` Repeats: ${p.repeatsIssued} of ${p.repeatsAllowed} issued. Review by ${showDate(p.reviewDate!)}.`}
         {p.cancelReason && ` Cancelled: ${p.cancelReason}`}
       </Text>
+      {p.supplies.map((s) => (
+        <Text key={s.at + s.batch} type="supporting">
+          Given from stock: {s.quantity} {s.unit} of {s.medicine}, batch {s.batch}, {s.by}, {showWhen(s.at)}.
+        </Text>
+      ))}
       <SaveError error={repeat.error} />
       {!isCompact && (
         <HStack gap={2} wrap="wrap">
           {canPrescribe && p.repeatsAllowed > 0 && !p.whyNoRepeat && (
             <Button size="sm" label={`Issue repeat ${next} of ${p.repeatsAllowed}`} isLoading={repeat.isPending} onClick={() => repeat.mutate()} />
           )}
+          {canGive && p.isCurrent && <Button size="sm" label="Give from stock" onClick={() => setIsGiving(true)} />}
           <Button size="sm" label="Download to print" href={`/api/patients/${patientId}/prescriptions/${p.id}/print`} />
           {canPrescribe && !p.cancelReason && <Button size="sm" variant="ghost" label="Cancel prescription" onClick={() => setIsCancelling(true)} />}
         </HStack>
       )}
       {!isCompact && canPrescribe && p.whyNoRepeat && p.repeatsAllowed > 0 && !p.cancelReason && <Text>{p.whyNoRepeat}</Text>}
+      {isGiving && <GiveStock patientId={patientId} prescriptionId={p.id} onClose={() => setIsGiving(false)} />}
       {isCancelling && <Cancel patientId={patientId} id={p.id} onClose={() => setIsCancelling(false)} />}
     </VStack>
   );

@@ -1,6 +1,6 @@
 # Rebuild plan
 
-**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 9 are done. Step 10 (pharmacy stock) is next.
+**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 10 are done. Step 11 (reports and the patient portal) is next.
 
 The old WinForms program is replaced by a web application whose server, rules, data access, documents and tests are written in C#. React is used only for the screens.
 
@@ -44,7 +44,7 @@ A module is finished only when its database, server, screens, tests and document
 | 7 | Billing, and the full core journey test | 5 | Done |
 | 8 | Labs | 5 | Done |
 | 9 | Referrals, follow-ups, messages | 5 | Done |
-| 10 | Pharmacy stock | 6 | Not started |
+| 10 | Pharmacy stock | 6 | Done |
 | 11 | Reports and exports, then the patient portal | 3 to 10 | Not started |
 | 12 | Settings, audit viewer, search and command palette | 3 to 10 | Not started |
 | 13 | Role dashboards completed | 3 to 12 | Not started |

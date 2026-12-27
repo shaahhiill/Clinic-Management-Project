@@ -4627,6 +4627,367 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    siteId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockListItem"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewStockRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockMovementItem"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReorderRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/{id}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiptRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/batches/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MovementRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/prescriptions/{id}/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    siteId?: string;
+                };
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplyOption"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SupplyRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services": {
         parameters: {
             query?: never;
@@ -5934,6 +6295,18 @@ export interface components {
         };
         /** @enum {unknown} */
         MessageStatus: "Queued" | "Sent" | "Recorded" | "Failed";
+        MovementRequest: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["MovementType"];
+            /** Format: int32 */
+            quantity: number;
+            reason: string;
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        MovementType: "Received" | "Issued" | "Disposed" | "Counted";
         NewInvoiceRequest: {
             /** Format: uuid */
             id: string;
@@ -5942,6 +6315,15 @@ export interface components {
             /** Format: uuid */
             appointmentId: null | string;
             lines: components["schemas"]["LineRequest"][];
+        };
+        NewStockRequest: {
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            medicationId: string;
+            unit: string;
+            /** Format: int32 */
+            reorderAt: number;
         };
         NoteItem: {
             /** Format: uuid */
@@ -6142,6 +6524,7 @@ export interface components {
             reviewDate: null | string;
             whyNoRepeat: null | string;
             items: components["schemas"]["PrescriptionItemResponse"][];
+            supplies: components["schemas"]["SupplyItem"][];
         };
         PreviousResult: {
             /** Format: double */
@@ -6150,6 +6533,16 @@ export interface components {
             orderedAt: string;
         };
         ReasonRequest: {
+            reason: string;
+        };
+        ReceiptRequest: {
+            /** Format: uuid */
+            id: string;
+            batchNumber: string;
+            /** Format: date */
+            expiresOn: string;
+            /** Format: int32 */
+            quantity: number;
             reason: string;
         };
         RecoveryCodes: {
@@ -6237,6 +6630,12 @@ export interface components {
             /** Format: uuid */
             id: null | string;
             duplicates: components["schemas"]["PatientMatch"][];
+        };
+        ReorderRequest: {
+            /** Format: int32 */
+            reorderAt: number;
+            /** Format: uint32 */
+            version: number;
         };
         RepeatRequest: {
             /** Format: int32 */
@@ -6459,6 +6858,78 @@ export interface components {
             /** Format: date-time */
             at: string;
             reason: null | string;
+        };
+        StockBatchItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date */
+            expiresOn: string;
+            isExpired: boolean;
+            isExpiringSoon: boolean;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: uint32 */
+            version: number;
+        };
+        StockListItem: {
+            /** Format: uuid */
+            id: string;
+            medicine: string;
+            isSample: boolean;
+            unit: string;
+            /** Format: int32 */
+            reorderAt: number;
+            /** Format: int32 */
+            usable: number;
+            isLow: boolean;
+            batches: components["schemas"]["StockBatchItem"][];
+            /** Format: uint32 */
+            version: number;
+        };
+        StockMovementItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            type: components["schemas"]["MovementType"];
+            batch: string;
+            /** Format: int32 */
+            change: number;
+            /** Format: int32 */
+            balance: number;
+            reason: string;
+            by: string;
+            isForPatient: boolean;
+            /** Format: uuid */
+            patientId: null | string;
+            patient: null | string;
+        };
+        SupplyItem: {
+            medicine: string;
+            /** Format: int32 */
+            quantity: number;
+            unit: string;
+            batch: string;
+            by: string;
+            /** Format: date-time */
+            at: string;
+        };
+        SupplyOption: {
+            medicine: string;
+            prescribed: string;
+            unit: string;
+            /** Format: int32 */
+            issuedBefore: number;
+            batches: components["schemas"]["StockBatchItem"][];
+        };
+        SupplyRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            batchId: string;
+            /** Format: int32 */
+            quantity: number;
         };
         TimelineItem: {
             /** Format: date-time */

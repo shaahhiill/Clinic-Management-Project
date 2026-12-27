@@ -87,8 +87,8 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 10. Pharmacy stock
 
-- [ ] Batches and movements
-- [ ] Low-stock and expiry alerts
+- [x] Batches and movements
+- [x] Low-stock and expiry alerts
 
 ## 11. Reports and patient portal
 

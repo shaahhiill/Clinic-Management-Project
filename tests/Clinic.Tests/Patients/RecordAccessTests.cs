@@ -14,6 +14,7 @@ using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Messages;
 using Clinic.Web.Features.Patients;
 using Clinic.Web.Features.Referrals;
+using Clinic.Web.Features.Stock;
 using Clinic.Web.Features.Visits;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Routing;
@@ -55,6 +56,7 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /prescriptions"] = new IssueRequest(Guid.NewGuid(), null, [new(Guid.NewGuid(), "1", "Daily", "By mouth", 7, "7", null)], 0, null, [], false),
         ["POST /prescriptions/check"] = new SafetyCheckRequest([Guid.NewGuid()]),
         ["POST /prescriptions/{id:guid}/repeats"] = new RepeatRequest(1),
+        ["POST /prescriptions/{id:guid}/stock"] = new SupplyRequest(Guid.NewGuid(), Guid.NewGuid(), 1),
         ["POST /prescriptions/{id:guid}/cancel"] = new ReasonRequest("Wrong"),
         ["POST /labs"] = new LabOrderRequest(Guid.NewGuid(), Guid.NewGuid(), null, Guid.NewGuid(), LabPriority.Routine, null, [Guid.NewGuid()]),
         ["POST /labs/{id:guid}/collect"] = new LabStepRequest(1),
