@@ -3337,6 +3337,708 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ServiceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ServiceRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    siteId: string;
+                    view: components["schemas"]["InvoiceView"];
+                    number?: number;
+                    page: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvoicePage"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    siteId: string;
+                    page: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VisitsToInvoice"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/visits/{appointmentId}/no-charge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    appointmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvoiceDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query: {
+                    version: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["IssueInvoiceRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RefundRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{id}/credit-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreditRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{patientId}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PatientInvoices"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewInvoiceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3504,6 +4206,22 @@ export interface components {
             diagnoses: components["schemas"]["DiagnosisItem"][];
             canChangeDiagnoses: boolean;
         };
+        CreditNoteItem: {
+            reference: string;
+            /** Format: double */
+            amount: number;
+            reason: string;
+            /** Format: date */
+            date: string;
+            issuedBy: string;
+        };
+        CreditRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            amount: number;
+            reason: string;
+        };
         DiagnosisItem: {
             /** Format: uuid */
             id: string;
@@ -3526,6 +4244,11 @@ export interface components {
             uploadedBy: string;
             /** Format: date-time */
             uploadedAt: string;
+        };
+        DraftRequest: {
+            lines: components["schemas"]["LineRequest"][];
+            /** Format: uint32 */
+            version: number;
         };
         EmergencyItem: {
             /** Format: uuid */
@@ -3600,6 +4323,76 @@ export interface components {
             second: string;
             text: string;
         };
+        InvoiceDetails: {
+            invoice: components["schemas"]["InvoiceItem"];
+            site: string;
+            /** Format: date */
+            visitDate: null | string;
+            /** Format: double */
+            vat: number;
+            /** Format: double */
+            paid: number;
+            /** Format: double */
+            credited: number;
+            lines: components["schemas"]["InvoiceLineItem"][];
+            payments: components["schemas"]["PaymentItem"][];
+            creditNotes: components["schemas"]["CreditNoteItem"][];
+            /** Format: uint32 */
+            version: number;
+        };
+        InvoiceItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            patient: string;
+            clinicId: string;
+            reference: null | string;
+            status: components["schemas"]["InvoiceStatus"];
+            isOverdue: boolean;
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            dueDate: null | string;
+            /** Format: double */
+            total: number;
+            /** Format: double */
+            balance: number;
+        };
+        InvoiceLineItem: {
+            /** Format: uuid */
+            serviceId: string;
+            description: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            vatPercent: null | number;
+            /** Format: double */
+            net: number;
+        };
+        InvoicePage: {
+            items: components["schemas"]["InvoiceItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: double */
+            owed: number;
+            /** Format: double */
+            overdue: number;
+        };
+        /** @enum {unknown} */
+        InvoiceStatus: "Draft" | "Issued" | "PartPaid" | "Paid" | "Credited" | "RefundDue";
+        /** @enum {unknown} */
+        InvoiceView: "Owed" | "Drafts" | "All";
+        IssueInvoiceRequest: {
+            /** Format: double */
+            total: number;
+            /** Format: uint32 */
+            version: number;
+        };
         IssueRequest: {
             /** Format: uuid */
             id: string;
@@ -3613,11 +4406,26 @@ export interface components {
             overrides: components["schemas"]["OverrideRequest"][];
             hasSeenInteractions: boolean;
         };
+        LineRequest: {
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int32 */
+            quantity: number;
+        };
         MedicationItem: {
             /** Format: uuid */
             id: string;
             name: string;
             isSample: boolean;
+        };
+        NewInvoiceRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            appointmentId: null | string;
+            lines: components["schemas"]["LineRequest"][];
         };
         NoteItem: {
             /** Format: uuid */
@@ -3698,6 +4506,11 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
+        PatientInvoices: {
+            items: components["schemas"]["InvoiceItem"][];
+            /** Format: double */
+            owed: number;
+        };
         PatientMatch: {
             /** Format: uuid */
             id: string;
@@ -3736,6 +4549,31 @@ export interface components {
             text: string;
             /** Format: int32 */
             page: number;
+        };
+        PaymentItem: {
+            /** Format: uuid */
+            id: string;
+            isRefund: boolean;
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            reference: null | string;
+            reason: null | string;
+            /** Format: date */
+            date: string;
+            recordedBy: string;
+        };
+        /** @enum {unknown} */
+        PaymentMethod: "Cash" | "Card" | "BankTransfer" | "Cheque";
+        PaymentRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            reference: null | string;
+            /** Format: date */
+            date: string;
         };
         /** @enum {unknown} */
         Permission: "DemographicsRead" | "DemographicsWrite" | "AllergiesRead" | "AllergiesWrite" | "ClinicalHistoryRead" | "ClinicalHistoryWrite" | "AdminDocumentsRead" | "AdminDocumentsWrite" | "AppointmentsRead" | "AppointmentsWrite" | "AppointmentsOverrideRota" | "VitalsRead" | "VitalsWrite" | "NotesRead" | "NursingNotesWrite" | "MedicalNotesWrite" | "PrescriptionsRead" | "PrescriptionsWrite" | "LabsRead" | "LabsWrite" | "LabsRelease" | "FollowUpDatesRead" | "ReferralsRead" | "ReferralsWrite" | "InvoicesRead" | "InvoicesWrite" | "PaymentsWrite" | "ServicesRead" | "ServicesWrite" | "StockRead" | "StockWrite" | "OrganisationRead" | "OrganisationWrite" | "CareTeamRead" | "CareTeamWrite" | "EmergencyAccessRequest" | "EmergencyAccessReview" | "PortalInvite" | "MessagesRead" | "MessagesWrite" | "ReportsOperational" | "ReportsAppointments" | "ReportsClinical" | "ReportsFinancial" | "SettingsManage" | "UsersManage" | "AuditRead" | "PortalView";
@@ -3783,6 +4621,14 @@ export interface components {
         };
         RecoveryCodes: {
             codes: string[];
+        };
+        RefundRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            reason: string;
         };
         RegisterRequest: {
             patient: components["schemas"]["PatientRequest"];
@@ -3853,6 +4699,30 @@ export interface components {
             allergies: components["schemas"]["AllergyMatch"][];
             interactions: components["schemas"]["InteractionWarning"][];
             notChecked: string[];
+        };
+        ServiceRequest: {
+            code: string;
+            name: string;
+            /** Format: double */
+            price: number;
+            /** Format: double */
+            vatPercent: null | number;
+            isActive: boolean;
+            /** Format: uint32 */
+            version: number;
+        };
+        ServiceResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: double */
+            price: number;
+            /** Format: double */
+            vatPercent: null | number;
+            isActive: boolean;
+            /** Format: uint32 */
+            version: number;
         };
         SessionResponse: {
             stage: null | components["schemas"]["SessionStage"];
@@ -4000,6 +4870,25 @@ export interface components {
         };
         /** @enum {unknown} */
         TimelineKind: "Consultation" | "Vitals" | "Condition" | "Allergy" | "Document" | "Prescription";
+        VisitsToInvoice: {
+            items: components["schemas"]["VisitToInvoice"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        VisitToInvoice: {
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: uuid */
+            patientId: string;
+            patient: string;
+            clinicId: string;
+            /** Format: date */
+            date: string;
+            clinician: string;
+            type: components["schemas"]["AppointmentType"];
+        };
         VitalsItem: {
             /** Format: uuid */
             id: string;

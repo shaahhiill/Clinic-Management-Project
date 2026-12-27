@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Billing;
 using Clinic.Domain.Medicines;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
@@ -36,6 +37,9 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     public DbSet<VitalSet> Vitals => Set<VitalSet>();
     public DbSet<Medication> Medications => Set<Medication>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<Service> Services => Set<Service>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<NoCharge> NoCharges => Set<NoCharge>();
     public DbSet<StaffAbsence> Absences => Set<StaffAbsence>();
 
     /// <summary>Saving fails with a conflict if the record has changed since the version the user was editing.</summary>
@@ -92,8 +96,12 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         }
     }
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(40);
+        // Money, unless a column says otherwise.
+        configurationBuilder.Properties<decimal>().HavePrecision(12, 2);
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -130,6 +138,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         PatientModel.Configure(builder);
         VisitModel.Configure(builder);
         MedicineModel.Configure(builder);
+        BillingModel.Configure(builder);
 
         foreach (var entity in builder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersioned))).ToList())
             builder.Entity(entity.ClrType).Property(nameof(IVersioned.Version)).IsRowVersion();

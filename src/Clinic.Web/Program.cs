@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Clinic.Domain.Medicines;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Account;
+using Clinic.Web.Features.Billing;
 using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Organisation;
 using Clinic.Web.Features.Patients;
@@ -129,6 +130,8 @@ app.MapAppointments();
 app.MapConsultations();
 app.MapVitalsAndTimeline();
 app.MapPrescriptions();
+app.MapServices();
+app.MapInvoices();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

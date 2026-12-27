@@ -1,5 +1,6 @@
 using Clinic.Domain;
 using Clinic.Domain.Access;
+using Clinic.Domain.Billing;
 using Clinic.Domain.Medicines;
 using Clinic.Domain.Organisation;
 using Clinic.Domain.Patients;
@@ -47,6 +48,47 @@ public static class DemoSeed
         if (!await db.Appointments.AnyAsync()) await AddAppointmentsAsync(db);
         if (!await db.Consultations.AnyAsync()) await AddConsultationsAsync(db);
         if (!await db.Medications.AnyAsync()) await AddMedicinesAsync(db);
+        if (!await db.Services.AnyAsync()) await AddBillingAsync(db);
+    }
+
+    /// <summary>Invented prices, and invoices at every stage. The latest visits are left to invoice.</summary>
+    private static async Task AddBillingAsync(ClinicDb db)
+    {
+        Service Offer(string code, string name, decimal price, decimal? vat = null) => new() { Code = code, Name = name, Price = price, VatPercent = vat };
+        var services = new Dictionary<AppointmentType, Service>
+        {
+            [AppointmentType.Consultation] = Offer("CONS", "Consultation, up to 30 minutes", 85m), [AppointmentType.FollowUp] = Offer("FUP", "Follow-up visit", 55m),
+            [AppointmentType.Procedure] = Offer("PROC", "Minor procedure", 140m), [AppointmentType.HealthCheck] = Offer("HC", "Health check", 120m),
+        };
+        var report = Offer("REP", "Report for an employer or insurer", 62.50m, 20m);
+        db.AddRange(services.Values);
+        db.Add(report);
+
+        var by = await db.Users.Where(u => u.Role == Role.Billing).Select(u => u.Id).FirstAsync();
+        var visits = await db.Appointments.Where(a => a.Status == AppointmentStatus.Completed).OrderBy(a => a.Start).ToListAsync();
+        var invoices = visits.SkipLast(8).Select((visit, i) =>
+        {
+            // Some are dated back, so that there are overdue ones to chase.
+            var invoice = new Invoice { PatientId = visit.PatientId, SiteId = visit.SiteId, AppointmentId = visit.Id, CreatedAt = visit.End.AddDays(i % 6 == 5 ? -40 : 0) };
+            invoice.SetLines(i % 5 == 4 ? [(services[visit.Type], 1), (report, 1)] : [(services[visit.Type], 1)]);
+            return invoice;
+        }).OrderBy(x => x.CreatedAt).ToList();
+        db.AddRange(invoices);
+        // Saved as drafts first, because the database locks the lines of an issued invoice.
+        await db.SaveChangesAsync();
+
+        foreach (var (invoice, i) in invoices.Select((x, i) => (x, i)).Where(x => x.i % 9 != 8))
+        {
+            var at = invoice.CreatedAt;
+            invoice.Issue(i - i / 9 + 1, by, at);
+            if (i % 3 == 2) continue;
+            invoice.Pay(new Payment
+            {
+                InvoiceId = invoice.Id, PatientId = invoice.PatientId, Amount = i % 4 == 3 ? 20m : invoice.Total, IsRefund = false,
+                Method = i % 2 == 0 ? PaymentMethod.Card : PaymentMethod.BankTransfer, Date = ClinicTime.Date(at), RecordedBy = by, RecordedAt = at,
+            });
+        }
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Invented medicines, so that nothing here can be mistaken for medical advice.</summary>

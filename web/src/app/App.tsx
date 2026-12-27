@@ -9,6 +9,11 @@ import { ResetPassword } from '../features/account/ResetPassword';
 import { SignIn } from '../features/account/SignIn';
 import { Appointments } from '../features/appointments/Appointments';
 import { Queue } from '../features/appointments/Queue';
+import { EditInvoice, NewInvoice } from '../features/billing/EditInvoice';
+import { Invoice } from '../features/billing/Invoice';
+import { Invoices } from '../features/billing/Invoices';
+import { PatientBilling } from '../features/billing/PatientBilling';
+import { Services } from '../features/billing/Services';
 import { Consultation } from '../features/consultations/Consultation';
 import { Timeline } from '../features/consultations/Timeline';
 import { Medicines } from '../features/medicines/Medicines';
@@ -84,6 +89,14 @@ export function App() {
                 <Route element={<Needs permission="AppointmentsRead" />}>
                   <Route path="appointments" element={<PatientAppointments />} />
                 </Route>
+                <Route element={<Needs permission="InvoicesRead" />}>
+                  <Route path="billing" element={<PatientBilling />} />
+                  <Route path="billing/:invoiceId" element={<Invoice />} />
+                </Route>
+                <Route element={<Needs permission="InvoicesWrite" />}>
+                  <Route path="billing/new" element={<NewInvoice />} />
+                  <Route path="billing/:invoiceId/edit" element={<EditInvoice />} />
+                </Route>
               </Route>
             </Route>
             <Route element={<Needs permission="NotesRead" />}>
@@ -95,6 +108,12 @@ export function App() {
             </Route>
             <Route element={<Needs permission="DemographicsWrite" />}>
               <Route path="/patients/new" element={<RegisterPatient />} />
+            </Route>
+            <Route element={<Needs permission="InvoicesRead" />}>
+              <Route path="/invoices" element={<Invoices />} />
+            </Route>
+            <Route element={<Needs permission="ServicesWrite" />}>
+              <Route path="/services" element={<Services />} />
             </Route>
             <Route element={<Needs permission="EmergencyAccessReview" />}>
               <Route path="/emergency-access" element={<EmergencyReview />} />
