@@ -42,7 +42,7 @@ function Details() {
         {(d) => (
           <MetadataList columns="single">
             <MetadataListItem label="Phone">{d.phone ?? 'Not recorded'}</MetadataListItem>
-            <MetadataListItem label="Email">{d.email ?? 'Not recorded'}</MetadataListItem>
+            <MetadataListItem label="Email">{d.email ? `${d.email} (${d.allowsEmail ? 'may be used for messages' : 'not to be used for messages'})` : 'Not recorded'}</MetadataListItem>
             <MetadataListItem label="Address">{d.address ?? 'Not recorded'}</MetadataListItem>
             <MetadataListItem label="Next of kin">{[d.nextOfKinName, d.nextOfKinPhone].filter(Boolean).join(', ') || 'Not recorded'}</MetadataListItem>
           </MetadataList>

@@ -4,6 +4,7 @@ using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Labs;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Referrals;
 using Clinic.Domain.Visits;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Patients;
@@ -36,7 +37,7 @@ public sealed record VitalsItem(
     Guid Id, int? Systolic, int? Diastolic, int? Pulse, decimal? Temperature, int? BreathingRate, int? OxygenSaturation, decimal? WeightKg,
     decimal? HeightCm, string TakenBy, DateTimeOffset TakenAt, string? WithdrawnReason);
 
-public enum TimelineKind { Consultation, Vitals, Condition, Allergy, Document, Prescription, Labs }
+public enum TimelineKind { Consultation, Vitals, Condition, Allergy, Document, Prescription, Labs, Referral, FollowUp }
 
 /// <param name="Lines">What happened, in the words that were recorded.</param>
 /// <param name="ConsultationId">Set when there is more to open.</param>
@@ -106,6 +107,9 @@ public static class VitalsEndpoints
         var labs = await db.LabOrders.AsNoTracking().AsSplitQuery().Include(o => o.Items).ThenInclude(i => i.Results).Include(o => o.Steps)
             .Where(o => o.PatientId == patientId).ToListAsync(ct);
 
+        var referrals = await db.Referrals.AsNoTracking().Where(r => r.PatientId == patientId).ToListAsync(ct);
+        var followUps = await db.FollowUps.AsNoTracking().Where(f => f.PatientId == patientId).ToListAsync(ct);
+
         List<(DateTimeOffset At, TimelineKind Kind, string Title, Guid By, List<string> Lines, Guid? Visit)> items =
         [
             .. visits.Select(c => (c.StartedAt, TimelineKind.Consultation, c.CompletedAt is null ? "Consultation, in progress" : "Consultation", c.ClinicianId, Lines(c), (Guid?)c.Id)),
@@ -121,6 +125,11 @@ public static class VitalsEndpoints
                     LabStatus.Cancelled => "Lab tests, cancelled", LabStatus.Ordered or LabStatus.Collected => "Lab tests, waiting for results",
                     LabStatus.Resulted => "Lab tests, not reviewed yet", _ => "Lab tests",
                 }, o.Steps.MinBy(s => s.Number)!.By, o.Items.OrderBy(i => i.Test).Select(Line).ToList(), (Guid?)null)),
+            .. referrals.Select(r => (r.WrittenAt, TimelineKind.Referral, r.Status is ReferralStatus.Cancelled ? "Referral, later cancelled" : "Referral", r.AuthorId,
+                new List<string> { $"{r.Specialty}, {r.Destination}" }, (Guid?)null)),
+            .. followUps.Select(f => (f.CreatedAt, TimelineKind.FollowUp, "Follow-up planned", f.CreatedBy, new List<string> { $"{f.Reason} (due {f.DueOn:dd/MM/yyyy})" }, (Guid?)null)),
+            .. followUps.Where(f => f.ClosedAt is not null).Select(f => (f.ClosedAt!.Value, TimelineKind.FollowUp, f.Status is FollowUpStatus.Done ? "Follow-up done" : "Follow-up cancelled",
+                f.ClosedBy!.Value, new List<string> { f.Reason, f.Outcome! }, (Guid?)null)),
             .. documents.Select(d => (d.UploadedAt, TimelineKind.Document, $"Document added: {d.FileName}", d.UploadedBy, new List<string>(), (Guid?)null)),
         ];
         var people = items.Select(i => i.By).Distinct().ToList();

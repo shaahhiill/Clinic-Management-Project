@@ -19,6 +19,9 @@ public sealed class Patient : Entity, IAudited, IPatientOwned, IVersioned
     public required Sex Sex { get; set; }
     public string? Phone { get; set; }
     public string? Email { get; set; }
+
+    /// <summary>The patient was asked and agreed. Until then nothing is sent to them.</summary>
+    public bool AllowsEmail { get; set; }
     public string? Address { get; set; }
     public string? NextOfKinName { get; set; }
     public string? NextOfKinPhone { get; set; }

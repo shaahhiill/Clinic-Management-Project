@@ -20,6 +20,7 @@ import { Labs } from '../features/labs/Labs';
 import { LabWork } from '../features/labs/LabWork';
 import { Medicines } from '../features/medicines/Medicines';
 import { Prescribe } from '../features/medicines/Prescribe';
+import { Messages, PatientMessages } from '../features/messages/Messages';
 import { Rota } from '../features/organisation/Rota';
 import { Sites } from '../features/organisation/Sites';
 import { Staff } from '../features/organisation/Staff';
@@ -32,6 +33,8 @@ import { PatientRecord } from '../features/patients/PatientRecord';
 import { PatientSearch } from '../features/patients/PatientSearch';
 import { RegisterPatient } from '../features/patients/RegisterPatient';
 import { Summary } from '../features/patients/Summary';
+import { FollowUpWork } from '../features/referrals/FollowUpWork';
+import { PatientFollowUp } from '../features/referrals/Referrals';
 import { useCan, useSessionQuery, type Permission } from './session';
 import { Page } from './Page';
 import { Shell } from './Shell';
@@ -90,6 +93,12 @@ export function App() {
                 <Route element={<Needs permission="LabsRead" />}>
                   <Route path="labs" element={<Labs />} />
                 </Route>
+                <Route element={<Needs permission="FollowUpDatesRead" />}>
+                  <Route path="follow-up" element={<PatientFollowUp />} />
+                </Route>
+                <Route element={<Needs permission="MessagesRead" />}>
+                  <Route path="messages" element={<PatientMessages />} />
+                </Route>
                 <Route path="documents" element={<Documents />} />
                 <Route element={<Needs permission="AppointmentsRead" />}>
                   <Route path="appointments" element={<PatientAppointments />} />
@@ -113,6 +122,12 @@ export function App() {
             </Route>
             <Route element={<Needs permission="LabsRead" />}>
               <Route path="/labs" element={<LabWork />} />
+            </Route>
+            <Route element={<Needs permission="FollowUpDatesRead" />}>
+              <Route path="/follow-ups" element={<FollowUpWork />} />
+            </Route>
+            <Route element={<Needs permission="MessagesRead" />}>
+              <Route path="/messages" element={<Messages />} />
             </Route>
             <Route element={<Needs permission="DemographicsWrite" />}>
               <Route path="/patients/new" element={<RegisterPatient />} />

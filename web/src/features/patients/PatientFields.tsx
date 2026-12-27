@@ -1,5 +1,6 @@
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { Selector } from '@astryxdesign/core/Selector';
+import { Switch } from '@astryxdesign/core/Switch';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { Schemas } from '../../api/client';
@@ -12,7 +13,7 @@ export type PatientInput = Omit<Schemas['PatientRequest'], 'dateOfBirth' | 'sex'
 };
 
 export const blankPatient: PatientInput = {
-  firstName: '', lastName: '', nhsNumber: '', phone: '', email: '', address: '', nextOfKinName: '', nextOfKinPhone: '', isActive: true, version: 0,
+  firstName: '', lastName: '', nhsNumber: '', phone: '', email: '', address: '', nextOfKinName: '', nextOfKinPhone: '', allowsEmail: false, isActive: true, version: 0,
 };
 
 const sexes = [
@@ -57,6 +58,12 @@ export function PatientFields({ value, onChange, error, prefix = '' }: Props) {
       <TextInput label="NHS number" description="10 digits" inputMode="numeric" isOptional {...text('nhsNumber')} />
       <TextInput label="Phone" description="Give at least one of phone, email or address." type="tel" {...text('phone')} />
       <TextInput label="Email" type="email" {...text('email')} />
+      <Switch
+        label="The patient agrees to be emailed"
+        description="Appointment reminders, and requests to call or book. Never clinical details."
+        value={value.allowsEmail}
+        onChange={(allowsEmail) => onChange({ ...value, allowsEmail })}
+      />
       <TextArea label="Address" rows={2} {...text('address')} />
       <TextInput label="Next of kin" isOptional {...text('nextOfKinName')} />
       <TextInput label="Next of kin phone" type="tel" isOptional {...text('nextOfKinPhone')} />

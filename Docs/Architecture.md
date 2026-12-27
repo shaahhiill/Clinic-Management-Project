@@ -28,7 +28,7 @@ One application, one database. Modules are folders, not services: a clinic group
 | Validation | Built-in .NET validation | No extra library needed |
 | PDF | QuestPDF | C# documents. Free only below a revenue limit, so check the licence before commercial use. |
 | Email | MailKit | Used only when a mail server is configured |
-| Background work | .NET hosted service | Reminders and expiry checks. No queue needed. |
+| Background work | .NET hosted service | `Outbox` adds reminders and sends messages that wait in the database. No separate queue needed. |
 | Screens | React 19, TypeScript 5.9 strict, Vite | Astryx requires React 19. The API type generator supports TypeScript 5 only. |
 | Components | Astryx | See [Design.md](Design.md) |
 | Tests | xUnit, Playwright for .NET, axe | Tests stay in C# |
@@ -149,9 +149,10 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | `LabOrderItem` | Order, test, and the test's name as ordered. Append-only |
 | `LabResult` | Order item, number, value or words, unit and range used, correction reason, who and when. Append-only |
 | `LabStep` | Order, step, who, when, note. Append-only |
-| `Referral` | Patient, specialty, destination, urgency, status, letter |
-| `FollowUp` | Patient, due date, reason, responsible person, status |
-| `Message` | Recipient, subject, body, status, attempts, error |
+| `Referral` | Patient, site, author, specialty, destination, urgency, letter, status, appointment date. The letter is locked |
+| `ReferralStep` | Referral, step, who, when, note. Append-only |
+| `FollowUp` | Patient, site, reason, due date, responsible person, status, outcome |
+| `Message` | Patient, site, kind, recipient, subject, body, status, attempts, problem, and the appointment it reminds about. The words are locked |
 
 ### Protection inside the database
 

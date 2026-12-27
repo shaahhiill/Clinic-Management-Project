@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 27 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 8 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results.
+- Steps 1 to 9 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages and appointment reminders.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 9 in [Tasks.md](Tasks.md): referrals, follow-ups and messages.
+**Next step:** step 10 in [Tasks.md](Tasks.md): pharmacy stock.
 
 ## Decisions
 
@@ -34,6 +34,9 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | A mistaken payment is reversed by a refund with a reason | One rule covers both money given back and typing errors, and nothing is rewritten |
 | 27 Dec 2026 | Lab steps and results are append-only rows, and only the order's status changes | Corrections and repeat reviews stay in the record |
 | 27 Dec 2026 | The lab worklist logs a view of each patient it lists | It shows what was tested and how many results are out of range |
+| 27 Dec 2026 | Emails have fixed wording, with no free text | It is the only way to be sure that they contain nothing clinical |
+| 27 Dec 2026 | Patients are emailed only after agreeing, and the default is no | Nobody was asked before, so silence is not agreement |
+| 27 Dec 2026 | Messages wait in the database and are sent by a background job | A restart loses nothing, and a slow mail server does not hold up a screen |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -47,6 +50,8 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - Allergies visible to every role in the patient banner
 - Reception may book outside a shift with a reason
 - Invoices are due 30 days after issue
+- A follow-up opens the record to the responsible person from 7 days before it is due
+- Appointment reminders go from 2 days to 3 hours before the visit
 - An open lab order keeps the record open to its reviewer and to nurses at its site
 
 ## Known problems
@@ -54,6 +59,7 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
 - `tests/Clinic.E2E` covers the core journey only. The other screens are checked by hand in a browser until step 15.
 - If a reviewing doctor leaves and the patient has no assigned doctor, no doctor is told about the result. Reception must assign one. Step 13 should show such orders to an administrator.
+- Password and invitation emails are sent directly and are not in the message log. A failure is written to the server log only.
 - `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
 - `/review-animations` and `/ask-emil` can be run only by the project owner.
 
@@ -64,6 +70,7 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - `npx astryx` takes up to 40 seconds to start here. The component docs are also in `web/node_modules/@astryxdesign/core/src/<Name>/<Name>.doc.mjs`.
 - Windows 10, no administrator rights, no Docker, no Python. Node 24 is available.
 - Browser test: `npm run build` in `web/`, then `dotnet run --project tests/Clinic.E2E`. About 40 seconds on a quiet machine, up to 2 minutes on a busy one. It hung once on 27 Dec 2026 with the machine overloaded and could not be made to again, so it now fails after 4 minutes.
+- Without a mail server, development writes each message to `artifacts/mail`, which Git ignores. Set `Mail:Host` to send for real. `Mail:PollSeconds` is how often the job runs, and 0 stops it.
 - 7.8 GB of memory, so avoid running heavy tasks side by side.
 - `prisma` and `@prisma/client` are not used.
 - Keep ESLint at 9 until `eslint-plugin-jsx-a11y` supports a later version.
@@ -84,3 +91,4 @@ Measured after each module. Generated files are excluded.
 | 6. Prescriptions | 5410 | 4340 |
 | 7. Billing | 6513 | 5003 |
 | 8. Labs | 7417 | 5570 |
+| 9. Referrals, follow-ups, messages | 8518 | 6349 |

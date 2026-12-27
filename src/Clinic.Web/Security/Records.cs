@@ -2,6 +2,7 @@ using Clinic.Domain;
 using Clinic.Domain.Access;
 using Clinic.Domain.Labs;
 using Clinic.Domain.Patients;
+using Clinic.Domain.Referrals;
 using Clinic.Domain.Visits;
 using Clinic.Web.Data;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
     {
         if (current is not { Stage: SessionStage.Active, Role: Role.Doctor or Role.Nurse }) return InCare();
         var (me, now, care, isNurse) = (current.UserId, Now, InCare().Select(p => p.Id), current.Role is Role.Nurse);
-        var dayStart = ClinicTime.StartOf(Today);
+        var (dayStart, soon) = (ClinicTime.StartOf(Today), Today.AddDays(FollowUp.DaysAhead));
         return db.Patients.Where(p => care.Contains(p.Id)
             || db.EmergencyAccess.Any(e => e.PatientId == p.Id && e.UserId == me && e.ExpiresAt > now)
             // An unsigned note is an open task: its author must be able to come back and sign it.
@@ -34,7 +35,9 @@ public sealed class Records(ClinicDb db, CurrentUser current, TimeProvider clock
             || (isNurse && db.LabOrders.Any(o => o.PatientId == p.Id && (o.Status == LabStatus.Ordered || o.Status == LabStatus.Collected)
                 && db.StaffSites.Any(s => s.UserId == me && s.SiteId == o.SiteId)))
             // Until the end of the day, so that a slip can be put right and a reviewed result can be released.
-            || db.LabOrders.Any(o => o.PatientId == p.Id && o.Steps.Any(s => s.By == me && s.At >= dayStart)));
+            || db.LabOrders.Any(o => o.PatientId == p.Id && o.Steps.Any(s => s.By == me && s.At >= dayStart))
+            || db.FollowUps.Any(f => f.PatientId == p.Id
+                && ((f.ResponsibleId == me && f.Status == FollowUpStatus.Open && f.DueOn <= soon) || (f.ClosedBy == me && f.ClosedAt >= dayStart))));
     }
 
     /// <summary>As <see cref="Visible"/>, but without emergency access or open tasks.</summary>
