@@ -3,7 +3,7 @@ import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { BuildingOffice2Icon, CalendarIcon, ClockIcon, ShieldExclamationIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon, BuildingOffice2Icon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
 import type { ComponentType, SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
@@ -20,6 +20,13 @@ const sections: { title: string; links: NavLink[] }[] = [
       { label: 'Appointments', to: '/appointments', icon: CalendarIcon, needs: 'AppointmentsRead' },
       { label: 'Waiting queue', to: '/queue', icon: ClockIcon, needs: 'AppointmentsRead' },
       { label: 'Patients', to: '/patients', icon: UserGroupIcon, needs: 'DemographicsRead' },
+    ],
+  },
+  {
+    title: 'Billing',
+    links: [
+      { label: 'Invoices', to: '/invoices', icon: BanknotesIcon, needs: 'InvoicesRead' },
+      { label: 'Services and prices', to: '/services', icon: TagIcon, needs: 'ServicesWrite' },
     ],
   },
   {

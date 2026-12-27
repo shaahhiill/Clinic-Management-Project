@@ -135,10 +135,11 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | Table | Key contents |
 |---|---|
 | `Service` | Code, name, price, VAT rate, active |
-| `Invoice` | Number, patient, site, status, issued, due, totals |
+| `Invoice` | Number, patient, site, appointment, issued, due, total, VAT, paid, credited. The status is calculated. |
 | `InvoiceLine` | Description, quantity, unit price and VAT, copied when issued |
-| `Payment` | Invoice, amount, method, reference, received by, date |
-| `CreditNote` | Invoice, amount, reason, issued by |
+| `Payment` | Invoice, amount, payment or refund, method, reference, reason, date, recorded by |
+| `CreditNote` | Number, invoice, amount, VAT, reason, issued by |
+| `NoCharge` | Appointment that will not be invoiced, reason, by, at |
 
 ### Follow-up
 | Table | Key contents |
@@ -159,7 +160,10 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | Audit events cannot be changed or deleted | Trigger, plus no update or delete right for the application |
 | Signed notes, their diagnoses and amendments cannot be changed | Triggers, which also stop the schema owner |
 | Issued medicines, allergy overrides and repeats cannot be changed | Trigger, plus no update or delete right |
-| Issued invoice lines cannot be changed | Trigger |
+| Issued invoices and their lines cannot be changed, apart from the paid and credited totals | Triggers |
+| Payments and credit notes cannot be changed | Trigger, plus no update or delete right |
+| Paid and credited never exceed the total | Check constraint |
+| One live invoice for each visit | Partial unique index |
 | Stock never below zero, payments above zero | Check constraints |
 | Records with dependants cannot be deleted | Restricting foreign keys |
 | A patient login reaches only its own rows | Row-level security |

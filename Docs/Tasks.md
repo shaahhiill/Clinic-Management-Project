@@ -69,10 +69,10 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 7. Billing
 
-- [ ] Services and prices
-- [ ] Invoices and credit notes
-- [ ] Payments and outstanding balances
-- [ ] Full journey test: register, book, check in, consult, prescribe, invoice, pay
+- [x] Services and prices
+- [x] Invoices and credit notes
+- [x] Payments and outstanding balances
+- [x] Full journey test: register, book, check in, consult, prescribe, invoice, pay
 
 ## 8. Labs
 

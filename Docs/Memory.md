@@ -4,13 +4,13 @@ What a person or assistant needs in order to continue the work. Read this first,
 
 ## Current state
 
-**Updated:** 26 December 2026
+**Updated:** 27 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 6 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline and prescriptions.
+- Steps 1 to 7 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments and credit notes.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 7 in [Tasks.md](Tasks.md): billing, and the first automated browser test of the whole journey.
+**Next step:** step 8 in [Tasks.md](Tasks.md): labs.
 
 ## Decisions
 
@@ -31,6 +31,8 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 26 Dec 2026 | Clashes are refused by database constraints and translated to words in `Conflicts.cs` | A check in code alone loses when two requests arrive together |
 | 27 Dec 2026 | Sample medicines have invented names | Real names beside invented warnings could be mistaken for advice |
 | 27 Dec 2026 | The treatment plan is part of the clinical note, not its own table | It is written, signed and locked with the note |
+| 27 Dec 2026 | A mistaken payment is reversed by a refund with a reason | One rule covers both money given back and typing errors, and nothing is rewritten |
+| 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
 ## Proposed values awaiting review
@@ -42,11 +44,12 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - Nurse access based on today's visits and open tasks
 - Allergies visible to every role in the patient banner
 - Reception may book outside a shift with a reason
+- Invoices are due 30 days after issue
 
 ## Known problems
 
 - A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
-- Browser tests (`tests/Clinic.E2E`) do not exist yet. They start with the core journey in step 7. Until then each screen is checked by hand in a browser.
+- `tests/Clinic.E2E` covers the core journey only. The other screens are checked by hand in a browser until step 15.
 - `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
 - `/review-animations` and `/ask-emil` can be run only by the project owner.
 
@@ -56,6 +59,7 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - The content security policy allows one Astryx style block by its hash. If an upgrade changes it, the browser console shows the new hash. See `RequestProtection.cs`.
 - `npx astryx` takes up to 40 seconds to start here. The component docs are also in `web/node_modules/@astryxdesign/core/src/<Name>/<Name>.doc.mjs`.
 - Windows 10, no administrator rights, no Docker, no Python. Node 24 is available.
+- Browser test: `npm run build` in `web/`, then `dotnet run --project tests/Clinic.E2E`. About 40 seconds on a quiet machine, up to 2 minutes on a busy one. It hung once on 27 Dec 2026 with the machine overloaded and could not be made to again, so it now fails after 4 minutes.
 - 7.8 GB of memory, so avoid running heavy tasks side by side.
 - `prisma` and `@prisma/client` are not used.
 - Keep ESLint at 9 until `eslint-plugin-jsx-a11y` supports a later version.
@@ -74,3 +78,4 @@ Measured after each module. Generated files are excluded.
 | 4. Appointments | 3937 | 3417 |
 | 5. Consultations | 4682 | 4028 |
 | 6. Prescriptions | 5410 | 4340 |
+| 7. Billing | 6513 | 5003 |

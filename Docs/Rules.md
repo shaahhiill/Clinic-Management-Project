@@ -111,11 +111,18 @@ Arrived   -> Cancelled (left before being seen)
 - The sample medicines are invented names, so that no warning can be mistaken for real advice.
 
 ### Billing
-- An invoice is draft, issued, part paid, paid or credited.
-- Prices are copied to the invoice when issued. Later price changes do not affect it.
-- Issued invoices are corrected by credit note, not edited.
-- A payment cannot be more than the balance.
-- VAT rate is set per service. The system does not decide whether a service is exempt.
+- An invoice is draft, not paid, part paid, paid, credited or refund due. The status is worked out from the money, never set by hand.
+- A draft shows today's prices. They are copied to the invoice when it is issued, and later price changes do not affect it. If a price changed after the draft was opened, issuing stops until the new total has been seen.
+- Numbers are given on issue, in order and without gaps.
+- Payment is due 30 days after issue. **Proposed**
+- Issued invoices are corrected by credit note, not edited. Drafts can be edited or deleted.
+- A payment cannot be more than the balance, and a refund cannot be more than what was paid.
+- Payments are never edited. One recorded by mistake is reversed with a refund and a reason.
+- Reception can record payments. Only billing can issue invoices, credit notes and refunds.
+- A finished visit stays on the list to invoice until it has an invoice or is marked "do not charge" with a reason. It can have only one live invoice.
+- VAT rate is set per service. The system does not decide whether a service is exempt. VAT is rounded to the penny on each line.
+- Card numbers are never stored. A payment reference that looks like one is refused.
+- Staff see invoices from the sites they work at. Debts at a closed site stay visible to its staff.
 
 ### Labs
 - Order steps: ordered, collected, resulted, reviewed, released.
