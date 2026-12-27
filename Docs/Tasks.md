@@ -92,8 +92,8 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 11. Reports and patient portal
 
-- [ ] Reports, with CSV and PDF export
-- [ ] Send report link
+- [x] Reports, with CSV and PDF export
+- [x] Send report link
 - [ ] Portal invitation and sign-in
 - [ ] Portal screens
 - [ ] Row-level security, tested directly in the database

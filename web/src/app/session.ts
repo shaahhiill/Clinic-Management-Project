@@ -6,6 +6,9 @@ import { leave } from './activity';
 export type Session = Schemas['SessionResponse'];
 export type Permission = Schemas['Permission'];
 
+/** Any one of these gives access to the reports page. The server lists the reports behind each. */
+export const reportPermissions: Permission[] = ['ReportsOperational', 'ReportsAppointments', 'ReportsClinical', 'ReportsFinancial'];
+
 export const useSessionQuery = () =>
   useQuery({ queryKey: ['session'], queryFn: () => call(api.GET('/api/auth/session')), staleTime: Infinity });
 

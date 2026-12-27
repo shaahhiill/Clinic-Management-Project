@@ -157,6 +157,15 @@ Arrived   -> Cancelled (left before being seen)
 - It opens the record to that person for the same time, and until the end of the day they close it. So it can be planned only for patients in the planner's care. Emergency access does not count. **Proposed**
 - Reception sees who and when, to book the visit, but not why.
 
+### Reports
+- Each report belongs to one permission, and shows one site the reader works at. The screen, the CSV file and the PDF are made from the same figures.
+- Administrators see appointments, schedules, attendance, income, money owed and stock. Reception sees the first three, and billing the two about money.
+- Doctors see their own clinical activity. Nurses see that of everyone at their site.
+- Patients appear by clinic ID only, never by name. Opening, downloading and sending a report are logged.
+- A report covers a year at most. A PDF has at most 2,000 rows.
+- Text in a CSV file that a spreadsheet would run as a formula is made harmless.
+- Sending a report emails a link, never figures, and only to staff who could already open it. The answer says whether the mail server accepted it.
+
 ### Messages
 - Status is waiting, sent, recorded or failed. "Sent" means the mail server accepted it. "Recorded" means no mail server is set up, so nothing was sent, and the screen says so.
 - Messages contain no clinical information. The wording is fixed, so nobody can type any. They give the site's name and phone number, and a reminder gives the time of the visit.

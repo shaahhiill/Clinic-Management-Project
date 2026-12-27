@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 27 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 10 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders and pharmacy stock.
+- Steps 1 to 10 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock and reports.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 11 in [Tasks.md](Tasks.md): reports and the patient portal.
+**Next step:** the patient portal, the second half of step 11 in [Tasks.md](Tasks.md).
 
 ## Decisions
 
@@ -39,6 +39,7 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | Messages wait in the database and are sent by a background job | A restart loses nothing, and a slow mail server does not hold up a screen |
 | 27 Dec 2026 | The reorder level belongs to a medicine at a site, not to a batch | A batch runs out for good, but the medicine must still be ordered |
 | 27 Dec 2026 | Stock is given to a patient only against a prescription | The allergy check and the batch stay together in the record |
+| 27 Dec 2026 | Reports show patients by clinic ID only | A downloaded file leaves the protection of the system |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -96,3 +97,4 @@ Measured after each module. Generated files are excluded.
 | 8. Labs | 7417 | 5570 |
 | 9. Referrals, follow-ups, messages | 8518 | 6349 |
 | 10. Pharmacy stock | 9103 | 6746 |
+| 11a. Reports | 9687 | 6924 |
