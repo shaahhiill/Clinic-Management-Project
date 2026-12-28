@@ -66,10 +66,10 @@ Lists of work, not rows of statistic cards:
 
 | Role | First thing shown |
 |---|---|
-| Admin | Emergency access to review, account and rota problems |
+| Admin | Emergency access to review, patients whose doctor has left, and account, rota and message problems |
 | Doctor | Today's patients, unsigned notes, results to review |
 | Nurse | Waiting queue, samples to collect, stock alerts |
-| Reception | Today's arrivals, next free slots |
+| Reception | Who is waiting, who is expected, next free times |
 | Billing | Overdue invoices, completed visits not yet invoiced |
 | Patient | Next appointment, recently released results |
 

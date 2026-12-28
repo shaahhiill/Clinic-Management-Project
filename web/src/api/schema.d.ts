@@ -1026,6 +1026,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttentionItem"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/unsigned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnsignedNote"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff": {
         parameters: {
             query?: never;
@@ -7873,6 +7943,14 @@ export interface components {
         AppointmentStatus: "Scheduled" | "Arrived" | "InConsultation" | "Completed" | "Cancelled" | "DidNotAttend";
         /** @enum {unknown} */
         AppointmentType: "Consultation" | "FollowUp" | "Procedure" | "HealthCheck";
+        AttentionItem: {
+            kind: components["schemas"]["AttentionKind"];
+            title: string;
+            detail: string;
+            link: string;
+        };
+        /** @enum {unknown} */
+        AttentionKind: "EmergencyAccess" | "NeedsDoctor" | "ClinicianAway" | "LockedOut" | "NoSite" | "NoShifts" | "NotSignedIn" | "FailedMessages";
         AuditItem: {
             /** Format: int64 */
             id: number;
@@ -9231,6 +9309,16 @@ export interface components {
         };
         /** @enum {unknown} */
         TimelineKind: "Consultation" | "Vitals" | "Condition" | "Allergy" | "Document" | "Prescription" | "Labs" | "Referral" | "FollowUp";
+        UnsignedNote: {
+            /** Format: uuid */
+            consultationId: string;
+            patient: string;
+            clinicId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         VisitsToInvoice: {
             items: components["schemas"]["VisitToInvoice"][];
             /** Format: int32 */

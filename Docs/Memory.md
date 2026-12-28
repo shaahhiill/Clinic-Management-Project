@@ -4,13 +4,13 @@ What a person or assistant needs in order to continue the work. Read this first,
 
 ## Current state
 
-**Updated:** 27 December 2026
+**Updated:** 28 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 12 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer and search.
+- Steps 1 to 13 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 13 in [Tasks.md](Tasks.md): dashboards.
+**Next step:** step 14 in [Tasks.md](Tasks.md): landing page.
 
 ## Decisions
 
@@ -43,6 +43,7 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | The database finds the portal's patient from the session | If the application named the patient, one wrong ID in the code would open another record |
 | 27 Dec 2026 | Settings are one typed row, not keys and values | The compiler and the database can both check it |
 | 27 Dec 2026 | The landing page figure is the "month tray", chosen by the project owner | It is finished and kept in `plans/figure/`, which Git ignores, until step 14 |
+| 28 Dec 2026 | Home pages reuse the lists and addresses of the pages they lead to | Two versions of a list could disagree |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -66,7 +67,6 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 
 - A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
 - `tests/Clinic.E2E` covers the core journey only. The other screens are checked by hand in a browser until step 15.
-- If a reviewing doctor leaves and the patient has no assigned doctor, no doctor is told about the result. Reception must assign one. Step 13 should show such orders to an administrator.
 - Password and invitation emails are sent directly and are not in the message log. A failure is written to the server log only.
 - `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
 - `/review-animations` and `/ask-emil` can be run only by the project owner.
@@ -104,3 +104,4 @@ Measured after each module. Generated files are excluded.
 | 11a. Reports | 9687 | 6924 |
 | 11b. Patient portal | 10226 | 7312 |
 | 12. Settings, audit log, search | 10432 | 7622 |
+| 13. Home pages | 10579 | 7817 |

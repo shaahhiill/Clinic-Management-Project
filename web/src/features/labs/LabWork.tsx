@@ -42,7 +42,7 @@ export function LabWork() {
           <SegmentedControlItem key={v} value={v} label={label} />
         ))}
       </SegmentedControl>
-      <List key={site.id + view} siteId={site.id} view={view} />
+      <LabWorkList key={site.id + view} siteId={site.id} view={view} />
     </Page>
   );
 }
@@ -57,7 +57,8 @@ function outsideRange({ outside, notChecked, tests }: Schemas['LabWorkItem']) {
   );
 }
 
-function List({ siteId, view }: { siteId: string; view: View }) {
+/** With a `limit`, only the first few, for the home page. */
+export function LabWorkList({ siteId, view, limit }: { siteId: string; view: View; limit?: number }) {
   const [page, setPage] = useState(1);
   const work = useQuery({
     queryKey: ['labs', siteId, view, page],
@@ -69,9 +70,9 @@ function List({ siteId, view }: { siteId: string; view: View }) {
     <Loaded query={work}>
       {({ items, total, pageSize }) => (
         <>
-          <Text>Only patients whose record you may open are listed. Urgent first, then the oldest.</Text>
+          {!limit && <Text>Only patients whose record you may open are listed. Urgent first, then the oldest.</Text>}
           <Table
-            data={items}
+            data={items.slice(0, limit)}
             idKey="id"
             density="compact"
             verticalAlign="top"
@@ -110,7 +111,8 @@ function List({ siteId, view }: { siteId: string; view: View }) {
               { key: 'reviewer', header: 'Reviewing doctor', width: proportional(0.8, { minWidth: 120 }) },
             ]}
           />
-          {total > pageSize && <Pagination page={page} onChange={setPage} totalItems={total} pageSize={pageSize} variant="count" />}
+          {limit && total > limit && <Text>And {total - limit} more.</Text>}
+          {!limit && total > pageSize && <Pagination page={page} onChange={setPage} totalItems={total} pageSize={pageSize} variant="count" />}
         </>
       )}
     </Loaded>

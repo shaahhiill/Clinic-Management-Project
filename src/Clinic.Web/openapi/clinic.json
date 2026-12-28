@@ -792,6 +792,50 @@
         }
       }
     },
+    "/api/attention": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttentionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes/unsigned": {
+      "get": {
+        "tags": [
+          "Consultations"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnsignedNote"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/staff": {
       "get": {
         "tags": [
@@ -7288,6 +7332,41 @@
           "HealthCheck"
         ]
       },
+      "AttentionItem": {
+        "required": [
+          "kind",
+          "title",
+          "detail",
+          "link"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AttentionKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        }
+      },
+      "AttentionKind": {
+        "enum": [
+          "EmergencyAccess",
+          "NeedsDoctor",
+          "ClinicianAway",
+          "LockedOut",
+          "NoSite",
+          "NoShifts",
+          "NotSignedIn",
+          "FailedMessages"
+        ]
+      },
       "AuditItem": {
         "required": [
           "id",
@@ -12493,6 +12572,36 @@
           "Referral",
           "FollowUp"
         ]
+      },
+      "UnsignedNote": {
+        "required": [
+          "consultationId",
+          "patient",
+          "clinicId",
+          "startedAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "consultationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient": {
+            "type": "string"
+          },
+          "clinicId": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "VisitsToInvoice": {
         "required": [

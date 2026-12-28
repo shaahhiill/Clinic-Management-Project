@@ -106,7 +106,7 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 13. Dashboards
 
-- [ ] Admin, doctor, nurse, reception, billing
+- [x] Admin, doctor, nurse, reception, billing
 
 ## 14. Landing page
 
