@@ -163,11 +163,11 @@ public static class StockEndpoints
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Supply(
         Guid patientId, Guid id, SupplyRequest request, ClinicDb db, Records records, CurrentUser current, IMedicationSafetyProvider safety, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is not { } patient
             || await PrescriptionEndpoints.Full(db).SingleOrDefaultAsync(p => p.Id == id && p.PatientId == patientId, ct) is not { } prescription
             || await BatchAsync(request.BatchId, db, current, ct) is not { } batch) return TypedResults.NotFound();
         if (await IsDoneAsync(request.Id, db, current, ct)) return TypedResults.NoContent();
-        if (!prescription.IsCurrent(records.Today)) return Conflict("This prescription is not current. A doctor must prescribe again.");
+        if (prescription.WhyNoSupply(records.Today) is { } over) return Conflict(over);
         var medicine = await db.StockItems.Where(i => i.Id == batch.ItemId).Select(i => i.MedicationId).SingleAsync(ct);
         if (!prescription.Items.Any(i => i.MedicationId == medicine)) return Conflict("This batch is not a medicine on this prescription.");
         // The last chance to notice an allergy recorded after it was prescribed.
@@ -175,7 +175,7 @@ public static class StockEndpoints
 
         if (batch.Move(request.Id, MovementType.Issued, request.Quantity, "Given to a patient", current.RequiredUserId, records.Now, id) is { } problem) return Conflict(problem);
         db.Audit(AuditActions.MedicineIssued, nameof(Prescription), id, patientId);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 

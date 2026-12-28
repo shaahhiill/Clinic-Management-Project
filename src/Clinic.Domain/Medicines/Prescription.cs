@@ -20,7 +20,7 @@ public sealed class Medication : Entity, IAudited
 }
 
 /// <summary>Issued in one step and never edited. A wrong one is cancelled and replaced.</summary>
-public sealed class Prescription : Entity, IAudited, IPatientOwned
+public sealed class Prescription : Entity, IAudited, IPatientOwned, IVersioned
 {
     public const int MaxRepeats = 12;
 
@@ -35,6 +35,7 @@ public sealed class Prescription : Entity, IAudited, IPatientOwned
     public DateTimeOffset? CancelledAt { get; private set; }
     public Guid? CancelledBy { get; private set; }
     public string? CancelReason { get; private set; }
+    public uint Version { get; init; }
     public List<PrescriptionItem> Items { get; } = [];
     public List<RepeatIssue> Repeats { get; } = [];
 
@@ -53,6 +54,17 @@ public sealed class Prescription : Entity, IAudited, IPatientOwned
         if (WhyNoRepeat(today) is null || Items.Any(i => i.DurationDays is null)) return true;
         var last = Repeats.Count > 0 ? Repeats.Max(r => r.At) : IssuedAt;
         return ClinicTime.Date(last).AddDays(Items.Max(i => i.DurationDays!.Value)) >= today;
+    }
+
+    /// <summary>Stock may be given only for a course that a doctor has issued and that is still running. A repeat that nobody has issued yet does not count.</summary>
+    /// <returns>Why nothing can be given today, or null.</returns>
+    public string? WhyNoSupply(DateOnly today)
+    {
+        if (CancelledAt is not null) return "This prescription is cancelled.";
+        if (ReviewDate < today) return "The review date has passed. A doctor must review the patient and prescribe again.";
+        if (Items.Any(i => i.DurationDays is null)) return null;
+        var last = Repeats.Count > 0 ? Repeats.Max(r => r.At) : IssuedAt;
+        return ClinicTime.Date(last).AddDays(Items.Max(i => i.DurationDays!.Value)) >= today ? null : "This course has ended. A doctor must issue a repeat or prescribe again.";
     }
 
     public string? Cancel(string reason, Guid by, DateTimeOffset at)

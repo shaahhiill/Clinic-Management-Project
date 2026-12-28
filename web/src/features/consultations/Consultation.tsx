@@ -83,7 +83,7 @@ function Workspace({ visit }: { visit: Schemas['ConsultationResponse'] }) {
           <VStack gap={6} style={{ flex: '2 1 28rem', minWidth: 0 }}>
             {isWriting && (
               <Part title="Your note">
-                <NoteEditor consultationId={visit.id} type={type} note={mine} />
+                <NoteEditor consultationId={visit.id} type={type} note={mine} diagnoses={visit.diagnoses.map((d) => d.id)} />
               </Part>
             )}
             {visit.notes

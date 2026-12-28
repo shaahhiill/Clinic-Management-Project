@@ -21,6 +21,9 @@ public sealed class Appointment : Entity, IAudited, IPatientOwned, IVersioned
     /// <summary>Why it was booked outside the clinician's shift.</summary>
     public string? OutsideRotaReason { get; set; }
     public DateTimeOffset? ArrivedAt { get; private set; }
+
+    /// <summary>Who last chose the clinician and time. A booking that clinicians made for themselves cannot be their reason to book again.</summary>
+    public Guid? SlotSetBy { get; set; }
     public uint Version { get; init; }
     public List<AppointmentStatusChange> Changes { get; } = [];
 

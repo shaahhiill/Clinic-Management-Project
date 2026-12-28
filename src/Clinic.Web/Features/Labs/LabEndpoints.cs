@@ -111,7 +111,7 @@ public static class LabEndpoints
         var people = await db.Patients.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
         var names = await NamesAsync(db, found.Select(o => o.ReviewerId), ct);
         // This list says what was tested, so it counts as looking at each of these records.
-        foreach (var id in ids) db.Audit(AuditActions.Viewed, "Lab list", id, id);
+        db.AuditViews("Lab list", ids);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(new LabWork(
             [.. found.Select(o => new LabWorkItem(
@@ -165,10 +165,15 @@ public static class LabEndpoints
         var reviewerId = request.ReviewerId ?? current.RequiredUserId;
         if (!await db.Users.AnyAsync(u => u.Id == reviewerId && u.Role == Role.Doctor && u.IsActive && db.StaffSites.Any(s => s.UserId == u.Id && s.SiteId == siteId), ct))
             return Input.Invalid("reviewerId", "Choose a doctor who works at this site.");
+        // The order opens the record to its reviewer until it is reviewed. So, as with a booking, emergency access is not enough to give that.
+        if (!await records.InCare().AnyAsync(p => p.Id == patientId, ct) && !await records.IsInCareOfAsync(reviewerId, patientId, ct))
+            return Input.Invalid("reviewerId", "This patient is not in your care. Choose their own doctor to review the results, or ask reception to assign one.");
         var tests = await db.LabTests.Where(t => request.TestIds.Contains(t.Id) && t.IsActive).ToListAsync(ct);
         if (tests.Count != request.TestIds.Count) return Input.Invalid("testIds", "Choose each test once from the list.");
 
-        db.Add(LabOrder.Place(request.Id, patientId, siteId, request.ConsultationId, reviewerId, request.Priority, request.Reason.Clean(), tests, current.RequiredUserId, records.Now));
+        var order = LabOrder.Place(request.Id, patientId, siteId, request.ConsultationId, reviewerId, request.Priority, request.Reason.Clean(), tests, current.RequiredUserId, records.Now);
+        order.Steps[0].KeepsRecordOpen = await records.IsLastingAsync(patientId, ct);
+        db.Add(order);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(request.Id);
     }
@@ -193,7 +198,13 @@ public static class LabEndpoints
         if (await records.ForChangeAsync(patientId, ct) is null
             || await Full(db).SingleOrDefaultAsync(o => o.Id == id && o.PatientId == patientId, ct) is not { } order) return TypedResults.NotFound();
         db.Expect(order, version);
+        var (before, status) = (order.Steps.Count, order.Status);
         if (step(order) is { } problem) return TypedResults.Problem(problem, statusCode: StatusCodes.Status409Conflict);
+        // A correction puts a finished order back to its reviewer and so opens the record again, which emergency access must not do.
+        if (status is LabStatus.Reviewed or LabStatus.Released && order.Status is LabStatus.Resulted && !await records.InCare().AnyAsync(p => p.Id == patientId, ct))
+            return TypedResults.Problem("These results were already reviewed, and this patient is not in your care. Ask their doctor to correct them.", statusCode: StatusCodes.Status409Conflict);
+        var isLasting = await records.IsLastingAsync(patientId, ct);
+        foreach (var added in order.Steps.Skip(before)) added.KeepsRecordOpen = isLasting;
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }

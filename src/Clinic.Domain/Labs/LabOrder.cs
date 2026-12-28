@@ -158,4 +158,8 @@ public sealed class LabStep : Entity, IPatientOwned
     public required Guid By { get; init; }
     public required DateTimeOffset At { get; init; }
     public string? Note { get; init; }
+
+    /// <summary>Whoever moves an order on can open the record until the end of that day. False when they did it under emergency access,
+    /// which must end on time.</summary>
+    public bool KeepsRecordOpen { get; set; } = true;
 }

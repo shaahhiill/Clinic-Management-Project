@@ -19,7 +19,7 @@ export function Diagnoses({ visit }: { visit: Schemas['ConsultationResponse'] })
     <Part title="Diagnoses" actions={canChange && <Button label="Add diagnosis" onClick={() => setIsAdding(true)} />}>
       {visit.diagnoses.length === 0 && <Text color="secondary">None recorded.</Text>}
       {visit.diagnoses.map((d) => (
-        <Entry key={d.id} consultationId={visit.id} diagnosis={d} canRemove={canChange} />
+        <Entry key={d.id} consultationId={visit.id} diagnosis={d} canRemove={canChange && d.canRemove} />
       ))}
       {isAdding && <Add consultationId={visit.id} onClose={() => setIsAdding(false)} />}
     </Part>

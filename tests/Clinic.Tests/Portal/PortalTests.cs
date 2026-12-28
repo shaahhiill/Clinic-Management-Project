@@ -222,7 +222,10 @@ public sealed class PortalTests(ClinicApp app) : IClassFixture<ClinicApp>
         var login = await app.QueryAsync(db => db.Users.SingleAsync(u => u.Email == email, Ct));
         var open = await app.SignedInAsync(login);
         Assert.Equal(HttpStatusCode.OK, (await open.GetAsync("/api/portal/details", Ct)).StatusCode);
-        await reception.PostAsync($"{url}/send-link", null, Ct);
+        // Another link has to wait, so that nobody can fill a mailbox.
+        Assert.Equal(HttpStatusCode.NoContent, (await reception.PostAsync($"{url}/send-link", null, Ct)).StatusCode);
+        await Link(email, 2);
+        Assert.Equal(HttpStatusCode.Conflict, (await reception.PostAsync($"{url}/send-link", null, Ct)).StatusCode);
         var unused = await Link(email, 2);
 
         Assert.Equal(HttpStatusCode.NoContent, (await reception.PostAsync($"{url}/end", null, Ct)).StatusCode);

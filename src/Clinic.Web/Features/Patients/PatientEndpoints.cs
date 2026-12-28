@@ -3,6 +3,7 @@ using System.Globalization;
 using Clinic.Domain.Access;
 using Clinic.Domain.Patients;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Portal;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +60,9 @@ public sealed record RegisterRequest(PatientRequest Patient, Guid? AssignedDocto
 
 /// <param name="Id">Null when nothing was saved because likely duplicates must be checked first.</param>
 public sealed record RegisterResponse(Guid? Id, IReadOnlyList<PatientMatch> Duplicates);
+
+/// <param name="HasClosedAccount">The new email address closed the patient's online account. They need a new invitation, in person.</param>
+public sealed record PatientEdited(bool HasClosedAccount);
 
 public static class PatientEndpoints
 {
@@ -131,7 +135,13 @@ public static class PatientEndpoints
             .OrderBy(p => p.LastName).Take(10)
             .Select(p => new PatientMatch(p.Id, p.FirstName, p.LastName, p.DateOfBirth, p.ClinicId, p.IsActive, visible.Any(v => v.Id == p.Id)))
             .ToListAsync(ct);
-        if (likely.Count > 0 && !request.IsNotDuplicate) return TypedResults.Ok(new RegisterResponse(null, likely));
+        // It finds people by name and date of birth, so it is a search like any other.
+        db.Audit(AuditActions.Searched, nameof(Patient));
+        if (likely.Count > 0 && !request.IsNotDuplicate)
+        {
+            await db.SaveChangesAsync(ct);
+            return TypedResults.Ok(new RegisterResponse(null, likely));
+        }
 
         var patient = new Patient
         {
@@ -167,16 +177,20 @@ public static class PatientEndpoints
                 p.NextOfKinName, p.NextOfKinPhone, p.AllowsEmail, p.IsActive, p.Version))
             : TypedResults.NotFound();
 
-    private static async Task<Results<NoContent, NotFound>> Edit(
-        Guid patientId, PatientRequest request, ClinicDb db, Records records, CancellationToken ct)
+    private static async Task<Results<Ok<PatientEdited>, NotFound>> Edit(
+        Guid patientId, PatientRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
         if (await records.ForChangeAsync(patientId, ct) is not { } patient) return TypedResults.NotFound();
         db.Expect(patient, request.Version);
         (patient.FirstName, patient.LastName) = (request.FirstName.Trim(), request.LastName.Trim());
         (patient.DateOfBirth, patient.Sex) = (request.DateOfBirth, request.Sex);
+        var before = patient.Email;
         Apply(request, patient);
+        var hasNewAddress = !string.Equals(before, patient.Email, StringComparison.OrdinalIgnoreCase);
+        if (hasNewAddress) patient.EmailSetBy = current.UserId;
+        var hasClosed = hasNewAddress && await PatientAccountEndpoints.CloseIfAddressChangedAsync(patient, db, current.RequiredUserId, records.Now, ct);
         await db.SaveChangesAsync(ct);
-        return TypedResults.NoContent();
+        return TypedResults.Ok(new PatientEdited(hasClosed));
     }
 
     private static string? Nhs(PatientRequest request) => request.NhsNumber.Clean() is { } text ? NhsNumber.Parse(text) : null;

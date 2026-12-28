@@ -27,9 +27,10 @@ export const sectionsOf = (type: Note['type']) => (type === 'Medical' ? medical 
 /** How long typing must pause before the draft is saved. */
 const PAUSE_MS = 3000;
 
-type Props = { consultationId: string; type: Note['type']; note?: Note };
+/** @param diagnoses The ones on the screen. Signing locks them, so the server checks that nothing else has been added. */
+type Props = { consultationId: string; type: Note['type']; note?: Note; diagnoses: string[] };
 
-export function NoteEditor({ consultationId, type, note }: Props) {
+export function NoteEditor({ consultationId, type, note, diagnoses }: Props) {
   const [text, setText] = useState<Sections>(() => ({
     history: note?.history ?? '',
     examination: note?.examination ?? '',
@@ -100,10 +101,11 @@ export function NoteEditor({ consultationId, type, note }: Props) {
     setIsSigning('busy');
     try {
       await save();
-      await call(api.POST('/api/notes/{id}/sign', { params: { path: { id: server.current.id! } }, body: { version: server.current.version! } }));
+      await call(api.POST('/api/notes/{id}/sign', { params: { path: { id: server.current.id! } }, body: { version: server.current.version!, diagnoses } }));
       await Promise.all(['consultation', 'patient', 'appointments'].map((key) => queries.invalidateQueries({ queryKey: [key] })));
     } catch (e) {
       setError(e as Error);
+      void queries.invalidateQueries({ queryKey: ['consultation'] });
     }
     setIsSigning(undefined);
   };

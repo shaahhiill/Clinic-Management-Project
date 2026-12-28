@@ -12,7 +12,7 @@ import { api, call, type Schemas } from '../../api/client';
 import { EditDrawer, useSave } from '../../app/EditDrawer';
 import { Page } from '../../app/Page';
 import { useCan } from '../../app/session';
-import { fieldStatus, Loaded } from '../../app/states';
+import { fieldStatus, Loaded, SaveError } from '../../app/states';
 import { useSites, useStaff } from './queries';
 
 type Role = NonNullable<Schemas['Role']>;
@@ -121,7 +121,15 @@ function StaffForm({ account, onClose }: { account?: Account; onClose: () => voi
   return (
     <EditDrawer title={account ? `Edit ${account.name}` : 'Add staff'} save={save} onClose={onClose}>
       <TextInput label="Name" description="As patients and colleagues will see it." value={name} onChange={setName} status={fieldStatus(save.error, 'name')} />
-      <TextInput label="Email" type="email" value={email} onChange={setEmail} status={fieldStatus(save.error, 'email')} />
+      <TextInput
+        label="Email"
+        type="email"
+        value={email}
+        onChange={setEmail}
+        isReadOnly={account && !account.canChangeEmail}
+        description={account && !account.canChangeEmail ? 'Only the owner can change this, in My account.' : undefined}
+        status={fieldStatus(save.error, 'email')}
+      />
       <Selector
         label="Role"
         description="Decides what this person can see and do."
@@ -150,7 +158,7 @@ function StaffForm({ account, onClose }: { account?: Account; onClose: () => voi
         />
       )}
       {account && (
-        <Switch label="Account active" description="Closing an account signs the person out at once and keeps their records." value={isActive} onChange={setIsActive} />
+        <Switch label="Account active" description="Closing an account signs the person out at once and ends their password. Their records stay. Opening it again sends them a new link." value={isActive} onChange={setIsActive} />
       )}
       {account && !account.hasSignedIn && (
         <Banner
@@ -159,6 +167,7 @@ function StaffForm({ account, onClose }: { account?: Account; onClose: () => voi
           endContent={<Button label="Send the link again" isLoading={invite.isPending} onClick={() => invite.mutate()} />}
         />
       )}
+      <SaveError error={invite.error ?? resetAuthenticator.error} retry={() => (invite.error ? invite : resetAuthenticator).mutate()} />
       {account?.hasAuthenticator && (
         <Banner
           status="info"

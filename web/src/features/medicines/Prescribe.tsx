@@ -34,7 +34,7 @@ export function Prescribe() {
   const [repeatsAllowed, setRepeats] = useState(0);
   const [reviewDate, setReviewDate] = useState<ISODate | undefined>(() => addDays(today(), 180));
   const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [hasSeenInteractions, setHasSeen] = useState(false);
+  const [accepted, setAccepted] = useState<Schemas['InteractionWarning'][]>([]);
 
   const medicines = useQuery({ queryKey: ['medications'], queryFn: () => call(api.GET('/api/medications')), staleTime: 60_000 });
   const medicationIds = [...new Set(lines.flatMap((l) => l.medicationId ?? []))].sort();
@@ -70,7 +70,7 @@ export function Prescribe() {
               allergyId: m.allergyId,
               reason: reasons[m.medicationId + m.allergyId] ?? '',
             })),
-            hasSeenInteractions,
+            acceptedInteractions: accepted,
           },
         }),
       ),
@@ -90,16 +90,17 @@ export function Prescribe() {
   const change = (key: number, next: Partial<Line>) => {
     setLines(lines.map((l) => (l.key === key ? { ...l, ...next } : l)));
     // A different set of medicines may bring different warnings.
-    if ('medicationId' in next) setHasSeen(false);
+    if ('medicationId' in next) setAccepted([]);
   };
-  const general = save.error instanceof ApiError ? (save.error.fields.overrides ?? save.error.fields.hasSeenInteractions ?? save.error.fields.items) : undefined;
+  const general = save.error instanceof ApiError ? (save.error.fields.overrides ?? save.error.fields.acceptedInteractions ?? save.error.fields.items) : undefined;
 
   return (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (!save.isPending) save.mutate();
+        // After a refusal the check runs again, so that a warning which has just appeared is shown.
+        if (!save.isPending) save.mutate(undefined, { onError: () => void (medicationIds.length > 0 && check.refetch()) });
       }}
     >
       <VStack gap={6} maxWidth={760}>
@@ -165,7 +166,7 @@ export function Prescribe() {
               {report.interactions.map((w) => (
                 <Banner key={w.first + w.second} status="warning" title={`Interaction: ${w.first} and ${w.second}`} description={`${w.text} ${report.source}.`} />
               ))}
-              <CheckboxInput label="I have read this and want to go on" value={hasSeenInteractions} onChange={setHasSeen} />
+              <CheckboxInput label="I have read this and want to go on" value={report.interactions.every((w) => accepted.some((a) => a.first === w.first && a.second === w.second && a.text === w.text))} onChange={(v) => setAccepted(v ? report.interactions : [])} />
             </>
           )}
           {report && report.allergies.length === 0 && report.interactions.length === 0 && (

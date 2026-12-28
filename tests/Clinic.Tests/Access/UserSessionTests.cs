@@ -8,7 +8,7 @@ public sealed class UserSessionTests
 
     private static UserSession Session(SessionStage stage, DateTimeOffset lastActive) => new()
     {
-        UserId = Guid.NewGuid(), TokenHash = [], CreatedAt = Start, LastActiveAt = lastActive, Stage = stage,
+        UserId = Guid.NewGuid(), TokenHash = [], CreatedAt = Start, LastActiveAt = lastActive, Stage = stage, SecurityStamp = "",
     };
 
     [Theory]

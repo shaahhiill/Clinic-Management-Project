@@ -30,8 +30,30 @@ public sealed class UserSession : Entity
     public DateTimeOffset? RevokedAt { get; set; }
     public required SessionStage Stage { get; set; }
 
+    /// <summary>The user's security stamp when this session began. A new password, role, email or authenticator changes the stamp,
+    /// so every session from before stops working, even one that was being made at that moment.</summary>
+    public required string SecurityStamp { get; set; }
+
+    /// <summary>When this person last proved who they are with a code. Changing someone's access needs that to be recent.</summary>
+    public DateTimeOffset? ConfirmedAt { get; set; }
+
+    /// <summary>Wrong passwords and codes given inside this session. Too many end it.</summary>
+    public int FailedChecks { get; set; }
+
     public bool IsUsable(DateTimeOffset now) =>
         RevokedAt is null
         && now < CreatedAt + (Stage is SessionStage.Active ? MaximumAge : SignInLimit)
         && now < LastActiveAt + IdleLimit;
+}
+
+/// <summary>A browser that one person has signed in with. It identifies the browser only, and never signs anyone in.</summary>
+public sealed class KnownDevice : Entity
+{
+    public required Guid UserId { get; init; }
+
+    /// <summary>SHA-256 of the cookie value.</summary>
+    public required byte[] TokenHash { get; init; }
+    public int FailedCount { get; init; }
+    public DateTimeOffset? LockedUntil { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
 }

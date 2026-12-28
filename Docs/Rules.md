@@ -46,7 +46,8 @@ Permissions say what a role may do. These rules say to whom, and both must pass.
 | Reception, billing | Non-clinical parts of any record |
 | Admin | Demographics of any record |
 
-1. **Emergency access:** a doctor or nurse can open another record by entering a reason. Access lasts 4 hours, is logged, is visible on the record and waits for an administrator's review. **Proposed**
+1. **Emergency access:** a doctor or nurse can open another record by entering a reason. Access lasts 4 hours, is logged, is visible on the record and waits for an administrator's review. Nobody reviews their own. **Proposed**
+   Nothing started during emergency access makes it last longer: not a note, a lab order, a result or a closed follow-up.
 2. A cancelled booking gives no access.
 3. A clinician who creates a record is asked to name the assigned doctor. Creating it gives no lasting access.
 4. Search results for a record the user cannot open show only name, date of birth and clinic ID, enough to identify the person and request access.
@@ -66,6 +67,8 @@ Permissions say what a role may do. These rules say to whom, and both must pass.
 - Date of birth cannot be in the future.
 - The NHS number is optional. If given, it must be unique, have 10 digits and pass its check digit.
 - Before saving, likely duplicates are shown, based on NHS number, or similar name with the same date of birth or phone. Staff may continue after confirming, and this is logged.
+- A change to a condition in the medical history keeps the earlier text, with who wrote it and when.
+- A document is stored under the ending of what it really is, whatever the uploaded file was called.
 - Allergy status is one of: not recorded, no known allergies, or a list. "Not recorded" is always shown and is never presented as "none".
 - Patients are deactivated, never deleted.
 
@@ -83,6 +86,7 @@ Arrived   -> Cancelled (left before being seen)
 - New appointments cannot start in the past and must fit the clinician's shift. Reception may book outside a shift with a reason. **Proposed**
 - Cancelling requires a reason and keeps the record.
 - Doctors and nurses can book, move or cancel only for patients already in their care. Emergency access does not count. Otherwise a booking would be a way to open any record. Reception can book anyone. **Proposed**
+- A clinician whose only link to a patient is a booking they made or moved themselves cannot book again. Reception, or an assigned doctor, can. Otherwise clinicians could keep a record open for ever on their own. **Proposed**
 - Nobody can be booked with a clinician who is away. An absence added later leaves existing bookings in place and marks them for moving.
 - A shift with bookings cannot be removed until they are moved or cancelled.
 - Everyone at a site can see who is booked and when. The reason for the visit is shown only to reception and to clinicians who can open the record.
@@ -92,8 +96,10 @@ Arrived   -> Cancelled (left before being seen)
 - Only the person who started a consultation can finish it. It needs at least one signed note and no unsigned ones.
 - Notes are draft, then signed. Only the author can sign or amend.
 - Each person writes one note per visit. Drafts save by themselves and are shown to others as "Draft, not signed".
-- Diagnoses belong to the medical note and lock with it when it is signed.
-- An unsigned note keeps the record open to its author until it is signed, even after other access ends. **Proposed**
+- Diagnoses belong to the medical note and lock with it when it is signed. Signing is refused if they changed since the author last saw them.
+- A diagnosis can be removed only by the person who recorded it or the person who runs the visit.
+- A note can be signed or amended only in the kind of role it was written in. A person's role cannot change while they have unsigned notes.
+- An unsigned note keeps the record open to its author until it is signed, even after other access ends. One started under emergency access does not. **Proposed**
 - A signed note never changes. An amendment is added with its author, time and reason, and the original stays visible.
 - A consultation cannot be completed while its note is unsigned.
 - Vitals outside a possible range are refused as typing errors. No clinical interpretation is given.
@@ -106,7 +112,7 @@ Arrived   -> Cancelled (left before being seen)
 - An issued prescription cannot be edited. It is cancelled and replaced.
 - Repeats stop at the allowed number or the review date, whichever comes first. At most 12 repeats. **Proposed**
 - Every repeat checks allergies again. If an allergy was added since, the repeat is refused.
-- Interaction warnings must be read and accepted before issue, and accepting is logged.
+- Interaction warnings must be read and accepted before issue, and accepting is logged. A warning that appeared after the doctor accepted the others must be read too.
 - "No match found" never means "safe". The screen names the source of the check and any recorded allergy the check does not cover.
 - The sample medicines are invented names, so that no warning can be mistaken for real advice.
 
@@ -133,7 +139,8 @@ Arrived   -> Cancelled (left before being seen)
 - Results are never edited. A correction needs a reason, and the original stays visible, crossed out.
 - A corrected order must be reviewed again. If it had been released, the patient cannot see it until it is released again.
 - Only a doctor can review and release. Patients see released results only. The comment made at review is for staff, and the message written at release is for the patient.
-- An open order keeps the record open to the reviewing doctor until it is reviewed, and to nurses at its site until its results are in. Anyone who moved an order on keeps access until the end of that day. This does not allow booking. **Proposed**
+- An order can be placed only if the patient is in the care of the person ordering or of the reviewing doctor. The same goes for correcting a result that was already reviewed. Emergency access does not count.
+- An open order keeps the record open to the reviewing doctor until it is reviewed, and to nurses at its site until its results are in. Anyone who moved an order on keeps access until the end of that day, unless they did it under emergency access. This does not allow booking. **Proposed**
 - The sample tests and their ranges are invented. Real ranges can depend on age, sex and laboratory, which this version does not handle.
 
 ### Stock
@@ -141,7 +148,7 @@ Arrived   -> Cancelled (left before being seen)
 - Quantity cannot go below zero. A batch can be used on its expiry date, but not after. An expired batch can only be disposed of.
 - The batch expiring soonest is suggested first. It is shown as expiring soon in its last 60 days. **Proposed**
 - Each site sets when to order more of each medicine. Stock is low when what can still be used reaches that number. Expired stock does not count.
-- Stock is given to a patient only against a current prescription for that medicine. Allergies are checked again first. The batch is kept in the patient's record, so that a recall can reach them.
+- Stock is given to a patient only for a course that a doctor issued and that has not ended, and never after the review date. Repeats that are allowed but not issued do not count. Allergies are checked again first. The batch is kept in the patient's record, so that a recall can reach them.
 - A count is refused if the batch changed after the person opened it.
 - Stock history names a patient only to clinicians who may open that record.
 
@@ -154,12 +161,14 @@ Arrived   -> Cancelled (left before being seen)
 ### Follow-ups
 - A follow-up has a due date, one responsible doctor or nurse, and a reason. Closing it needs a few words on what was done or why it is not needed.
 - It appears on the responsible person's home page from 7 days before it is due until it is closed, and is marked overdue after its date. **Proposed**
-- It opens the record to that person for the same time, and until the end of the day they close it. So it can be planned only for patients in the planner's care. Emergency access does not count. **Proposed**
+- It opens the record to that person for the same time, and until the end of the day they close it. So it can be planned only for patients in the planner's care. Emergency access does not count. A nurse who no longer works at the site loses it, and the home page of an administrator asks for someone else. **Proposed**
 - Reception sees who and when, to book the visit, but not why.
 
 ### Patient portal
 - Reception opens an account after checking who the patient is, in person. The kind of check is recorded, and the document's details are not.
 - The invitation goes to the email address in the patient's details. The link works once, for one hour. "Forgotten your password?" sends another.
+- Whoever last changed the patient's email address cannot also send the invitation. A colleague checks it. This does not cover the address entered at registration. **Proposed**
+- Changing the email address closes an open account, because the account belongs to the address that was checked. The patient needs a new invitation in person.
 - One address opens one record, for good. Families who share an address need one each. **Proposed**
 - Patients read only: their details, current allergies, appointments, medicines, released results with the doctor's message, and issued invoices. They do not see reasons for visits, cancelled prescriptions, drafts, or anything staff wrote for each other.
 - A corrected result disappears until a doctor releases it again.
@@ -180,8 +189,19 @@ Arrived   -> Cancelled (left before being seen)
 - Messages contain no clinical information. The wording is fixed, so nobody can type any. They give the site's name and phone number, and a reminder gives the time of the visit.
 - Only patients who agreed to be emailed get messages. The patient's details record this, and it starts as "no".
 - An appointment reminder is sent once, from 2 days to 3 hours before the visit. A moved appointment gets a new one. **Proposed**
-- Just before sending, the patient's agreement, address and appointment are checked again.
-- A failed message is tried 3 times. After that a person decides whether to try again.
+- Just before sending, the patient's agreement, address and appointment are checked again. Nothing is sent to an inactive patient.
+- A failed message is tried 3 times. After that a person at that site decides whether to try again.
+
+### Accounts and sign-in
+- A session ends after 15 minutes without activity or after 12 hours. It also ends when the password, email, role or authenticator of its user changes.
+- Five wrong passwords stop sign-in for 15 minutes. A browser that the person has signed in with before has a count of its own, so a stranger cannot lock them out of it. Wrong authenticator codes are counted separately, and do not end sessions that are already open.
+- Turning on an authenticator, changing the password and changing the email need the current password. Five wrong ones end the session.
+- Only the newest password link works. Another can be sent after 2 minutes. Using one also ends a lock.
+- An administrator needs a code from the last 10 minutes to add staff, send an invitation, reset an authenticator, or change a role, an email address or whether an account is active.
+- Nobody can reset their own authenticator. Another administrator does it.
+- Once someone has used an account, only they can change its email address. If they lose the mailbox, the account is closed and a new one made.
+- Closing an account ends its password and authenticator. Opening it again starts with a new link.
+- An administrator cannot put a doctor on a care team if they made that doctor's account, or last changed its role or email. **Proposed**
 
 ## Clinical safety
 
@@ -215,7 +235,9 @@ An administrator can change these without a new version of the software. The sta
 
 ## Audit
 
-- Every view and change of a patient record is logged with person, role, time, action and patient.
+- Every view and change of a patient record is logged with person, role, time, action and patient. So is every attempt that was refused, and every list that names patients.
+- The calendar is logged once in 15 minutes for the site and days shown, not for each patient.
+- Giving, moving or ending someone's access to a patient or site names that member of staff.
 - Events name the fields changed, never the clinical values.
 - Sign-ins, failures, access refusals, exports, prints and emergency access are also logged.
 - The log is append-only and enforced by the database.

@@ -124,3 +124,12 @@ A box is ticked only when the work is finished and checked, in the same commit a
 - [x] Legacy code removed
 - [x] README with setup, architecture, demo logins, screenshots
 - [x] Final report: what works, what was tested, what remains
+
+## 16. Security audit
+
+- [x] Threat model
+- [x] Audit of the whole codebase
+- [x] Fixes for sign-in, staff accounts, record access, simultaneous changes, clinical safety and the audit log
+- [x] A test for each group of fixes
+- [ ] A second person approves new clinical accounts
+- [ ] Assumed points in the threat model confirmed by the project owner

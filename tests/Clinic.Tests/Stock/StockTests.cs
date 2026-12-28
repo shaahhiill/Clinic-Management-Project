@@ -96,7 +96,7 @@ public sealed class StockTests(ClinicApp app) : IClassFixture<ClinicApp>
         return new(site, nurse, client, medicine, await added.Content.ReadFromJsonAsync<Guid>(Ct));
     }
 
-    private static Task<HttpResponseMessage> Post(HttpClient client, string url, object body) => client.PostAsync(url, JsonContent.Create(body, body.GetType()), Ct);
+    private static Task<HttpResponseMessage> Post(HttpClient client, string url, object body) => client.PostAsync(url, JsonContent.Create(body, body.GetType(), options: Json.Options), Ct);
 
     private async Task<StockBatch> Deliver(Setup s, int quantity, int days = 200)
     {

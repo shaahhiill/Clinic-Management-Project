@@ -106,11 +106,43 @@
         }
       }
     },
+    "/api/auth/confirm": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/auth/authenticator": {
       "post": {
         "tags": [
           "Account"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthenticatorRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -216,6 +248,38 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/change-email": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1395,8 +1459,15 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientEdited"
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found"
@@ -7377,6 +7448,7 @@
           "subject",
           "patient",
           "clinicId",
+          "staff",
           "fields"
         ],
         "type": "object",
@@ -7421,6 +7493,12 @@
             ]
           },
           "clinicId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "staff": {
             "type": [
               "null",
               "string"
@@ -7503,6 +7581,21 @@
             "minimum": 1,
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "AuthenticatorRequest": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -7649,6 +7742,23 @@
           "Suspected",
           "Confirmed"
         ]
+      },
+      "ChangeEmailRequest": {
+        "required": [
+          "email",
+          "currentPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "currentPassword": {
+            "maxLength": 128,
+            "type": "string"
+          }
+        }
       },
       "ChangePasswordRequest": {
         "required": [
@@ -7811,7 +7921,8 @@
           "description",
           "code",
           "certainty",
-          "recordedBy"
+          "recordedBy",
+          "canRemove"
         ],
         "type": "object",
         "properties": {
@@ -7833,6 +7944,9 @@
           },
           "recordedBy": {
             "type": "string"
+          },
+          "canRemove": {
+            "type": "boolean"
           }
         }
       },
@@ -8202,6 +8316,33 @@
           }
         }
       },
+      "HistoryEarlier": {
+        "required": [
+          "status",
+          "notes",
+          "by",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ConditionStatus"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "HistoryItem": {
         "required": [
           "id",
@@ -8211,6 +8352,9 @@
           "notes",
           "recordedBy",
           "recordedAt",
+          "updatedBy",
+          "updatedAt",
+          "earlier",
           "version"
         ],
         "type": "object",
@@ -8244,6 +8388,25 @@
           "recordedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "updatedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "earlier": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEarlier"
+            }
           },
           "version": {
             "type": "integer",
@@ -8638,7 +8801,7 @@
           "repeatsAllowed",
           "reviewDate",
           "overrides",
-          "hasSeenInteractions"
+          "acceptedInteractions"
         ],
         "type": "object",
         "properties": {
@@ -8680,8 +8843,11 @@
               "$ref": "#/components/schemas/OverrideRequest"
             }
           },
-          "hasSeenInteractions": {
-            "type": "boolean"
+          "acceptedInteractions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InteractionWarning"
+            }
           }
         }
       },
@@ -10228,6 +10394,17 @@
           }
         }
       },
+      "PatientEdited": {
+        "required": [
+          "hasClosedAccount"
+        ],
+        "type": "object",
+        "properties": {
+          "hasClosedAccount": {
+            "type": "boolean"
+          }
+        }
+      },
       "PatientInvoices": {
         "required": [
           "items",
@@ -11669,6 +11846,7 @@
           "permissions",
           "idleSeconds",
           "hasAuthenticator",
+          "email",
           "sites",
           "organisationName",
           "emergencyHours"
@@ -11713,6 +11891,12 @@
           },
           "hasAuthenticator": {
             "type": "boolean"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "sites": {
             "type": "array",
@@ -11922,13 +12106,21 @@
       },
       "SignRequest": {
         "required": [
-          "version"
+          "version",
+          "diagnoses"
         ],
         "type": "object",
         "properties": {
           "version": {
             "type": "integer",
             "format": "uint32"
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -12076,6 +12268,7 @@
           "isActive",
           "hasAuthenticator",
           "hasSignedIn",
+          "canChangeEmail",
           "siteIds",
           "version"
         ],
@@ -12119,6 +12312,9 @@
             "type": "boolean"
           },
           "hasSignedIn": {
+            "type": "boolean"
+          },
+          "canChangeEmail": {
             "type": "boolean"
           },
           "siteIds": {

@@ -93,8 +93,8 @@ public sealed partial class Outbox(IServiceScopeFactory scopes, IConfiguration c
     /// <summary>Things may have changed while it waited.</summary>
     private static async Task<string?> WhyNotAsync(Message message, ClinicDb db, DateTimeOffset now, CancellationToken ct)
     {
-        if (!await db.Patients.AnyAsync(p => p.Id == message.PatientId && p.AllowsEmail && p.Email == message.Recipient, ct))
-            return "Not sent. The patient no longer accepts email, or their address changed.";
+        if (!await db.Patients.AnyAsync(p => p.Id == message.PatientId && p.IsActive && p.AllowsEmail && p.Email == message.Recipient, ct))
+            return "Not sent. The patient is inactive, no longer accepts email, or their address changed.";
         if (message.AppointmentId is { } id && (message.AppointmentStart <= now
                 || !await db.Appointments.AnyAsync(a => a.Id == id && a.Status == AppointmentStatus.Scheduled && a.Start == message.AppointmentStart, ct)))
             return "Not sent. The appointment has been moved, cancelled or has started.";

@@ -34,6 +34,7 @@ services.AddSingleton(TimeProvider.System);
 services.AddHttpContextAccessor();
 services.AddScoped<CurrentUser>();
 services.AddScoped<Sessions>();
+services.AddScoped<Attempts>();
 services.AddScoped<Records>();
 services.AddScoped<PortalDb>();
 services.AddDbContext<ClinicDb>((sp, o) =>
@@ -42,12 +43,12 @@ services.AddDbContext<ClinicDb>((sp, o) =>
 services.AddIdentityCore<User>(o =>
     {
         o.User.RequireUniqueEmail = true;
+        // User names are email addresses, which may contain an apostrophe. The address itself is checked where it is entered.
+        o.User.AllowedUserNameCharacters = "";
         // Length matters more than character rules. See Docs/Rules.md.
         o.Password.RequiredLength = 12;
         o.Password.RequireDigit = o.Password.RequireLowercase = o.Password.RequireUppercase = false;
         o.Password.RequireNonAlphanumeric = false;
-        o.Lockout.MaxFailedAccessAttempts = 5;
-        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddEntityFrameworkStores<ClinicDb>()
     .AddDefaultTokenProviders();
@@ -64,7 +65,7 @@ services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy(AccountEndpoints.RateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        RequestProtection.Network(context.Connection.RemoteIpAddress),
         _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue("AccountRequestsPerMinute", 20),
@@ -85,7 +86,8 @@ services.AddHostedService(sp => sp.GetRequiredService<Outbox>());
 
 services.ConfigureHttpJsonOptions(o =>
 {
-    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    // Without numbers, because one that is not a real choice would be stored and then break every screen that shows it.
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
     o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
     // A field left out must be an error. Otherwise it silently becomes the first or zero value,
     // and the first role is administrator.

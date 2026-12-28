@@ -1,6 +1,6 @@
 import { Link } from '@astryxdesign/core/Link';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, call } from '../../api/client';
 import { AuthPage } from './AuthPage';
 import { Form } from './Form';
@@ -10,6 +10,8 @@ import { NewPasswordInput } from './NewPasswordInput';
 export function ResetPassword() {
   const [link] = useState(() => new URLSearchParams(location.hash.slice(1)));
   const [newPassword, setNewPassword] = useState('');
+  // The link signs someone in as the owner of the account, so it does not stay in the address bar or the browser's history.
+  useEffect(() => history.replaceState(history.state, '', location.pathname), []);
   const save = useMutation({
     mutationFn: () =>
       call(api.POST('/api/auth/reset-password', { body: { userId: link.get('user')!, token: link.get('token')!, newPassword } })),

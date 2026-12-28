@@ -91,7 +91,7 @@ public static class FollowUpEndpoints
     /// <summary>These lists say why someone is being followed up, so they count as looking at each of the records.</summary>
     private static async Task LogAsync(List<FollowUpItem> items, ClinicDb db, CancellationToken ct)
     {
-        foreach (var id in items.Where(i => i.Reason is not null).Select(i => i.PatientId).Distinct()) db.Audit(AuditActions.Viewed, "Follow-up list", id, id);
+        db.AuditViews("Follow-up list", items.Where(i => i.Reason is not null).Select(i => i.PatientId));
         await db.SaveChangesAsync(ct);
     }
 

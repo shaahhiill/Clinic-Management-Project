@@ -20,6 +20,10 @@ public sealed class Patient : Entity, IAudited, IPatientOwned, IVersioned
     public string? Phone { get; set; }
     public string? Email { get; set; }
 
+    /// <summary>Who last changed the address of an existing patient. That person cannot also open the patient's account,
+    /// because the address decides who receives the link.</summary>
+    public Guid? EmailSetBy { get; set; }
+
     /// <summary>The patient was asked and agreed. Until then nothing is sent to them.</summary>
     public bool AllowsEmail { get; set; }
     public string? Address { get; set; }
@@ -58,7 +62,7 @@ public sealed class Patient : Entity, IAudited, IPatientOwned, IVersioned
 public enum Severity { Mild, Moderate, Severe }
 
 /// <summary>Never edited. A wrong or outdated allergy is ended with a reason and stays in the history.</summary>
-public sealed class Allergy : Entity, IAudited, IPatientOwned
+public sealed class Allergy : Entity, IAudited, IPatientOwned, IVersioned
 {
     public required Guid PatientId { get; init; }
     public required string Substance { get; init; }
@@ -69,6 +73,7 @@ public sealed class Allergy : Entity, IAudited, IPatientOwned
     public DateTimeOffset? EndedAt { get; set; }
     public Guid? EndedBy { get; set; }
     public string? EndReason { get; set; }
+    public uint Version { get; init; }
 }
 
 public enum ConditionStatus { Active, Resolved }
@@ -82,7 +87,30 @@ public sealed class MedicalHistoryEntry : Entity, IAudited, IPatientOwned, IVers
     public string? Notes { get; set; }
     public required Guid RecordedBy { get; init; }
     public required DateTimeOffset RecordedAt { get; init; }
+
+    /// <summary>Who wrote the text as it is now, if it was changed. Null while it is as first recorded.</summary>
+    public Guid? UpdatedBy { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
     public uint Version { get; init; }
+    public List<HistoryRevision> Revisions { get; } = [];
+
+    /// <summary>The only way to change it. The earlier text is kept under the name of the person who wrote it.</summary>
+    public void Change(ConditionStatus status, string? notes, Guid by, DateTimeOffset at)
+    {
+        Revisions.Add(new HistoryRevision { EntryId = Id, PatientId = PatientId, Status = Status, Notes = Notes, By = UpdatedBy ?? RecordedBy, At = UpdatedAt ?? RecordedAt });
+        (Status, Notes, UpdatedBy, UpdatedAt) = (status, notes, by, at);
+    }
+}
+
+/// <summary>What an entry said before it was changed. Never changed or deleted. The database enforces this.</summary>
+public sealed class HistoryRevision : Entity, IPatientOwned
+{
+    public required Guid EntryId { get; init; }
+    public required Guid PatientId { get; init; }
+    public required ConditionStatus Status { get; init; }
+    public string? Notes { get; init; }
+    public required Guid By { get; init; }
+    public required DateTimeOffset At { get; init; }
 }
 
 public enum DocumentCategory { Clinical, Administrative }
@@ -107,4 +135,12 @@ public sealed class PatientDocument : Entity, IAudited, IPatientOwned
         : content.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) ? "image/png"
         : content.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]) ? "image/jpeg"
         : null;
+
+    /// <summary>The file's own ending is not trusted, because it decides which program opens the download.</summary>
+    public static string SafeName(string name, string contentType)
+    {
+        var ending = contentType switch { "application/pdf" => ".pdf", "image/png" => ".png", _ => ".jpg" };
+        var stem = Path.GetFileNameWithoutExtension(name);
+        return stem[^Math.Min(stem.Length, 190)..] + ending;
+    }
 }

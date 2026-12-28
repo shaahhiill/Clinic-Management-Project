@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
@@ -35,12 +36,21 @@ function Details() {
   const patientId = usePatientId();
   const canEdit = useCan()('DemographicsWrite');
   const [isEditing, setIsEditing] = useState(false);
+  const [hasClosedAccount, setHasClosedAccount] = useState(false);
   const details = useQuery({
     queryKey: ['patient', patientId, 'details'],
     queryFn: () => call(api.GET('/api/patients/{patientId}/details', forPatient(patientId))),
   });
   return (
     <Part title="Details" actions={canEdit && details.data && <Button label="Edit details" onClick={() => setIsEditing(true)} />}>
+      {hasClosedAccount && (
+        <Banner
+          status="warning"
+          role="alert"
+          title="The patient portal account was closed"
+          description="It belonged to the old email address. To use the new one, the patient needs a new invitation in person."
+        />
+      )}
       <Loaded query={details} rows={5}>
         {(d) => (
           <MetadataList columns="single">
@@ -51,17 +61,19 @@ function Details() {
           </MetadataList>
         )}
       </Loaded>
-      {isEditing && details.data && <EditDetails details={details.data} onClose={() => setIsEditing(false)} />}
+      {isEditing && details.data && <EditDetails details={details.data} onClose={() => setIsEditing(false)} onSaved={setHasClosedAccount} />}
     </Part>
   );
 }
 
-function EditDetails({ details, onClose }: { details: Schemas['PatientDetails']; onClose: () => void }) {
+type EditProps = { details: Schemas['PatientDetails']; onClose: () => void; onSaved: (hasClosedAccount: boolean) => void };
+
+function EditDetails({ details, onClose, onSaved }: EditProps) {
   const patientId = usePatientId();
   const [patient, setPatient] = useState<PatientInput>(details);
   const save = useSave(
     () => call(api.PUT('/api/patients/{patientId}/details', { ...forPatient(patientId), body: patient as Schemas['PatientRequest'] })),
-    { refresh: ['patient', 'patients'], message: 'Details saved', onDone: onClose },
+    { refresh: ['patient', 'patients'], message: 'Details saved', onDone: (r) => { onSaved(r.hasClosedAccount); onClose(); } },
   );
   return (
     <EditDrawer title="Edit details" save={save} onClose={onClose}>

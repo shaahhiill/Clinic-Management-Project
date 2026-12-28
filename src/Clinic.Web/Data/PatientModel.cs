@@ -34,6 +34,14 @@ internal static class PatientModel
         {
             e.Property(x => x.Condition).HasMaxLength(200);
             e.Property(x => x.Notes).HasMaxLength(2000);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedBy).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Entity<HistoryRevision>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Notes).HasMaxLength(2000);
+            e.HasOne<MedicalHistoryEntry>().WithMany(x => x.Revisions).HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.By).OnDelete(DeleteBehavior.Restrict);
         });
         builder.Entity<PatientDocument>(e => e.Property(x => x.FileName).HasMaxLength(200));
         builder.Entity<CareAssignment>(e =>
@@ -58,6 +66,7 @@ internal static class PatientModel
         });
 
         BelongsToPatient<MedicalHistoryEntry>();
+        BelongsToPatient<HistoryRevision>();
         BelongsToPatient<PatientDocument>();
         BelongsToPatient<CareAssignment>();
         BelongsToPatient<EmergencyAccess>();

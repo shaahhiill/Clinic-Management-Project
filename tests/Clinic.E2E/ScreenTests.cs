@@ -12,6 +12,7 @@ namespace Clinic.E2E;
 /// <summary>Opens every screen as someone who uses it, with the demo data, and checks what a machine can check:
 /// accessibility rules in light and dark, and nothing wider than the window from desktop down to 320 pixels.
 /// Set CLINIC_SCREENSHOTS to a folder to keep a picture of each.</summary>
+[Collection(Browser.OneAtATime)]
 public sealed class ScreenTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyncLifetime
 {
     private static readonly string? Pictures = Environment.GetEnvironmentVariable("CLINIC_SCREENSHOTS");
@@ -44,7 +45,8 @@ public sealed class ScreenTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyn
         var ct = TestContext.Current.CancellationToken;
         var doctor = await app.QueryAsync(db => db.Users.SingleAsync(u => u.Email == "doctor@clinic.example", ct));
         // The doctor's own patient with the most to show, and one that is not theirs.
-        var patient = await app.QueryAsync(db => db.Consultations.Where(c => db.CareAssignments.Any(a => a.PatientId == c.PatientId && a.DoctorId == doctor.Id && a.To == null))
+        var patient = await app.QueryAsync(db => db.Consultations.Where(c => db.CareAssignments.Any(a => a.PatientId == c.PatientId && a.DoctorId == doctor.Id && a.To == null)
+                && c.ClinicianId == doctor.Id && c.Notes.Any(n => n.AuthorId == doctor.Id))
             .GroupBy(c => c.PatientId).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstAsync(ct));
         var stranger = (await app.AddPatientAsync(last: "Stranger")).Id;
         var emailed = await app.QueryAsync(db => db.Patients.Where(x => x.AllowsEmail && x.Email != null).Select(x => x.Id).FirstAsync(ct));

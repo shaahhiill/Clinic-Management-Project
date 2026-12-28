@@ -17,7 +17,7 @@ public sealed class FollowUpTests(ClinicApp app) : IClassFixture<ClinicApp>
 {
     private static readonly CancellationToken Ct = TestContext.Current.CancellationToken;
 
-    private static async Task<HttpStatusCode> Post(HttpClient client, string url, object body) => (await client.PostAsync(url, JsonContent.Create(body, body.GetType()), Ct)).StatusCode;
+    private static async Task<HttpStatusCode> Post(HttpClient client, string url, object body) => (await client.PostAsync(url, JsonContent.Create(body, body.GetType(), options: Json.Options), Ct)).StatusCode;
 
     [Fact]
     public async Task It_opens_the_record_to_the_person_responsible_when_it_is_due_and_shows_on_their_list_until_done()

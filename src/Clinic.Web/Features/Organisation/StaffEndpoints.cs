@@ -14,9 +14,10 @@ public sealed record StaffListItem(
     Guid Id, string Name, Role Role, string? JobTitle, string? Specialty, bool IsActive, IReadOnlyList<Guid> SiteIds);
 
 /// <summary>Account details, for administrators only.</summary>
+/// <param name="CanChangeEmail">False once the person has used the account. After that only they can change it.</param>
 public sealed record StaffAccount(
     Guid Id, string Name, string Email, Role Role, string? JobTitle, string? Specialty, string? RegistrationNumber,
-    bool IsActive, bool HasAuthenticator, bool HasSignedIn, IReadOnlyList<Guid> SiteIds, string Version);
+    bool IsActive, bool HasAuthenticator, bool HasSignedIn, bool CanChangeEmail, IReadOnlyList<Guid> SiteIds, string Version);
 
 public sealed record StaffRequest(
     [property: Required(ErrorMessage = "Enter a name."), MaxLength(120)] string Name,
@@ -59,19 +60,20 @@ public static class StaffEndpoints
     private static async Task<Results<Ok<StaffAccount>, NotFound>> Get(Guid id, ClinicDb db, CancellationToken ct) =>
         await Staff(db).Where(u => u.Id == id)
             .Select(u => new StaffAccount(u.Id, u.DisplayName, u.Email!, u.Role, u.JobTitle, u.Specialty, u.RegistrationNumber,
-                u.IsActive, u.TwoFactorEnabled, u.PasswordHash != null, u.Sites.Select(s => s.SiteId).ToList(), u.ConcurrencyStamp!))
+                u.IsActive, u.TwoFactorEnabled, u.PasswordHash != null, !u.HasChosenPassword, u.Sites.Select(s => s.SiteId).ToList(), u.ConcurrencyStamp!))
             .SingleOrDefaultAsync(ct) is { } account
             ? TypedResults.Ok(account)
             : TypedResults.NotFound();
 
-    private static async Task<Results<Ok<Guid>, ValidationProblem>> Add(
-        StaffRequest request, ClinicDb db, UserManager<User> users, PasswordResetQueue links, CancellationToken ct)
+    private static async Task<Results<Ok<Guid>, ValidationProblem, ProblemHttpResult>> Add(
+        StaffRequest request, ClinicDb db, CurrentUser current, Records records, UserManager<User> users, PasswordResetQueue links, CancellationToken ct)
     {
+        if (current.MustConfirm(records.Now) is { } confirm) return confirm;
         if (await UnknownSite(request, db, ct)) return Input.Invalid("siteIds", "Choose sites from the list.");
         var user = new User
         {
             Id = Guid.NewGuid(), UserName = request.Email.Trim(), Email = request.Email.Trim(),
-            DisplayName = "", Role = request.Role,
+            DisplayName = "", Role = request.Role, AccessSetBy = current.UserId,
         };
         Apply(request, user);
         var result = await users.CreateAsync(user);
@@ -81,50 +83,84 @@ public static class StaffEndpoints
         return TypedResults.Ok(user.Id);
     }
 
-    private static async Task<Results<NoContent, NotFound, ValidationProblem>> Edit(
-        Guid id, StaffRequest request, ClinicDb db, CurrentUser current, UserManager<User> users, Sessions sessions,
+    private static async Task<Results<NoContent, NotFound, ValidationProblem, ProblemHttpResult>> Edit(
+        Guid id, StaffRequest request, ClinicDb db, CurrentUser current, Records records, UserManager<User> users, Sessions sessions, PasswordResetQueue links,
         CancellationToken ct)
     {
         if (await Staff(db).Include(u => u.Sites).SingleOrDefaultAsync(u => u.Id == id, ct) is not { } user)
             return TypedResults.NotFound();
+        var email = request.Email.Trim();
+        var (changesRole, changesActive, changesEmail) =
+            (request.Role != user.Role, request.IsActive != user.IsActive, !string.Equals(email, user.Email, StringComparison.OrdinalIgnoreCase));
         // This also means the last administrator can never lock everyone out.
-        if (id == current.UserId && (request.Role != user.Role || !request.IsActive))
+        if (id == current.UserId && (changesRole || changesActive))
             return Input.Invalid("role", "You cannot change your own role or deactivate yourself.");
         if (await UnknownSite(request, db, ct)) return Input.Invalid("siteIds", "Choose sites from the list.");
-        if (!string.Equals(request.Email.Trim(), user.Email, StringComparison.OrdinalIgnoreCase)
-            && await users.FindByEmailAsync(request.Email.Trim()) is not null)
+        // Whoever has the mailbox can set the password. So changing the address would hand over the account and everything it can open.
+        if (changesEmail && user.HasChosenPassword)
+            return Input.Invalid("email", "Only the owner can change this, in My account. If they have lost the mailbox, deactivate this account and add a new one.");
+        if (changesEmail && await users.FindByEmailAsync(email) is not null)
             return Input.Invalid("email", "Someone already has an account with this email.");
+        // Only its author can sign a note, and only in the role it was written in.
+        if (changesRole && await db.Notes.AnyAsync(n => n.AuthorId == id && n.SignedAt == null, ct))
+            return Input.Invalid("role", "This person has unsigned notes. They must sign them first.");
+        var changesAccess = changesRole || changesActive || changesEmail;
+        if (changesAccess && current.MustConfirm(records.Now) is { } confirm) return confirm;
 
         db.Entry(user).Property(x => x.ConcurrencyStamp).OriginalValue = request.Version;
-        var accessChanged = request.Role != user.Role || !request.IsActive;
-        user.UserName = user.Email = request.Email.Trim();
-        user.NormalizedUserName = user.NormalizedEmail = users.NormalizeEmail(user.Email);
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
         Apply(request, user);
+        if (changesEmail)
+        {
+            user.UserName = user.Email = email;
+            user.NormalizedUserName = user.NormalizedEmail = users.NormalizeEmail(email);
+        }
+        if (changesRole || changesEmail) user.AccessSetBy = current.UserId;
+        // Closing an account ends the old password and authenticator for good. Opening it again starts with a new link.
+        if (changesActive) (user.PasswordHash, user.TwoFactorEnabled) = (null, false);
+        if (changesAccess) EndCredentials(user);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.SaveChangesAsync(ct);
-        if (accessChanged) await sessions.RevokeAllAsync(id, ct);
+        if (changesAccess) await sessions.RevokeAllAsync(id, ct);
+        await transaction.CommitAsync(ct);
+        if (user.IsActive && user.PasswordHash is null && (changesActive || changesEmail)) links.Invite(user.Email!);
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<Accepted, NotFound>> Invite(Guid id, ClinicDb db, PasswordResetQueue links, CancellationToken ct)
+    /// <summary>Ends every session and every link that was sent. The caller saves.</summary>
+    public static void EndCredentials(User user) =>
+        (user.SecurityStamp, user.ConcurrencyStamp, user.LinkHash, user.LinkSentAt) = (Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString(), null, null);
+
+    private static async Task<Results<Accepted, NotFound, ProblemHttpResult>> Invite(
+        Guid id, ClinicDb db, CurrentUser current, Records records, PasswordResetQueue links, CancellationToken ct)
     {
-        var email = await Staff(db).Where(u => u.Id == id && u.IsActive && u.PasswordHash == null).Select(u => u.Email).SingleOrDefaultAsync(ct);
-        if (email is null) return TypedResults.NotFound();
-        links.Invite(email);
+        if (await Staff(db).AsNoTracking().SingleOrDefaultAsync(u => u.Id == id && u.IsActive && u.PasswordHash == null, ct) is not { } user) return TypedResults.NotFound();
+        if (current.MustConfirm(records.Now) is { } confirm) return confirm;
+        if (links.IsTooSoon(user)) return PasswordResetQueue.TooSoon();
+        links.Invite(user.Email!);
         return TypedResults.Accepted((string?)null);
     }
 
     /// <summary>For a lost phone. The person sets up a new one, and administrators must do so at their next sign-in.</summary>
-    private static async Task<Results<NoContent, NotFound>> ResetAuthenticator(
-        Guid id, ClinicDb db, UserManager<User> users, Sessions sessions, CancellationToken ct)
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> ResetAuthenticator(
+        Guid id, ClinicDb db, CurrentUser current, Records records, UserManager<User> users, Sessions sessions, CancellationToken ct)
     {
         if (await Staff(db).SingleOrDefaultAsync(u => u.Id == id, ct) is not { } user) return TypedResults.NotFound();
+        if (id == current.UserId) return Conflict("Another administrator must reset yours.");
+        if (current.MustConfirm(records.Now) is { } confirm) return confirm;
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // Each of these also changes the security stamp, which ends every session.
+        if (!(await users.SetTwoFactorEnabledAsync(user, false)).Succeeded || !(await users.ResetAuthenticatorKeyAsync(user)).Succeeded)
+            return Conflict("Someone else changed this account at the same moment. Nothing was saved. Try again.");
         db.Audit(AuditActions.AuthenticatorReset, nameof(User), id);
-        await users.SetTwoFactorEnabledAsync(user, false);
-        await users.ResetAuthenticatorKeyAsync(user);
+        await db.SaveChangesAsync(ct);
         await sessions.RevokeAllAsync(id, ct);
+        await transaction.CommitAsync(ct);
         return TypedResults.NoContent();
     }
+
+    private static ProblemHttpResult Conflict(string message) => TypedResults.Problem(message, statusCode: StatusCodes.Status409Conflict);
 
     private static async Task<bool> UnknownSite(StaffRequest request, ClinicDb db, CancellationToken ct) =>
         await db.Sites.CountAsync(s => request.SiteIds.Contains(s.Id), ct) != request.SiteIds.Distinct().Count();

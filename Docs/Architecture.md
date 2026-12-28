@@ -75,6 +75,9 @@ Records that do not exist and records the user may not open both return 404.
 - Lists inside a request are declared as `IReadOnlyList<T>`, never `T[]`. .NET skips the rules of a type it only finds inside an array, without a warning. A test guards this.
 - A field left out of a request is an error. It never becomes a default value.
 - Edits send the row version they were based on. If someone else saved first, the user is told and nothing is overwritten.
+- A decision that depends on several rows locks one row first: the patient for allergies, prescriptions and stock given, and the consultation for notes and diagnoses. `ClinicDb.LockPatientAsync` and `LockConsultationAsync` do this.
+- Choices such as a severity are sent by name. Numbers are refused.
+- An answer of 403 with `needsCode` means that the server wants a code from the authenticator app first. `SaveError` asks for it and sends the change again.
 - Payments, prescription issue and stock movements carry a client-generated key, so a repeated click does not repeat the action.
 
 ## Database
@@ -94,25 +97,27 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 ### Access
 | Table | Key contents |
 |---|---|
-| Identity tables | Users with name, role, job title, specialty and registration number; authenticator keys, recovery codes |
-| `UserSession` | User, created, last active, expires, revoked |
+| Identity tables | Users with name, role, job title, specialty and registration number; authenticator keys, recovery codes; the hash of the newest password link; separate counts of wrong passwords and codes; and which administrator gave the access |
+| `UserSession` | User, created, last active, revoked, the user's security stamp when it began, and when a code was last entered |
+| `KnownDevice` | A browser that a person has signed in with, by the hash of its cookie, and its own count of wrong passwords |
 | `PatientAccount` | One login linked to one patient, how identity was checked, invited by, closed when and by whom |
 | `CareAssignment` | Patient, doctor, type (assigned or cover), start, end |
 | `EmergencyAccess` | Patient, staff member, reason, granted, expires, reviewed by, outcome |
-| `AuditEvent` | Time, user, role, site, action, record type, record ID, patient ID, fields changed, session |
+| `AuditEvent` | Time, user, role, session, action, record type, record ID, patient ID, fields changed, and the member of staff whose access it changed |
 
 ### Patients
 | Table | Key contents |
 |---|---|
 | `Patient` | Clinic ID, optional NHS number, name, date of birth, sex, contact, address, next of kin, allergy status, active |
 | `Allergy` | Substance, reaction, severity, recorded by, and who ended it and why. Never edited. |
-| `MedicalHistoryEntry` | Condition, type, onset, status, notes |
+| `MedicalHistoryEntry` | Condition, onset, status, notes, who recorded it and who last changed it |
+| `HistoryRevision` | What an entry said before each change, by whom and when. Append-only |
 | `PatientDocument` | Category (clinical or administrative), file name, type, size, checksum, content |
 
 ### Visits
 | Table | Key contents |
 |---|---|
-| `Appointment` | Patient, clinician, site, room, start, end, type, status, reason, reason for booking outside the rota |
+| `Appointment` | Patient, clinician, site, room, start, end, type, status, reason, reason for booking outside the rota, who last chose the clinician and time |
 | `AppointmentStatusChange` | From, to, by, at, reason |
 | `Consultation` | Appointment, patient, clinician, started, completed |
 | `VitalSet` | Patient, appointment, blood pressure, pulse, temperature, breathing rate, oxygen, weight, height, taken by, and who withdrew it and why |
@@ -162,7 +167,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | No overlapping appointments for a clinician or a room | Exclusion constraints covering active statuses |
 | No overlapping shifts for one person | Exclusion constraint |
 | Audit events cannot be changed or deleted | Trigger, plus no update or delete right for the application |
-| Signed notes, their diagnoses and amendments cannot be changed | Triggers, which also stop the schema owner |
+| Signed notes, their diagnoses and amendments cannot be changed | Triggers, which also stop the schema owner. Signing a note and changing a diagnosis wait for the same row, so neither can slip past the other |
 | Issued medicines, allergy overrides and repeats cannot be changed | Trigger, plus no update or delete right |
 | Issued invoices and their lines cannot be changed, apart from the paid and credited totals | Triggers |
 | Payments and credit notes cannot be changed | Trigger, plus no update or delete right |
@@ -182,7 +187,10 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 
 - Cookie is HttpOnly, Secure and SameSite, and holds only a session reference
 - 15 minutes idle with a warning, 12 hours maximum. Screens that refresh themselves send `X-Clinic-Background`, which does not count as activity.
-- Lockout after repeated failures, and rate limits on sign-in and password reset
+- Every session carries the user's security stamp from when it began. Changing the password, email, role or authenticator changes the stamp, so older sessions stop at their next request, even one that was being made at that moment.
+- Wrong passwords and codes are counted in one database step before they are checked, so guesses sent together cannot outrun the limit. See `Security/Attempts.cs`.
+- Security changes and the end of old sessions are saved in one transaction, and a caller who hangs up does not stop it.
+- Rate limits on sign-in and password reset, for each address, or each /64 of IPv6
 - Cross-site request protection on every change, and a strict content security policy
 - Session data, clinical text and patient names are never written to application logs
 

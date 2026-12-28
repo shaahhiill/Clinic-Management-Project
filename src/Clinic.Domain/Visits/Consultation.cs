@@ -41,6 +41,10 @@ public sealed class ClinicalNote : Entity, IAudited, IPatientOwned, IVersioned
     public string? Advice { get; set; }
     public required DateTimeOffset UpdatedAt { get; set; }
     public DateTimeOffset? SignedAt { get; private set; }
+
+    /// <summary>An unsigned note is an open task that keeps the record open to its author. False when it was started under emergency access,
+    /// which must end on time.</summary>
+    public bool KeepsRecordOpen { get; init; } = true;
     public uint Version { get; init; }
     public List<NoteAmendment> Amendments { get; } = [];
 

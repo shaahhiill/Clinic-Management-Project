@@ -6,7 +6,7 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 
 | Gap | Who | Why it matters |
 |---|---|---|
-| Independent penetration test | Qualified tester | The controls have only been tested by their author |
+| Independent penetration test | Qualified tester | The controls have been tested by their author and reviewed by an automated audit. Neither replaces a person who tries to break in |
 | Clinical safety case and hazard log (DCB0129 and DCB0160 in England) | Clinical safety officer | Required for health software in NHS use |
 | Data protection impact assessment, lawful basis, privacy notices | Data protection officer | Health data is special category data |
 | Contracts with hosting, email and support suppliers | Organisation | They would process patient data |
@@ -26,6 +26,10 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 | Reverse proxy settings | Behind a proxy, sign-in rate limits would see the proxy's address until forwarded headers are configured |
 | Monitoring and alerts | Refusals and lockouts are logged but nobody is notified |
 | Tamper evidence outside the database | The application cannot change the audit log, but the database owner could. Copy events to separate storage. |
+| Two administrators for new clinical accounts | An administrator can create a doctor's account for a mailbox they control and then ask for emergency access. The software logs and shows this, refuses to put that doctor on a care team by the same administrator, and refuses reviews of one's own access. It does not ask a second person to approve the account. Until it does, someone other than the administrators should compare new accounts with the staff list. |
+| Email address given at registration | The receptionist who registers a patient can also invite them to the portal. Only later changes of the address need a colleague. |
+| Shared internet address | People on the clinic's own network, such as guests on its Wi-Fi, share its limit of 20 sign-in requests a minute and could use it up. Keep guest and staff networks apart. |
+| Amount of stock given | The quantity on a prescription is free text, so the software cannot stop someone giving more than was prescribed within a course. Every supply is logged and shown. |
 | Authenticator code reuse | A code stays valid for its short window after use. It is not yet blocked from a second use. |
 | Phishing-resistant sign-in | Passkeys or NHS Care Identity are not supported |
 | Medicine safety checks | The sample check knows only invented medicines. A licensed medicines database must replace `SampleMedicationSafety`. |

@@ -8,6 +8,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Compile Include="..\Clinic.Tests\Support\ClinicApp.cs" Link="ClinicApp.cs" />
+    <Compile Include="..\Clinic.Tests\Support\Totp.cs" Link="Totp.cs" />
     <ProjectReference Include="..\..\src\Clinic.Web\Clinic.Web.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
