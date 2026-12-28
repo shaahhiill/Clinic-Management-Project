@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 28 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 13 are done: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
+- Steps 1 to 14 are done, the landing page last. In the order built: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
 - The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 14 in [Tasks.md](Tasks.md): landing page.
+**Next step:** step 15 in [Tasks.md](Tasks.md): verify and finish.
 
 ## Decisions
 
@@ -42,7 +42,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | Reports show patients by clinic ID only | A downloaded file leaves the protection of the system |
 | 27 Dec 2026 | The database finds the portal's patient from the session | If the application named the patient, one wrong ID in the code would open another record |
 | 27 Dec 2026 | Settings are one typed row, not keys and values | The compiler and the database can both check it |
-| 27 Dec 2026 | The landing page figure is the "month tray", chosen by the project owner | It is finished and kept in `plans/figure/`, which Git ignores, until step 14 |
+| 27 Dec 2026 | The landing page figure is the "month tray", chosen by the project owner | It is in `web/src/landing/hairline/`, with a copy of the Hairline engine and its licence, so the npm package is not needed |
+| 28 Dec 2026 | `/` shows the landing page when signed out. Signing out or timing out goes to `/sign-in` | Staff who were just working should not have to pass a public page |
+| 28 Dec 2026 | The sign-in page has no picture | It is used many times a day and is quicker without one |
+| 28 Dec 2026 | The landing page pictures are screenshots of the real screens with sample data, in `web/src/landing/images/` | Take them again if those screens change |
 | 28 Dec 2026 | Home pages reuse the lists and addresses of the pages they lead to | Two versions of a list could disagree |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
@@ -105,3 +108,4 @@ Measured after each module. Generated files are excluded.
 | 11b. Patient portal | 10226 | 7312 |
 | 12. Settings, audit log, search | 10432 | 7622 |
 | 13. Home pages | 10579 | 7817 |
+| 14. Landing page | 10580 | 7997 |

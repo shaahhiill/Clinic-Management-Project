@@ -134,8 +134,8 @@ The appointment day and week grid is the one large custom component, because Ast
 | Tool | Used for | State on 26 Dec 2026 |
 |---|---|---|
 | Astryx | Whole application | Set up in `web/`, all parts at 0.7.36 |
-| `/hallmark` | Landing page only | Available |
-| `/hairline-create` | One landing figure, and sign-in if useful | Available |
+| `/hallmark` | Landing page only | Used in step 14 |
+| `/hairline-create` | One landing figure | Used in step 14: the month tray |
 | `/apple-design` | Drawers, sheets, tabs, dialogs | Available. A general Apple guidelines skill, not clearly Emil Kowalski's. |
 | `/animate` | Purposeful transitions | Available |
 | `/review-animations`, `/ask-emil` | Motion review and questions | Installed, but only the project owner can run them |

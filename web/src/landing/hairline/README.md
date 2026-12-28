@@ -1,0 +1,1 @@
+`kernel.js` is the drawing engine of [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, under the MIT licence in `LICENSE`. It is unchanged except for the export on its last line. `monthTray.js` is this project's own figure.

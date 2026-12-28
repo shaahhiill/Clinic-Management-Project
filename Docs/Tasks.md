@@ -110,8 +110,8 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 14. Landing page
 
-- [ ] Landing page
-- [ ] Hairline figure
+- [x] Landing page
+- [x] Hairline figure
 
 ## 15. Verify and finish
 
