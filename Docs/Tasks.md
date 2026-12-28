@@ -131,5 +131,8 @@ A box is ticked only when the work is finished and checked, in the same commit a
 - [x] Audit of the whole codebase
 - [x] Fixes for sign-in, staff accounts, record access, simultaneous changes, clinical safety and the audit log
 - [x] A test for each group of fixes
+- [x] Name and hosting files
+- [ ] Published on Render and Neon
+- [ ] Email that works on Render's free plan
 - [ ] A second person approves new clinical accounts
 - [ ] Assumed points in the threat model confirmed by the project owner

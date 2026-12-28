@@ -124,14 +124,14 @@ public sealed class SignInTests(ClinicApp app) : IClassFixture<ClinicApp>
     {
         var user = await app.AddUserAsync(Role.Doctor);
         var open = await app.SignedInAsync(user);
-        string token;
-        using (var scope = app.Services.CreateScope())
-        {
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-            token = await users.GeneratePasswordResetTokenAsync((await users.FindByIdAsync(user.Id.ToString()))!);
-        }
-        await app.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(x => x.SetProperty(u => u.LinkHash, PasswordResetQueue.Hash(token)), Ct));
-        var request = new ResetPasswordRequest(user.Id, token, "a brand new passphrase");
+        var request = new ResetPasswordRequest(user.Id, Guid.NewGuid().ToString("N"), "a brand new passphrase");
+        Task Sent(int minutesAgo) => app.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(x => x
+            .SetProperty(u => u.LinkHash, PasswordResetQueue.Hash(request.Token)).SetProperty(u => u.LinkSentAt, app.Clock.GetUtcNow().AddMinutes(-minutesAgo)), Ct));
+
+        await Sent(minutesAgo: 61);
+        Assert.Equal(HttpStatusCode.BadRequest, (await app.NewClient().PostAsJsonAsync("/api/auth/reset-password", request, Ct)).StatusCode);
+        await Sent(minutesAgo: 59);
+        Assert.Equal(HttpStatusCode.BadRequest, (await app.NewClient().PostAsJsonAsync("/api/auth/reset-password", request with { Token = "wrong" }, Ct)).StatusCode);
 
         Assert.Equal(HttpStatusCode.NoContent, (await app.NewClient().PostAsJsonAsync("/api/auth/reset-password", request, Ct)).StatusCode);
         Assert.Null(await Stage(open));

@@ -1,0 +1,19 @@
+# Render reads this file to set up the site. No secret belongs here: Render asks for the ones marked "sync: false".
+services:
+  - type: web
+    name: vitaloom
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: Develop
+    healthCheckPath: /favicon.svg
+    envVars:
+      - key: ConnectionStrings__App
+        sync: false
+      - key: ConnectionStrings__Portal
+        sync: false
+      - key: PublicUrl
+        sync: false
+      # Render's own network sets this header, and replaces it if a visitor sends one.
+      - key: Proxy__AddressHeader
+        value: CF-Connecting-IP

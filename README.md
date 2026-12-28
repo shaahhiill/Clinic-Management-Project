@@ -1,4 +1,4 @@
-# Clinic
+# VitaLoom
 
 A clinic management system for one organisation with several sites. Reception books and checks in, clinicians see patients and write notes and prescriptions, billing invoices and takes payments, and patients can see their own record.
 
@@ -69,7 +69,7 @@ Password for all: `Clinic-Demo-2026`
 | Billing | `billing@clinic.example` |
 | Patient | `patient@clinic.example` |
 
-An administrator must connect an authenticator app at the first sign-in. These accounts are made only in development.
+An administrator must connect an authenticator app at the first sign-in. These accounts and this password are for development. A hosted demo gets a password of its own: see [Docs/Hosting.md](Docs/Hosting.md).
 
 ## How it is built
 

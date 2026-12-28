@@ -190,6 +190,7 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 - Every session carries the user's security stamp from when it began. Changing the password, email, role or authenticator changes the stamp, so older sessions stop at their next request, even one that was being made at that moment.
 - Wrong passwords and codes are counted in one database step before they are checked, so guesses sent together cannot outrun the limit. See `Security/Attempts.cs`.
 - Security changes and the end of old sessions are saved in one transaction, and a caller who hangs up does not stop it.
+- Password links are random, kept only as a hash, and valid for one hour. They do not depend on keys in the server, so they survive a restart.
 - Rate limits on sign-in and password reset, for each address, or each /64 of IPv6
 - Cross-site request protection on every change, and a strict content security policy
 - Session data, clinical text and patient names are never written to application logs
@@ -197,6 +198,10 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 ## Local development
 
 The .NET 10 SDK and PostgreSQL 18 are installed for the current Windows user, outside the repo, with no administrator rights or Docker. `scripts/setup.ps1` prepares the database once. `scripts/dev.ps1` starts the database, the application and the screens (`-Seed` adds the demo data). Secrets come from .NET user secrets or environment variables, never from tracked files.
+
+## Hosting
+
+[Hosting.md](Hosting.md) describes the free demonstration on Render and Neon.
 
 ## Decisions
 

@@ -1,0 +1,11 @@
+**
+!Directory.Build.props
+!src
+!web
+**/bin
+**/obj
+**/node_modules
+**/wwwroot
+**/.vs
+**/*.user
+**/.env*

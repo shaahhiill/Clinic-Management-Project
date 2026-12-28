@@ -4,6 +4,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
+import { PRODUCT } from '../../app/product';
 import { api, ApiError, call, type Schemas } from '../../api/client';
 import { showWhen } from '../../app/dates';
 import { useSave } from '../../app/EditDrawer';
@@ -31,7 +32,7 @@ export function Consultation() {
   if (visit.error instanceof ApiError && visit.error.status === 404) return <NotFound />;
   return (
     <VStack>
-      <title>Consultation · Clinic</title>
+      <title>{`Consultation · ${PRODUCT}`}</title>
       <Loaded query={visit} rows={10}>
         {(v) => <Workspace visit={v} />}
       </Loaded>

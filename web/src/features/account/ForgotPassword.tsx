@@ -24,6 +24,7 @@ export function ForgotPassword() {
         <Form save={send} submitLabel="Send link">
           <TextInput
             label="Email"
+            placeholder=" "
             type="email"
             htmlName="email"
             autoComplete="username"

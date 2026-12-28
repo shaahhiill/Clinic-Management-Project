@@ -8,6 +8,8 @@ import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
 import { ClipboardDocumentListIcon, Cog6ToothIcon, ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, ChartBarIcon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UserCircleIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { useMemo, type ComponentType, type SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { Logo } from './Logo';
+import { PRODUCT } from './product';
 import { IdleWarning } from './IdleWarning';
 import { Search } from './Search';
 import { ThemeToggle } from './ThemeToggle';
@@ -83,8 +85,8 @@ export function Shell() {
       variant="section"
       topNav={
         <TopNav
-          label="Clinic"
-          heading={<TopNavHeading heading={organisationName} headingHref="/" />}
+          label={PRODUCT}
+          heading={<TopNavHeading logo={<Logo size={24} />} heading={organisationName} headingHref="/" />}
           endContent={
             <>
               <Search pages={pages} />

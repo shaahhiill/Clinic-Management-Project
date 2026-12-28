@@ -11,7 +11,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 - The old program is removed. It is in Git history, and the tag `legacy-v0` marks its last state.
 - A security audit of the whole codebase found 76 problems, none critical or high. The fixes are on `fix/security-audit`, with tests. [THREAT-MODEL.md](../THREAT-MODEL.md) says what is protected, from whom and where. What is only partly solved is in [COMPLIANCE.md](COMPLIANCE.md).
 
-**Next step:** hosting, on a branch of its own. The plan is finished.
+- The product is called VitaLoom. The code keeps the name `Clinic`. The name shown at the top of each page is a setting.
+- Hosting is prepared on `feat/hosting`: `Dockerfile`, `render.yaml`, `scripts/host-db.ps1` and [Hosting.md](Hosting.md). The image itself has not been built yet, because there is no Docker on this machine.
+
+**Next step:** the project owner creates the Neon and Render accounts and publishes the site.
 
 ## Decisions
 
@@ -45,13 +48,17 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 27 Dec 2026 | Settings are one typed row, not keys and values | The compiler and the database can both check it |
 | 27 Dec 2026 | The landing page figure is the "month tray", chosen by the project owner | It is in `web/src/landing/hairline/`, with a copy of the Hairline engine and its licence, so the npm package is not needed |
 | 28 Dec 2026 | `/` shows the landing page when signed out. Signing out or timing out goes to `/sign-in` | Staff who were just working should not have to pass a public page |
-| 28 Dec 2026 | The sign-in page has no picture | It is used many times a day and is quicker without one |
+| 28 Dec 2026 | The sign-in page has no picture apart from the logo | It is used many times a day and is quicker without one |
 | 28 Dec 2026 | The landing page pictures are screenshots of the real screens with sample data, in `web/src/landing/images/` | Take them again if those screens change |
 | 28 Dec 2026 | Home pages reuse the lists and addresses of the pages they lead to | Two versions of a list could disagree |
 | 28 Dec 2026 | Work started under emergency access is allowed, but does not extend it | Refusing to let someone write a note in an emergency would be worse than the leak |
 | 28 Dec 2026 | A browser that has been used before has its own count of wrong passwords | A lock on the account alone lets anyone who knows an email address keep its owner out |
 | 28 Dec 2026 | Administrators cannot change the email address of an account in use | Whoever has the mailbox can set the password, and so open every record the person can |
 | 28 Dec 2026 | Lab orders still have no time limit for the reviewer | A limit could hide a result that nobody has looked at |
+| 28 Dec 2026 | The name is VitaLoom | Project owner. Medfolio was the first choice, but other clinic software uses it |
+| 28 Dec 2026 | Render and Neon, as a free demonstration | Project owner. Google Cloud Run is faster but can charge |
+| 28 Dec 2026 | Nobody can register for an account by themselves | Anyone could call themselves a doctor. Administrators invite staff, and reception invites patients in person |
+| 28 Dec 2026 | Changes to the hosted database are made from the owner's computer | The owner's password never reaches the host, and the site wakes faster |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 

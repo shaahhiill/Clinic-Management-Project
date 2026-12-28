@@ -1,54 +1,86 @@
-import { Banner } from '@astryxdesign/core/Banner';
-import { VStack } from '@astryxdesign/core/Layout';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Text } from '@astryxdesign/core/Text';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Divider } from '@astryxdesign/core/Divider';
+import { HStack, VStack } from '@astryxdesign/core/Layout';
+import { Heading, Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
-import { api, call } from '../../api/client';
-import { Page, Part } from '../../app/Page';
-import { useRefreshSession, useSession } from '../../app/session';
+import { useState, type ReactNode } from 'react';
+import { api, call, type Schemas } from '../../api/client';
+import { EditDrawer, useSave } from '../../app/EditDrawer';
+import { Page } from '../../app/Page';
+import { useSession } from '../../app/session';
 import { fieldStatus } from '../../app/states';
-import { setMode, useMode, type Mode } from '../../app/theme';
 import { AuthenticatorSteps } from './AuthenticatorSetup';
-import { Form } from './Form';
 import { NewPasswordInput } from './NewPasswordInput';
 
 export function MyAccount() {
   const { displayName, role, hasAuthenticator, email } = useSession();
-  const mode = useMode();
+  const [editing, setEditing] = useState<'email' | 'password' | 'authenticator'>();
+  const [setup, setSetup] = useState<Schemas['AuthenticatorSetup']>();
+  const close = () => setEditing(undefined);
+  const isPatient = role === 'Patient';
   return (
-    <Page title="My account">
-      <VStack gap={8} maxWidth={440}>
-        <Text>
-          {displayName}
-          {role !== 'Patient' && `, ${role}`}
-        </Text>
-        <Part title="Two-step sign-in">
-          {hasAuthenticator ? (
-            <Text>On. To change your phone, ask {role === 'Patient' ? 'reception for a new account' : 'an administrator to reset it'}.</Text>
-          ) : (
-            <TurnOnAuthenticator />
+    <VStack width="100%" maxWidth={760} style={{ marginInline: 'auto' }}>
+      <Page title="My account">
+        <Card padding={0}>
+          <Row title="Name">
+            {displayName}
+            {!isPatient && `, ${role}`}
+          </Row>
+          <Divider />
+          <Row
+            title="Email"
+            note={isPatient ? 'To change it, ask reception.' : 'You sign in with this address, and password links go to it.'}
+            action={!isPatient && <Button label="Change email" onClick={() => setEditing('email')} />}
+          >
+            {email}
+          </Row>
+          <Divider />
+          <Row
+            title="Password"
+            note="Changing it signs you out on every other device."
+            action={<Button label="Change password" onClick={() => setEditing('password')} />}
+          />
+          <Divider />
+          <Row
+            title="Two-step sign-in"
+            note={
+              hasAuthenticator
+                ? `To change your phone, ask ${isPatient ? 'reception for a new account' : 'an administrator to reset it'}.`
+                : 'Turn it on to ask for a code from your phone at each sign-in.'
+            }
+            action={!hasAuthenticator && !setup && <Button label="Set up" onClick={() => setEditing('authenticator')} />}
+          >
+            {hasAuthenticator ? 'On' : 'Off'}
+          </Row>
+          {setup && (
+            <VStack maxWidth={440} padding={5} style={{ marginInline: 'auto', paddingBlockStart: 0 }}>
+              <AuthenticatorSteps setup={setup} />
+            </VStack>
           )}
-        </Part>
-        <Part title="Password">
-          <ChangePassword />
-        </Part>
-        <Part title="Email">
-          <Text>You sign in with {email}.</Text>
-          {role === 'Patient' ? <Text>To change it, ask reception.</Text> : <ChangeEmail />}
-        </Part>
-        <Part title="Appearance">
-          <SegmentedControl label="Appearance" value={mode} onChange={(v) => setMode(v as Mode)}>
-            <SegmentedControlItem value="system" label="Match device" />
-            <SegmentedControlItem value="light" label="Light" />
-            <SegmentedControlItem value="dark" label="Dark" />
-          </SegmentedControl>
-        </Part>
-      </VStack>
-    </Page>
+        </Card>
+      </Page>
+      {editing === 'email' && <ChangeEmail onClose={close} />}
+      {editing === 'password' && <ChangePassword onClose={close} />}
+      {editing === 'authenticator' && <TurnOnAuthenticator onClose={close} onReady={setSetup} />}
+    </VStack>
   );
 }
+
+type RowProps = { title: string; note?: string; action?: ReactNode; children?: ReactNode };
+
+const Row = ({ title, note, action, children }: RowProps) => (
+  <HStack as="section" aria-label={title} gap={4} padding={5} hAlign="between" vAlign="center" wrap="wrap">
+    <VStack gap={1} style={{ flex: '1 1 240px', minWidth: 0 }}>
+      <Heading level={2}>
+        {title}
+      </Heading>
+      {children && <Text wordBreak="break-word">{children}</Text>}
+      {note && <Text type="supporting">{note}</Text>}
+    </VStack>
+    {action}
+  </HStack>
+);
 
 type PasswordProps = { value: string; onChange: (value: string) => void; error: Error | null };
 
@@ -64,62 +96,52 @@ const CurrentPassword = ({ value, onChange, error }: PasswordProps) => (
   />
 );
 
-function TurnOnAuthenticator() {
+function TurnOnAuthenticator({ onClose, onReady }: { onClose: () => void; onReady: (setup: Schemas['AuthenticatorSetup']) => void }) {
   const [password, setPassword] = useState('');
-  const begin = useMutation({ mutationFn: () => call(api.POST('/api/auth/authenticator', { body: { password } })) });
-  if (begin.data) return <AuthenticatorSteps setup={begin.data} />;
+  const save = useSave(() => call(api.POST('/api/auth/authenticator', { body: { password } })), {
+    refresh: [],
+    onDone: (setup) => {
+      onReady(setup);
+      onClose();
+    },
+  });
   return (
-    <>
-      <Text>Off. Turn it on to ask for a code from your phone at each sign-in.</Text>
-      <Form save={begin} submitLabel="Set up authenticator app">
-        <CurrentPassword value={password} onChange={setPassword} error={begin.error} />
-      </Form>
-    </>
+    <EditDrawer title="Set up two-step sign-in" save={save} submitLabel="Continue" onClose={onClose}>
+      <Text>You need an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</Text>
+      <CurrentPassword value={password} onChange={setPassword} error={save.error} />
+    </EditDrawer>
   );
 }
 
-function ChangeEmail() {
+function ChangeEmail({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
-  const refresh = useRefreshSession();
-  const save = useMutation({
-    mutationFn: () => call(api.POST('/api/auth/change-email', { body: { email, currentPassword } })),
-    onSuccess: () => {
-      setEmail('');
-      setCurrentPassword('');
-      return refresh();
-    },
+  const save = useSave(() => call(api.POST('/api/auth/change-email', { body: { email, currentPassword } })), {
+    refresh: ['session'],
+    message: 'Email changed',
+    onDone: onClose,
   });
   return (
-    <>
-      <Text>Password links go to this address. Changing it signs you out on every other device and tells the old address.</Text>
-      {save.isSuccess && <Banner status="success" role="status" title="Email changed" />}
-      <Form save={save} submitLabel="Change email">
-        <TextInput label="New email" type="email" htmlName="email" autoComplete="email" value={email} onChange={setEmail} status={fieldStatus(save.error, 'email')} />
-        <CurrentPassword value={currentPassword} onChange={setCurrentPassword} error={save.error} />
-      </Form>
-    </>
+    <EditDrawer title="Change email" save={save} submitLabel="Change email" onClose={onClose}>
+      <Text>This signs you out on every other device. We tell the old address.</Text>
+      <TextInput label="New email" type="email" htmlName="email" autoComplete="email" value={email} onChange={setEmail} status={fieldStatus(save.error, 'email')} />
+      <CurrentPassword value={currentPassword} onChange={setCurrentPassword} error={save.error} />
+    </EditDrawer>
   );
 }
 
-function ChangePassword() {
+function ChangePassword({ onClose }: { onClose: () => void }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const save = useMutation({
-    mutationFn: () => call(api.POST('/api/auth/change-password', { body: { currentPassword, newPassword } })),
-    onSuccess: () => {
-      setCurrentPassword('');
-      setNewPassword('');
-    },
+  const save = useSave(() => call(api.POST('/api/auth/change-password', { body: { currentPassword, newPassword } })), {
+    refresh: [],
+    message: 'Password changed',
+    onDone: onClose,
   });
   return (
-    <>
-      <Text>Changing it signs you out on every other device.</Text>
-      {save.isSuccess && <Banner status="success" role="status" title="Password changed" />}
-      <Form save={save} submitLabel="Change password">
-        <CurrentPassword value={currentPassword} onChange={setCurrentPassword} error={save.error} />
-        <NewPasswordInput value={newPassword} onChange={setNewPassword} error={save.error} />
-      </Form>
-    </>
+    <EditDrawer title="Change password" save={save} submitLabel="Change password" onClose={onClose}>
+      <CurrentPassword value={currentPassword} onChange={setCurrentPassword} error={save.error} />
+      <NewPasswordInput value={newPassword} onChange={setNewPassword} error={save.error} />
+    </EditDrawer>
   );
 }

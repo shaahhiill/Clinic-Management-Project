@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 import { api, call, type Schemas } from '../api/client';
 import { leave } from './activity';
 
-export type Session = Schemas['SessionResponse'];
 export type Permission = Schemas['Permission'];
 
 /** Any one of these gives access to the reports page. The server lists the reports behind each. */

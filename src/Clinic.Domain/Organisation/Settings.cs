@@ -8,7 +8,7 @@ namespace Clinic.Domain.Organisation;
 /// <summary>What the organisation decides for itself. There is one row. The starting values are proposals: see Docs/Rules.md.</summary>
 public sealed class Settings : Entity, IAudited, IVersioned
 {
-    public string OrganisationName { get; set; } = "Clinic";
+    public string OrganisationName { get; set; } = "VitaLoom";
 
     /// <summary>A booking opens the record to the clinician this long before the visit, and keeps it open this long after.</summary>
     public int BookingDaysBefore { get; set; } = 7;

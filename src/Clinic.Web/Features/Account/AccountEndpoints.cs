@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Security.Cryptography;
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
 using Clinic.Web.Data;
@@ -53,7 +52,7 @@ public sealed record RecoveryCodes(IReadOnlyList<string> Codes);
 public static class AccountEndpoints
 {
     public const string RateLimit = "account";
-    private const string Issuer = "Clinic";
+    private const string Issuer = "VitaLoom";
 
     public static void MapAccount(this IEndpointRouteBuilder app)
     {
@@ -244,15 +243,15 @@ public static class AccountEndpoints
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ResetPassword(
-        ResetPasswordRequest request, UserManager<User> users, Sessions sessions, ClinicDb db)
+        ResetPasswordRequest request, UserManager<User> users, PasswordResetQueue links, Sessions sessions, ClinicDb db)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
         var user = await users.FindByIdAsync(request.UserId.ToString());
-        if (user is not { IsActive: true, LinkHash: { } link } || !CryptographicOperations.FixedTimeEquals(link, PasswordResetQueue.Hash(request.Token))) return Expired();
+        if (user is null || !links.IsValid(user, request.Token)) return Expired();
 
         // The mailbox is proof enough to lift a lock that someone else caused. Saved together with the new password.
-        (user.LinkHash, user.LinkSentAt, user.HasChosenPassword, user.AccessFailedCount, user.LockoutEnd) = (null, null, true, 0, null);
-        if (!(await users.ResetPasswordAsync(user, request.Token, request.NewPassword)).Succeeded) return Expired();
+        (user.PasswordHash, user.LinkHash, user.LinkSentAt, user.HasChosenPassword, user.AccessFailedCount, user.LockoutEnd) = (null, null, null, true, 0, null);
+        if (!(await users.AddPasswordAsync(user, request.NewPassword)).Succeeded) return Expired();
         await db.KnownDevices.Where(d => d.UserId == user.Id)
             .ExecuteUpdateAsync(x => x.SetProperty(d => d.FailedCount, 0).SetProperty(d => d.LockedUntil, (DateTimeOffset?)null));
         db.Audit(AuditActions.PasswordChanged, nameof(User), user.Id, userId: user.Id, role: user.Role);
@@ -298,7 +297,7 @@ public static class AccountEndpoints
         await StartSessionAsync(user, SessionStage.Active, sessions, attempts, db);
         await transaction.CommitAsync();
         mail.Tell(before, "Your email address was changed",
-            "The email address of your Clinic account was changed, so this one no longer works for it.\n\nIf you did not do this, tell an administrator now.");
+            "The email address of your VitaLoom account was changed, so this one no longer works for it.\n\nIf you did not do this, tell an administrator now.");
         return TypedResults.NoContent();
     }
 

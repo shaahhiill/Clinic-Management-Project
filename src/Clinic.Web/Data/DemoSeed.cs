@@ -17,7 +17,7 @@ namespace Clinic.Web.Data;
 /// <summary>Fictional data for development. Never runs outside development and the tests.</summary>
 public static class DemoSeed
 {
-    /// <summary>Published in the README on purpose. These accounts exist only in development databases.</summary>
+    /// <summary>Published in the README on purpose, for development databases. A hosted demo gets a private one through Demo:Password.</summary>
     public const string Password = "Clinic-Demo-2026";
 
     public static readonly (string Email, string Name, Role Role)[] Staff =
@@ -36,12 +36,13 @@ public static class DemoSeed
             throw new InvalidOperationException("Demo data can only be added in the Development environment.");
 
         var users = services.GetRequiredService<UserManager<User>>();
+        var password = services.GetRequiredService<IConfiguration>()["Demo:Password"] ?? Password;
         foreach (var (email, name, role) in Staff)
         {
             if (await users.FindByEmailAsync(email) is not null) continue;
             var result = await users.CreateAsync(
                 new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = name, Role = role, HasChosenPassword = true },
-                Password);
+                password);
             if (!result.Succeeded)
                 throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
         }
@@ -49,25 +50,25 @@ public static class DemoSeed
         var db = services.GetRequiredService<ClinicDb>();
         if (!await db.Sites.AnyAsync()) await AddOrganisationAsync(db);
         if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
-        if (!await db.Appointments.AnyAsync()) await AddAppointmentsAsync(db);
+        await AddAppointmentsAsync(db);
         if (!await db.Consultations.AnyAsync()) await AddConsultationsAsync(db);
         if (!await db.Medications.AnyAsync()) await AddMedicinesAsync(db);
         if (!await db.Services.AnyAsync()) await AddBillingAsync(db);
         if (!await db.LabTests.AnyAsync()) await AddLabsAsync(db);
         if (!await db.FollowUps.AnyAsync()) await AddFollowUpsAsync(db);
         if (!await db.StockItems.AnyAsync()) await AddStockAsync(db);
-        if (!await db.PatientAccounts.AnyAsync()) await AddPatientAccountAsync(db, users);
+        if (!await db.PatientAccounts.AnyAsync()) await AddPatientAccountAsync(db, users, password);
     }
 
     /// <summary>One patient's login, for someone with something on every page.</summary>
-    private static async Task AddPatientAccountAsync(ClinicDb db, UserManager<User> users)
+    private static async Task AddPatientAccountAsync(ClinicDb db, UserManager<User> users, string password)
     {
         var patient = await db.Patients.OrderByDescending(p => db.LabOrders.Any(o => o.PatientId == p.Id && o.Status == LabStatus.Released))
             .ThenByDescending(p => db.Prescriptions.Any(x => x.PatientId == p.Id) && db.Prescriptions.Count(x => x.PatientId == p.Id) < 20)
             .ThenByDescending(p => p.AllergyStatus == AllergyStatus.Recorded).ThenBy(p => p.ClinicNumber).FirstAsync();
         const string email = "patient@clinic.example";
         var user = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = $"{patient.FirstName} {patient.LastName}", Role = Role.Patient, HasChosenPassword = true };
-        var result = await users.CreateAsync(user, Password);
+        var result = await users.CreateAsync(user, password);
         if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
         db.Add(new PatientAccount
         {
@@ -298,7 +299,8 @@ public static class DemoSeed
         await db.SaveChangesAsync();
     }
 
-    /// <summary>A week of finished visits, today at its current stage, and a week of bookings, all inside the rota.</summary>
+    /// <summary>A week of finished visits, today at its current stage, and a week of bookings, all inside the rota.
+    /// Days on which a clinician already has bookings are left alone, so running it again later fills the days that have come into view.</summary>
     private static async Task AddAppointmentsAsync(ClinicDb db)
     {
         string[] reasons = ["Medication review", "Skin check", "Blood pressure check", "Back pain", "Follow-up after tests", "Travel advice"];
@@ -309,10 +311,13 @@ public static class DemoSeed
         var shifts = await db.Shifts.Where(s => s.Date >= today.AddDays(-7) && s.Date <= today.AddDays(7)
                 && !db.Absences.Any(a => a.UserId == s.UserId && a.From <= s.Date && s.Date <= a.To))
             .OrderBy(s => s.Date).ThenBy(s => s.UserId).ToListAsync();
+        var from = ClinicTime.StartOf(today.AddDays(-7));
+        var booked = (await db.Appointments.Where(a => a.Start >= from).Select(a => new { a.ClinicianId, a.Start }).ToListAsync())
+            .Select(a => (a.ClinicianId, ClinicTime.Date(a.Start))).ToHashSet();
 
         var random = new Random(2026);
         var turn = 0;
-        foreach (var shift in shifts)
+        foreach (var shift in shifts.Where(s => !booked.Contains((s.UserId, s.Date))))
         {
             for (var time = shift.Start; shift.Covers(time, time.AddMinutes(30)); time = time.AddMinutes(30))
             {

@@ -22,8 +22,7 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 |---|---|
 | Encryption at rest | Relies on the disk or hosting provider. Not configured here. |
 | Backups and tested recovery | No schedule or restore test exists |
-| Server key storage | Password reset links are protected by keys held in the server's user profile. Several servers would need a shared, encrypted store. |
-| Reverse proxy settings | Behind a proxy, sign-in rate limits would see the proxy's address until forwarded headers are configured |
+| Reverse proxy settings | Behind a proxy, sign-in limits need the visitor's address from a header. `render.yaml` sets this for Render. Another host needs its own value: see [Hosting.md](Hosting.md) |
 | Monitoring and alerts | Refusals and lockouts are logged but nobody is notified |
 | Tamper evidence outside the database | The application cannot change the audit log, but the database owner could. Copy events to separate storage. |
 | Two administrators for new clinical accounts | An administrator can create a doctor's account for a mailbox they control and then ask for emergency access. The software logs and shows this, refuses to put that doctor on a care team by the same administrator, and refuses reviews of one's own access. It does not ask a second person to approve the account. Until it does, someone other than the administrators should compare new accounts with the staff list. |

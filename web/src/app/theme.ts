@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { stored } from './stored';
 
-export type Mode = 'system' | 'light' | 'dark';
+type Mode = 'system' | 'light' | 'dark';
 const theme = stored('clinic.theme');
 const device = matchMedia('(prefers-color-scheme: dark)');
 const onDeviceChange = (changed: () => void) => {
@@ -13,7 +13,7 @@ const onDeviceChange = (changed: () => void) => {
 const still = new CSSStyleSheet();
 still.replaceSync('*, *::before, *::after { transition: none !important; }');
 
-export function setMode(mode: Mode) {
+function setMode(mode: Mode) {
   document.adoptedStyleSheets.push(still);
   theme.set(mode);
   requestAnimationFrame(() =>
