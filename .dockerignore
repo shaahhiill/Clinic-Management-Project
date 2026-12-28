@@ -1,4 +1,5 @@
 **
+!.editorconfig
 !Directory.Build.props
 !src
 !web
