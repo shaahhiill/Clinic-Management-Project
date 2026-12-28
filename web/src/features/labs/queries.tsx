@@ -8,7 +8,7 @@ import { api, call, type Schemas } from '../../api/client';
 
 export type Order = Schemas['LabOrderResponse'];
 export type Item = Schemas['LabItem'];
-export type Result = Schemas['LabResultItem'];
+type Result = Schemas['LabResultItem'];
 
 export const useLabTests = () => useQuery({ queryKey: ['lab-tests'], queryFn: () => call(api.GET('/api/lab-tests')), staleTime: 60_000 });
 

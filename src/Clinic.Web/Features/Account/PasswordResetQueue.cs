@@ -17,6 +17,9 @@ public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, ICon
     /// <summary>The shortest time between two links to one account, so that nobody can fill a mailbox.</summary>
     public static readonly TimeSpan Pause = TimeSpan.FromMinutes(2);
 
+    /// <summary>How long a link works.</summary>
+    private static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
+
     // Anyone can ask for a reset. Those requests wait apart, so they cannot crowd out work that staff asked for.
     private readonly Channel<Func<CancellationToken, Task>> _public = New(), _staff = New();
 
@@ -36,6 +39,11 @@ public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, ICon
 
     /// <summary>What a link is remembered by. Only the latest one works.</summary>
     public static byte[] Hash(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));
+
+    /// <summary>Whether this is the newest link of an open account, in time. The database is the only thing that has to remember it,
+    /// so links go on working when the server restarts.</summary>
+    public bool IsValid(User user, string token) => user is { IsActive: true, LinkHash: { } hash, LinkSentAt: { } sent }
+        && sent > clock.GetUtcNow() - Lifetime && CryptographicOperations.FixedTimeEquals(hash, Hash(token));
 
     /// <summary>Whether a link went to this account a moment ago.</summary>
     public bool IsTooSoon(User user) => user.LinkSentAt > clock.GetUtcNow() - Pause;
@@ -62,7 +70,7 @@ public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, ICon
 
         var db = scope.ServiceProvider.GetRequiredService<ClinicDb>();
         var now = clock.GetUtcNow();
-        var tokenText = await users.GeneratePasswordResetTokenAsync(user);
+        var tokenText = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var (hash, earlier) = (Hash(tokenText), now - Pause);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         if (await db.Users.Where(u => u.Id == user.Id && (u.LinkSentAt == null || u.LinkSentAt <= earlier))
@@ -72,9 +80,9 @@ public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, ICon
         await transaction.CommitAsync(ct);
 
         // The token is in the fragment, which browsers never send to a server, so it cannot reach access logs.
-        var link = $"{config["PublicUrl"]}/reset-password#user={user.Id}&token={Uri.EscapeDataString(tokenText)}";
+        var link = $"{config["PublicUrl"]}/reset-password#user={user.Id}&token={tokenText}";
         await scope.ServiceProvider.GetRequiredService<IMessageSender>().SendAsync(user.Email!,
-            isInvitation ? "Your Clinic account" : "Reset your password",
+            isInvitation ? "Your VitaLoom account" : "Reset your password",
             isInvitation
                 ? $"An account has been made for you. Use this link within one hour to choose a password:\n\n{link}\n\nIf the link has expired, choose \"Forgotten your password?\" on the sign-in page."
                 : $"Use this link within one hour to choose a new password. Links sent earlier no longer work.\n\n{link}\n\nIf you did not ask for this, you can ignore this message.",

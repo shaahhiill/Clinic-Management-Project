@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { useEffect, useRef } from 'react';
-import { useSessionQuery } from '../app/session';
+import { Brand } from '../app/Logo';
+import { PRODUCT } from '../app/product';
 import { useIsDark } from '../app/theme';
 import { ThemeToggle } from '../app/ThemeToggle';
 import { mountMonthTray } from './hairline/monthTray';
@@ -32,11 +33,11 @@ const ACCESS = [
 export default function Landing() {
   return (
     <div className="landing">
-      <title>Clinic</title>
+      <title>{PRODUCT}</title>
       <meta name="description" content="Bookings, notes, prescriptions and billing for a clinic with several sites." />
 
       <header className="landing-nav landing-wide">
-        <strong>{useSessionQuery().data?.organisationName}</strong>
+        <Brand />
         <div>
           <ThemeToggle />
           <Button label="Sign in" href="/sign-in" />

@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api, call } from '../../api/client';
+import { PRODUCT } from '../../app/product';
 import { useRefreshSession } from '../../app/session';
 import { fieldStatus } from '../../app/states';
 import { AuthPage } from './AuthPage';
@@ -27,11 +28,15 @@ export function SignIn() {
   });
 
   return (
-    <AuthPage title="Sign in">
+    <AuthPage
+      title={`Sign in to ${PRODUCT}`}
+      note={`Only people the clinic has invited have an account. ${PRODUCT} records when you sign in and which patient records you open, to protect patients.`}
+    >
       {reason && !signIn.error && <Banner status="info" title={reason} />}
-      <Form save={signIn} submitLabel="Sign in">
+      <Form save={signIn} submitLabel="Continue">
         <TextInput
           label="Email"
+          placeholder=" "
           type="email"
           htmlName="email"
           autoComplete="username"
@@ -42,6 +47,7 @@ export function SignIn() {
         />
         <TextInput
           label="Password"
+          placeholder=" "
           type="password"
           htmlName="password"
           autoComplete="current-password"

@@ -2,6 +2,10 @@
 
 Calm, clinical and quick for people who use it all day. The patient and the next action stand out; everything else stays quiet.
 
+## Name and logo
+
+VitaLoom. Two loops of thread, woven over and under each other, make a medical cross. It is drawn in `web/src/app/Logo.tsx`, and again in `web/public/favicon.svg` for the browser tab. It appears at the top left of every page, and large on the screens before sign-in.
+
 ## Order of priority
 
 1. Accessibility

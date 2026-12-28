@@ -1,0 +1,80 @@
+/* The screens before sign-in: one large card, with each label inside its box. The label is a real label, not a placeholder,
+ * so it moves up while typing and never disappears. Tokens only. */
+
+.auth {
+  --auth-control: calc(var(--spacing-12) + var(--spacing-3));
+  --auth-inset: var(--spacing-4);
+
+  background: var(--color-background-body);
+}
+
+.auth-card {
+  padding-block: clamp(var(--spacing-8), 6vh, var(--spacing-12)) !important;
+  padding-inline: clamp(var(--spacing-6), 9vw, calc(var(--spacing-12) + var(--spacing-6))) !important;
+  border-radius: calc(var(--spacing-6) + var(--spacing-2)) !important;
+}
+
+.auth-card h1 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.auth .astryx-field {
+  position: relative;
+  gap: var(--spacing-2);
+}
+
+.auth .astryx-field label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--auth-inset);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: var(--auth-control);
+  font-size: 1rem;
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.auth .astryx-field:is(:focus-within, :has(input:not(:placeholder-shown)), :has(input:autofill)) label {
+  transform: translateY(calc(var(--spacing-3) * -1)) scale(0.78);
+}
+
+/* A label with help text shares a wrapper with it. The label goes into the box, and the help comes after it. */
+.auth .astryx-field > :has(> label) {
+  display: contents;
+}
+
+.auth .astryx-field > :has(> label) > :not(label) {
+  order: 1;
+}
+
+.auth .astryx-text-input {
+  height: var(--auth-control);
+  padding-inline: var(--auth-inset);
+  border-radius: var(--spacing-3);
+}
+
+.auth .astryx-text-input input {
+  height: 100%;
+  padding-block: calc(var(--spacing-5) + 2px) var(--spacing-1);
+  font-size: 1rem;
+}
+
+.auth .astryx-button[type='submit'] {
+  min-height: calc(var(--spacing-12) + var(--spacing-1));
+  margin-block-start: var(--spacing-2);
+  border-radius: var(--spacing-3);
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth .astryx-field label {
+    transition: none;
+  }
+}

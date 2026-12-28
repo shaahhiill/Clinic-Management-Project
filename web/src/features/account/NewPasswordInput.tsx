@@ -6,6 +6,7 @@ type Props = { value: string; onChange: (value: string) => void; error: Error | 
 export const NewPasswordInput = ({ value, onChange, error }: Props) => (
   <TextInput
     label="New password"
+    placeholder=" "
     description="At least 12 characters. A few unrelated words work well."
     type="password"
     htmlName="new-password"

@@ -64,7 +64,7 @@ public sealed class ScreenTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyn
                 "/", "/appointments", "/appointments > Week", "/appointments > List", "/appointments > Book appointment", "/queue", "/patients", "/patients/new",
                 p, $"{p} > Edit details", $"{p} > Change care team", $"{p} > Invite patient", $"{p}/appointments", $"{p}/documents", $"{p}/messages", $"/patients/{emailed}/messages > Send message", $"{p}/follow-up", $"{p}/billing",
                 $"/patients/{owed.PatientId}/billing/{owed.Id} > Record payment",
-                "/follow-ups", "/messages", "/reports/appointments", "/reports/schedules", "/reports/attendance", "/rota", "/staff", "/sites", "/invoices", "/account", "/nothing-here", "/settings",
+                "/follow-ups", "/messages", "/reports/appointments", "/reports/schedules", "/reports/attendance", "/rota", "/staff", "/sites", "/invoices", "/account", "/account > Change email", "/account > Change password", "/account > Set up", "/nothing-here", "/settings",
             ]),
             ("doctor@clinic.example",
             [

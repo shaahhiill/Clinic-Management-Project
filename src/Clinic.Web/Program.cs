@@ -20,14 +20,15 @@ using Clinic.Web.Messaging;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 
-// "migrate" and "seed" run as the schema owner. The web application never does.
-var command = args.FirstOrDefault(a => a is "migrate" or "seed");
+// These run as the schema owner. The web application never does. "prepare" also makes the database's users, for a hosted database.
+var command = args.FirstOrDefault(a => a is "migrate" or "seed" or "prepare");
 var connectionName = command is null ? "App" : "Owner";
 
 services.AddSingleton(TimeProvider.System);
@@ -51,8 +52,7 @@ services.AddIdentityCore<User>(o =>
         o.Password.RequireNonAlphanumeric = false;
     })
     .AddEntityFrameworkStores<ClinicDb>()
-    .AddDefaultTokenProviders();
-services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
+    .AddTokenProvider<AuthenticatorTokenProvider<User>>(TokenOptions.DefaultAuthenticatorProvider);
 
 services.AddAuthentication(SessionAuthentication.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthentication>(SessionAuthentication.SchemeName, null);
@@ -60,6 +60,18 @@ services.AddAuthentication(SessionAuthentication.SchemeName)
 services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAssertion(_ => false).Build());
 services.AddScoped<IAuthorizationHandler, AccessHandler>();
 services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuditRefusals>();
+
+// Behind a host's proxy every request comes from the proxy, so the visitor's address is read from a header. Only a header that the host
+// sets itself may be named here, because a visitor can send any other.
+var addressHeader = builder.Configuration["Proxy:AddressHeader"];
+if (addressHeader is not null)
+    services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        (o.ForwardedHeaders, o.ForwardedForHeaderName) = (ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto, addressHeader);
+        // The proxy's own address is not known in advance. Nothing else can reach the application.
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+    });
 
 services.AddRateLimiter(o =>
 {
@@ -112,11 +124,13 @@ var app = builder.Build();
 if (command is not null)
 {
     using var scope = app.Services.CreateScope();
+    if (command is "prepare") await DatabaseUsers.CreateAsync(app.Configuration);
     await scope.ServiceProvider.GetRequiredService<ClinicDb>().Database.MigrateAsync();
     if (command is "seed") await DemoSeed.RunAsync(scope.ServiceProvider);
     return;
 }
 
+if (addressHeader is not null) app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (!app.Environment.IsDevelopment())

@@ -1,6 +1,7 @@
 import { VStack } from '@astryxdesign/core/Layout';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Outlet, useLocation } from 'react-router';
+import { PRODUCT } from '../../app/product';
 import { ApiError } from '../../api/client';
 import { useCan, type Permission } from '../../app/session';
 import { Loading, LoadError, NotFound } from '../../app/states';
@@ -30,7 +31,7 @@ export function PatientRecord() {
   return (
     <VStack>
       {/* Browsers keep page titles in their history, so the title never names the patient. */}
-      <title>Patient record · Clinic</title>
+      <title>{`Patient record · ${PRODUCT}`}</title>
       {banner.data ? (
         <PatientBanner patient={banner.data} />
       ) : (

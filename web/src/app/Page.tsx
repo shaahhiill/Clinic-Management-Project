@@ -1,6 +1,7 @@
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Heading } from '@astryxdesign/core/Text';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { PRODUCT } from './product';
 
 type Props = { title: string; actions?: ReactNode; children: ReactNode };
 
@@ -11,7 +12,7 @@ export function Page({ title, actions, children }: Props) {
   useEffect(() => heading.current?.focus(), [title]);
   return (
     <VStack gap={5} padding={5}>
-      <title>{`${title} · Clinic`}</title>
+      <title>{`${title} · ${PRODUCT}`}</title>
       <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
         <Heading level={1} ref={heading} tabIndex={-1} style={{ outline: 'none' }}>
           {title}
