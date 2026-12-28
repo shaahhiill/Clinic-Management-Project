@@ -98,7 +98,7 @@ UUID keys. Times are stored in UTC and shown in Europe/London. Rota shifts store
 | Table | Key contents |
 |---|---|
 | Identity tables | Users with name, role, job title, specialty and registration number; authenticator keys, recovery codes; the hash of the newest password link; separate counts of wrong passwords and codes; and which administrator gave the access |
-| `UserSession` | User, created, last active, revoked, the user's security stamp when it began, and when a code was last entered |
+| `UserSession` | User, created, last active, revoked, the user's security stamp when it began, when a code was last entered, and whether it is a read-only demo |
 | `KnownDevice` | A browser that a person has signed in with, by the hash of its cookie, and its own count of wrong passwords |
 | `PatientAccount` | One login linked to one patient, how identity was checked, invited by, closed when and by whom |
 | `CareAssignment` | Patient, doctor, type (assigned or cover), start, end |
@@ -188,6 +188,7 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 - Cookie is HttpOnly, Secure and SameSite, and holds only a session reference
 - 15 minutes idle with a warning, 12 hours maximum. Screens that refresh themselves send `X-Clinic-Background`, which does not count as activity.
 - Every session carries the user's security stamp from when it began. Changing the password, email, role or authenticator changes the stamp, so older sessions stop at their next request, even one that was being made at that moment.
+- A demo session (`Features/Account/Demo.cs`) is refused by every endpoint that is not a GET, unless the endpoint is marked `AllowsDemo()`. Only patient search, the prescribing check, keep-alive and sign-out are.
 - Wrong passwords and codes are counted in one database step before they are checked, so guesses sent together cannot outrun the limit. See `Security/Attempts.cs`.
 - Security changes and the end of old sessions are saved in one transaction, and a caller who hangs up does not stop it.
 - Password links are random, kept only as a hash, and valid for one hour. They do not depend on keys in the server, so they survive a restart.

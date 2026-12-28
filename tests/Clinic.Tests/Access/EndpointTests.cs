@@ -14,7 +14,7 @@ public sealed class EndpointTests(ClinicApp app) : IClassFixture<ClinicApp>
     /// <summary>Adding to this list makes something public. Do so only on purpose.</summary>
     private static readonly string[] Public =
     [
-        "/api/auth/session", "/api/auth/sign-in", "/api/auth/forgot-password", "/api/auth/reset-password",
+        "/api/auth/session", "/api/auth/sign-in", "/api/auth/demo", "/api/auth/forgot-password", "/api/auth/reset-password",
         "/api/{**path}", "{*path:nonfile}",
     ];
 

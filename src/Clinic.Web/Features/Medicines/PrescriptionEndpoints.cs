@@ -4,6 +4,7 @@ using Clinic.Domain.Access;
 using Clinic.Domain.Medicines;
 using Clinic.Domain.Patients;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Account;
 using Clinic.Web.Features.Patients;
 using Clinic.Web.Features.Stock;
 using Clinic.Web.Security;
@@ -70,7 +71,7 @@ public static class PrescriptionEndpoints
 
         var patient = app.MapGroup("/api/patients/{patientId:guid}/prescriptions").WithTags("Prescriptions");
         patient.MapGet("", List).Requires(Permission.PrescriptionsRead);
-        patient.MapPost("/check", Check).Requires(Permission.PrescriptionsWrite);
+        patient.MapPost("/check", Check).Requires(Permission.PrescriptionsWrite).AllowsDemo();
         patient.MapPost("", Issue).Requires(Permission.PrescriptionsWrite);
         patient.MapPost("/{id:guid}/repeats", IssueRepeat).Requires(Permission.PrescriptionsWrite);
         patient.MapPost("/{id:guid}/cancel", Cancel).Requires(Permission.PrescriptionsWrite);

@@ -122,7 +122,7 @@ Purple gradients, glows, glass effects, emoji icons, decorative statistic cards,
 
 | Area | Screens |
 |---|---|
-| Public | Landing, sign in, authenticator code, forgotten password, reset password, accept invitation |
+| Public | Landing, sign in, try the demo, authenticator code, forgotten password, reset password, accept invitation |
 | Shared | Dashboard, command palette, my account, not found |
 | Patients | List and search, register, and the record: Summary, Timeline, History, Documents, Medicines, Labs, Appointments, Billing |
 | Access | Request emergency access |

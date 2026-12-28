@@ -1,4 +1,5 @@
 import { AppShell } from '@astryxdesign/core/AppShell';
+import { Banner } from '@astryxdesign/core/Banner';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -71,7 +72,7 @@ const sections: { title: string; links: NavLink[] }[] = [
 ];
 
 export function Shell() {
-  const { displayName, sites, organisationName } = useSession();
+  const { displayName, sites, organisationName, isDemo } = useSession();
   const site = useSite();
   const can = useCan();
   const { pathname } = useLocation();
@@ -83,6 +84,7 @@ export function Shell() {
   return (
     <AppShell
       variant="section"
+      banner={isDemo && <Banner status="info" container="section" title="Demo: nothing you do is saved" description="Every person and result here is invented." />}
       topNav={
         <TopNav
           label={PRODUCT}

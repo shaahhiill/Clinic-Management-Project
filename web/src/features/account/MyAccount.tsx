@@ -12,6 +12,7 @@ import { useSession } from '../../app/session';
 import { fieldStatus } from '../../app/states';
 import { AuthenticatorSteps } from './AuthenticatorSetup';
 import { NewPasswordInput } from './NewPasswordInput';
+import { PasswordInput } from './PasswordInput';
 
 export function MyAccount() {
   const { displayName, role, hasAuthenticator, email } = useSession();
@@ -85,9 +86,8 @@ const Row = ({ title, note, action, children }: RowProps) => (
 type PasswordProps = { value: string; onChange: (value: string) => void; error: Error | null };
 
 const CurrentPassword = ({ value, onChange, error }: PasswordProps) => (
-  <TextInput
+  <PasswordInput
     label="Current password"
-    type="password"
     htmlName="current-password"
     autoComplete="current-password"
     value={value}

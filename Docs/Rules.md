@@ -201,6 +201,7 @@ Arrived   -> Cancelled (left before being seen)
 - Nobody can reset their own authenticator. Another administrator does it.
 - Once someone has used an account, only they can change its email address. If they lose the mailbox, the account is closed and a new one made.
 - Closing an account ends its password and authenticator. Opening it again starts with a new link.
+- Where the demo is turned on, anyone can look around as any role except administrator. A demo session can read what its role can read, and the server refuses every change. It is off unless a setting turns it on, and must stay off where there are real patients.
 - An administrator cannot put a doctor on a care team if they made that doctor's account, or last changed its role or email. **Proposed**
 
 ## Clinical safety

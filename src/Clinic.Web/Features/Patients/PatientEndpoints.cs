@@ -3,6 +3,7 @@ using System.Globalization;
 using Clinic.Domain.Access;
 using Clinic.Domain.Patients;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Account;
 using Clinic.Web.Features.Portal;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -72,7 +73,7 @@ public static class PatientEndpoints
     {
         var patients = app.MapGroup("/api/patients").WithTags("Patients");
         // A POST, so that names and dates of birth never appear in an address or an access log.
-        patients.MapPost("/search", Search).Requires(Permission.DemographicsRead);
+        patients.MapPost("/search", Search).Requires(Permission.DemographicsRead).AllowsDemo();
         patients.MapPost("", Register).Requires(Permission.DemographicsWrite);
         patients.MapGet("/{patientId:guid}", GetBanner).Requires(Permission.DemographicsRead);
         patients.MapGet("/{patientId:guid}/details", GetDetails).Requires(Permission.DemographicsRead);

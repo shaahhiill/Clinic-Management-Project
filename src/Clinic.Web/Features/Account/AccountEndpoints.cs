@@ -37,9 +37,11 @@ public sealed record ChangePasswordRequest(
 public sealed record StageResponse(SessionStage Stage);
 
 /// <param name="Stage">Null when nobody is signed in.</param>
+/// <param name="IsDemo">Nothing can be saved in this session.</param>
+/// <param name="OffersDemo">Visitors may look around without an account.</param>
 public sealed record SessionResponse(
     SessionStage? Stage, string? DisplayName, Role? Role, IReadOnlyList<Permission> Permissions, int IdleSeconds,
-    bool HasAuthenticator, string? Email, IReadOnlyList<SiteName> Sites, string OrganisationName, int EmergencyHours);
+    bool HasAuthenticator, string? Email, IReadOnlyList<SiteName> Sites, string OrganisationName, int EmergencyHours, bool IsDemo, bool OffersDemo);
 
 public sealed record SiteName(Guid Id, string Name);
 
@@ -60,10 +62,11 @@ public static class AccountEndpoints
 
         auth.MapGet("/session", GetSession).AllowAnonymous();
         auth.MapPost("/sign-in", SignIn).AllowAnonymous().RequireRateLimiting(RateLimit);
+        auth.MapPost("/demo", Demo.StartAsync).AllowAnonymous().RequireRateLimiting(RateLimit);
         auth.MapPost("/code", EnterCode).RequiresStage(SessionStage.NeedsCode).RequireRateLimiting(RateLimit);
         auth.MapPost("/sign-out", SignOut)
-            .RequiresStage(SessionStage.Active, SessionStage.NeedsCode, SessionStage.NeedsAuthenticatorSetup);
-        auth.MapPost("/keep-alive", () => TypedResults.NoContent()).RequiresStage(SessionStage.Active);
+            .RequiresStage(SessionStage.Active, SessionStage.NeedsCode, SessionStage.NeedsAuthenticatorSetup).AllowsDemo();
+        auth.MapPost("/keep-alive", () => TypedResults.NoContent()).RequiresStage(SessionStage.Active).AllowsDemo();
 
         auth.MapPost("/confirm", ConfirmIdentity).RequiresStage(SessionStage.Active).RequireRateLimiting(RateLimit);
 
@@ -82,19 +85,19 @@ public static class AccountEndpoints
         auth.MapPost("/change-email", ChangeEmail).RequiresStage(SessionStage.Active).RequireRateLimiting(RateLimit);
     }
 
-    private static async Task<Ok<SessionResponse>> GetSession(CurrentUser current, ClinicDb db, CancellationToken ct)
+    private static async Task<Ok<SessionResponse>> GetSession(CurrentUser current, ClinicDb db, IConfiguration config, CancellationToken ct)
     {
         var idle = (int)UserSession.IdleLimit.TotalSeconds;
         if (current is not { UserId: { } id, Role: { } role, Stage: { } stage })
-            return TypedResults.Ok(new SessionResponse(null, null, null, [], idle, false, null, [], await db.Settings.Select(s => s.OrganisationName).SingleAsync(ct), 0));
+            return TypedResults.Ok(new SessionResponse(null, null, null, [], idle, false, null, [], await db.Settings.Select(s => s.OrganisationName).SingleAsync(ct), 0, false, Demo.IsEnabled(config)));
         if (stage is not SessionStage.Active)
-            return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle, false, null, [], current.Settings.OrganisationName, 0));
+            return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle, false, null, [], current.Settings.OrganisationName, 0, false, false));
 
         var user = await db.Users.Where(x => x.Id == id).Select(x => new { x.DisplayName, x.TwoFactorEnabled, x.Email }).SingleAsync(ct);
         var sites = await db.SitesFor(current).Where(s => s.IsActive).OrderBy(s => s.Name)
             .Select(s => new SiteName(s.Id, s.Name)).ToListAsync(ct);
         return TypedResults.Ok(new SessionResponse(
-            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Order()], idle, user.TwoFactorEnabled, user.Email, sites, current.Settings.OrganisationName, current.Settings.EmergencyHours));
+            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Order()], idle, user.TwoFactorEnabled, user.Email, sites, current.Settings.OrganisationName, current.Settings.EmergencyHours, current.IsDemo, false));
     }
 
     private static async Task<Results<Ok<StageResponse>, ProblemHttpResult>> SignIn(

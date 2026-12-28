@@ -67,8 +67,11 @@
 }
 
 .auth .astryx-button[type='submit'] {
-  min-height: calc(var(--spacing-12) + var(--spacing-1));
   margin-block-start: var(--spacing-2);
+}
+
+.auth .astryx-button:is([type='submit'], a) {
+  min-height: calc(var(--spacing-12) + var(--spacing-1));
   border-radius: var(--spacing-3);
   font-size: 1rem;
 }

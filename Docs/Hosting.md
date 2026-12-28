@@ -20,7 +20,7 @@ A free demonstration with invented data: the application on Render, the database
    ```
 4. Paste the connection string when asked. Nothing appears while you paste.
 
-The script makes two limited database users, the tables and the sample data. It shows the password of the demo accounts and puts the two values for Render on the clipboard.
+The script makes two limited database users, the tables and the sample data. It shows the password of the demo accounts and puts the values for Render on the clipboard.
 
 ### 2. Application, on Render
 
@@ -37,11 +37,18 @@ The script makes two limited database users, the tables and the sample data. It 
 
 Sign in as `admin@clinic.example` and connect an authenticator app. Until you do, anyone who has the demo password could connect theirs.
 
+## Try the demo
+
+`Demo__Enabled=true` lets any visitor look around as a doctor, nurse, receptionist, billing clerk or patient, without a password. The server refuses every change they try to make. Remove the setting to turn it off.
+
+- **Never turn it on where there are real patients**, because it opens records to everyone. It also shows visitors the names and email addresses on the staff page, so do not add real people there.
+- Each time the site wakes up, it adds rota and bookings for the days around today.
+
 ## Later
 
 - **New code:** Render builds and publishes `Develop` after every merge.
 - **A change to the database:** run `scripts\host-db.ps1` before merging. It remembers the connection string.
-- **More sample bookings:** the same script fills the days around today that are still empty. The rota covers 60 days from the first run.
+- **New passwords for the two database users:** `scripts\host-db.ps1 -NewPasswords`. The site stops working until you replace the values under **Environment** in Render with the ones on the clipboard.
 - **Another database:** `scripts\host-db.ps1 -NewDatabase`.
 
 ## How it fits together

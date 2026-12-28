@@ -14,7 +14,13 @@ public sealed class AccountScreenTests(ClinicApp app) : IClassFixture<ClinicApp>
 {
     private readonly Browser _browser = new(app);
 
-    public async ValueTask InitializeAsync() => await _browser.StartAsync();
+    public async ValueTask InitializeAsync()
+    {
+        app.Extra["Demo:Enabled"] = "true";
+        await _browser.StartAsync();
+        using var scope = app.Services.CreateScope();
+        await DemoSeed.RunAsync(scope.ServiceProvider);
+    }
 
     public ValueTask DisposeAsync() => _browser.DisposeAsync();
 
@@ -26,6 +32,8 @@ public sealed class AccountScreenTests(ClinicApp app) : IClassFixture<ClinicApp>
         await A_password_link_does_not_stay_in_the_address().WaitAsync(ct);
         await Signing_out_never_claims_more_than_happened().WaitAsync(ct);
         await Adding_staff_asks_for_a_code_and_then_goes_on(ct);
+        await A_password_can_be_shown_and_hidden().WaitAsync(ct);
+        await A_visitor_can_try_the_demo_and_save_nothing().WaitAsync(ct);
         Assert.Empty(_browser.Errors);
     }
 
@@ -35,6 +43,40 @@ public sealed class AccountScreenTests(ClinicApp app) : IClassFixture<ClinicApp>
         await page.GotoAsync("/reset-password#user=x&token=SECRET");
         await page.GetByLabel("New password").WaitForAsync();
         Assert.Equal($"{_browser.Url}/reset-password", await page.EvaluateAsync<string>("() => location.href"));
+    }
+
+    private async Task A_password_can_be_shown_and_hidden()
+    {
+        var page = await _browser.OpenAsync();
+        await page.GotoAsync("/sign-in");
+        var password = page.GetByLabel("Password", new() { Exact = true });
+        await password.FillAsync("visible to me");
+        Assert.Equal("password", await password.GetAttributeAsync("type"));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Show password" }).ClickAsync();
+        Assert.Equal(("text", "visible to me"), (await password.GetAttributeAsync("type"), await password.InputValueAsync()));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Hide password" }).ClickAsync();
+        Assert.Equal("password", await password.GetAttributeAsync("type"));
+        // Showing it must not have sent the form.
+        Assert.EndsWith("/sign-in", page.Url, StringComparison.Ordinal);
+    }
+
+    private async Task A_visitor_can_try_the_demo_and_save_nothing()
+    {
+        var page = await _browser.OpenAsync();
+        await page.GotoAsync("/sign-in");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Try the demo" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open as Reception" }).ClickAsync();
+        await page.GetByText("Demo: nothing you do is saved").WaitForAsync();
+        await page.GotoAsync("/patients/new");
+        await page.GetByLabel("First name").FillAsync("Demo");
+        await page.GetByLabel("Last name").FillAsync("Visitor");
+        await page.GetByLabel("Date of birth").FillAsync("3/4/1980");
+        await page.GetByLabel("Sex", new() { Exact = true }).First.ClickAsync();
+        await page.GetByRole(AriaRole.Option, new() { Name = "Female" }).ClickAsync();
+        await page.GetByLabel("Phone", new() { Exact = true }).FillAsync("0117 496 0999");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Register patient" }).ClickAsync();
+        await page.GetByText("This is a demo, so nothing is saved.").First.WaitForAsync();
+        Assert.False(await app.QueryAsync(db => db.Patients.AnyAsync(p => p.LastName == "Visitor")));
     }
 
     private async Task Signing_out_never_claims_more_than_happened()

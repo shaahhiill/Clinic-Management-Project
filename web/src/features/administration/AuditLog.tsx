@@ -27,6 +27,7 @@ const actions: Record<string, string> = {
   'access-refused': 'Refused an area',
   'signed-in': 'Signed in',
   'signed-out': 'Signed out',
+  'demo-started': 'Started the demo',
   'sign-in-failed': 'Failed to sign in',
   'locked-out': 'Locked out',
   'authenticator-failed': 'Wrong authenticator code',

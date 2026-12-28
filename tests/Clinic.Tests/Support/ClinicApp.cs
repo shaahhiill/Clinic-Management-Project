@@ -32,6 +32,9 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
     public TestClock Clock { get; } = new();
     public TestMail Mail { get; } = new();
 
+    /// <summary>Settings for this test class only. Set them before the server starts.</summary>
+    public Dictionary<string, string?> Extra { get; } = [];
+
     public static string ConnectionFor(string user, string database) =>
         new NpgsqlConnectionStringBuilder(Secrets.GetConnectionString(user)
             ?? throw new InvalidOperationException("Run scripts/setup.ps1 before the tests.")) { Database = database }.ConnectionString;
@@ -63,7 +66,7 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
             ["AccountRequestsPerMinute"] = "10000",
             ["Mail:PollSeconds"] = "0",
             ["PublicUrl"] = "https://clinic.test",
-        }));
+        }).AddInMemoryCollection(Extra));
         builder.ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock).AddSingleton<IMessageSender>(Mail));
     }
 

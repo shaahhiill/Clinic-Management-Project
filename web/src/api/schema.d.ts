@@ -78,6 +78,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DemoRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StageResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/code": {
         parameters: {
             query?: never;
@@ -8167,6 +8213,9 @@ export interface components {
             amount: number;
             reason: string;
         };
+        DemoRequest: {
+            role: components["schemas"]["Role"];
+        };
         DiagnosisItem: {
             /** Format: uuid */
             id: string;
@@ -9194,6 +9243,8 @@ export interface components {
             organisationName: string;
             /** Format: int32 */
             emergencyHours: number;
+            isDemo: boolean;
+            offersDemo: boolean;
         };
         /** @enum {unknown} */
         SessionStage: "NeedsCode" | "NeedsAuthenticatorSetup" | "Active" | null;

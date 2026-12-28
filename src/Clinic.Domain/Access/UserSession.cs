@@ -37,6 +37,9 @@ public sealed class UserSession : Entity
     /// <summary>When this person last proved who they are with a code. Changing someone's access needs that to be recent.</summary>
     public DateTimeOffset? ConfirmedAt { get; set; }
 
+    /// <summary>Started without a password on a demo server. It can look, but not change anything.</summary>
+    public bool IsDemo { get; init; }
+
     /// <summary>Wrong passwords and codes given inside this session. Too many end it.</summary>
     public int FailedChecks { get; set; }
 

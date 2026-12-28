@@ -14,11 +14,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinic.Web.Data;
 
-/// <summary>Fictional data for development. Never runs outside development and the tests.</summary>
+/// <summary>Fictional data for development, the tests and a hosted demo.</summary>
 public static class DemoSeed
 {
     /// <summary>Published in the README on purpose, for development databases. A hosted demo gets a private one through Demo:Password.</summary>
     public const string Password = "Clinic-Demo-2026";
+
+    public const string PatientEmail = "patient@clinic.example";
 
     public static readonly (string Email, string Name, Role Role)[] Staff =
     [
@@ -33,7 +35,7 @@ public static class DemoSeed
     public static async Task RunAsync(IServiceProvider services)
     {
         if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment() && !services.GetRequiredService<IHostEnvironment>().IsEnvironment("Testing"))
-            throw new InvalidOperationException("Demo data can only be added in the Development environment.");
+            throw new InvalidOperationException("Demo accounts can only be added in the Development environment.");
 
         var users = services.GetRequiredService<UserManager<User>>();
         var password = services.GetRequiredService<IConfiguration>()["Demo:Password"] ?? Password;
@@ -49,6 +51,7 @@ public static class DemoSeed
 
         var db = services.GetRequiredService<ClinicDb>();
         if (!await db.Sites.AnyAsync()) await AddOrganisationAsync(db);
+        await AddRotaAsync(db);
         if (!await db.Patients.AnyAsync()) await AddPatientsAsync(db);
         await AddAppointmentsAsync(db);
         if (!await db.Consultations.AnyAsync()) await AddConsultationsAsync(db);
@@ -60,14 +63,37 @@ public static class DemoSeed
         if (!await db.PatientAccounts.AnyAsync()) await AddPatientAccountAsync(db, users, password);
     }
 
+    /// <summary>For a demo that stays up: gives the coming days a rota and bookings, and lets time pass for the bookings that are over.
+    /// Does nothing where the sample clinic is not installed.</summary>
+    public static async Task KeepCurrentAsync(ClinicDb db)
+    {
+        if (await db.Users.CountAsync(u => Staff.Select(s => s.Email).Contains(u.Email)) != Staff.Length || !await db.Patients.AnyAsync()) return;
+        await AddRotaAsync(db);
+        await AddAppointmentsAsync(db);
+        var now = DateTimeOffset.UtcNow;
+        var over = now.AddMinutes(-20);
+        var reception = await db.Users.Where(u => u.Role == Role.Receptionist).Select(u => u.Id).FirstAsync();
+        foreach (var visit in await db.Appointments.Where(a => (a.Status == AppointmentStatus.Scheduled || a.Status == AppointmentStatus.Arrived) && a.End < over).ToListAsync())
+            Advance(visit, now, reception);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Brings a visit to where it would be by now.</summary>
+    private static void Advance(Appointment visit, DateTimeOffset now, Guid reception)
+    {
+        if (visit.Status is AppointmentStatus.Scheduled && visit.Start < now.AddMinutes(10)) visit.MoveTo(AppointmentStatus.Arrived, reception, visit.Start.AddMinutes(-10));
+        if (visit.Status is not AppointmentStatus.Arrived || visit.End >= now.AddMinutes(-20)) return;
+        visit.MoveTo(AppointmentStatus.InConsultation, visit.ClinicianId, visit.Start);
+        visit.MoveTo(AppointmentStatus.Completed, visit.ClinicianId, visit.End);
+    }
+
     /// <summary>One patient's login, for someone with something on every page.</summary>
     private static async Task AddPatientAccountAsync(ClinicDb db, UserManager<User> users, string password)
     {
         var patient = await db.Patients.OrderByDescending(p => db.LabOrders.Any(o => o.PatientId == p.Id && o.Status == LabStatus.Released))
             .ThenByDescending(p => db.Prescriptions.Any(x => x.PatientId == p.Id) && db.Prescriptions.Count(x => x.PatientId == p.Id) < 20)
             .ThenByDescending(p => p.AllergyStatus == AllergyStatus.Recorded).ThenBy(p => p.ClinicNumber).FirstAsync();
-        const string email = "patient@clinic.example";
-        var user = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = $"{patient.FirstName} {patient.LastName}", Role = Role.Patient, HasChosenPassword = true };
+        var user = new User { UserName = PatientEmail, Email = PatientEmail, EmailConfirmed = true, DisplayName = $"{patient.FirstName} {patient.LastName}", Role = Role.Patient, HasChosenPassword = true };
         var result = await users.CreateAsync(user, password);
         if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
         db.Add(new PatientAccount
@@ -331,12 +357,7 @@ public static class DemoSeed
                 };
                 db.Add(visit);
                 if (visit.End < now && random.Next(10) == 0) visit.MoveTo(AppointmentStatus.DidNotAttend, reception, start.AddMinutes(20));
-                else if (start < now.AddMinutes(10)) visit.MoveTo(AppointmentStatus.Arrived, reception, start.AddMinutes(-10));
-                if (visit.Status is AppointmentStatus.Arrived && visit.End < now.AddMinutes(-20))
-                {
-                    visit.MoveTo(AppointmentStatus.InConsultation, shift.UserId, start);
-                    visit.MoveTo(AppointmentStatus.Completed, shift.UserId, visit.End);
-                }
+                else Advance(visit, now, reception);
             }
         }
         await db.SaveChangesAsync();
@@ -393,23 +414,15 @@ public static class DemoSeed
         await db.SaveChangesAsync();
     }
 
-    /// <summary>Two sites, their rooms, and a rota from last month to two months ahead.</summary>
+    /// <summary>Two sites, their rooms and the people who work there.</summary>
     private static async Task AddOrganisationAsync(ClinicDb db)
     {
         // Phone numbers are from the ranges Ofcom reserves for fiction.
         var harbour = new Site { Name = "Harbour Street", Address = "14 Harbour Street, Bristol, BS1 0AA", Phone = "0117 496 0110" };
         var millbrook = new Site { Name = "Millbrook", Address = "3 Mill Lane, Bath, BA1 0AA", Phone = "0117 496 0145" };
-        Room Add(Site site, string name, RoomType type)
-        {
-            var room = new Room { SiteId = site.Id, Name = name, Type = type };
-            site.Rooms.Add(room);
-            return room;
-        }
-        var room1 = Add(harbour, "Room 1", RoomType.Consulting);
-        var room2 = Add(harbour, "Room 2", RoomType.Consulting);
-        var treatment = Add(harbour, "Treatment room", RoomType.Treatment);
-        var surgery = Add(millbrook, "Surgery", RoomType.Consulting);
-        Add(millbrook, "Treatment room", RoomType.Treatment);
+        foreach (var name in new[] { "Room 1", "Room 2" }) harbour.Rooms.Add(new Room { SiteId = harbour.Id, Name = name, Type = RoomType.Consulting });
+        millbrook.Rooms.Add(new Room { SiteId = millbrook.Id, Name = "Surgery", Type = RoomType.Consulting });
+        foreach (var site in new[] { harbour, millbrook }) site.Rooms.Add(new Room { SiteId = site.Id, Name = "Treatment room", Type = RoomType.Treatment });
         db.AddRange(harbour, millbrook);
 
         var people = await db.Users.ToDictionaryAsync(u => u.Email!);
@@ -426,25 +439,36 @@ public static class DemoSeed
         Describe("billing@clinic.example", "Finance officer", null, null, harbour, millbrook);
         Describe("admin@clinic.example", "Practice manager", null, null);
 
-        void Shift(string email, Site site, Room room, DateOnly date, int start, int end) => db.Add(new RotaShift
-        {
-            UserId = people[email].Id, SiteId = site.Id, RoomId = room.Id, Date = date, Start = new(start, 0), End = new(end, 0),
-        });
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        for (var day = today.AddDays(-30); day <= today.AddDays(60); day = day.AddDays(1))
-        {
-            // Weekdays, plus every day in the first week so that a demo always has a clinic running.
-            var isOpen = day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) || (day >= today && day < today.AddDays(7));
-            if (!isOpen) continue;
-            if (day.DayOfWeek is DayOfWeek.Thursday) Shift("doctor@clinic.example", millbrook, surgery, day, 9, 17);
-            else Shift("doctor@clinic.example", harbour, room1, day, 9, 17);
-            if (day.DayOfWeek is not DayOfWeek.Friday) Shift("doctor2@clinic.example", harbour, room2, day, 10, 18);
-            Shift("nurse@clinic.example", harbour, treatment, day, 8, 16);
-        }
         db.Add(new StaffAbsence
         {
-            UserId = people["doctor2@clinic.example"].Id, From = today.AddDays(10), To = today.AddDays(14), Type = AbsenceType.AnnualLeave,
+            UserId = people["doctor2@clinic.example"].Id, From = Today.AddDays(10), To = Today.AddDays(14), Type = AbsenceType.AnnualLeave,
         });
+        await db.SaveChangesAsync();
+    }
+
+    private static DateOnly Today => ClinicTime.Date(DateTimeOffset.UtcNow);
+
+    /// <summary>From last month to two months ahead. Days that have a rota already are left alone.</summary>
+    private static async Task AddRotaAsync(ClinicDb db)
+    {
+        var rooms = await (from r in db.Rooms join s in db.Sites on r.SiteId equals s.Id select new { r.Id, r.SiteId, Name = s.Name + ", " + r.Name }).ToDictionaryAsync(r => r.Name);
+        var people = await db.Users.Where(u => u.Role == Role.Doctor || u.Role == Role.Nurse).ToDictionaryAsync(u => u.Email!, u => u.Id);
+        var (first, last) = (Today.AddDays(-30), Today.AddDays(60));
+        var done = (await db.Shifts.Where(s => s.Date >= first).Select(s => s.Date).Distinct().ToListAsync()).ToHashSet();
+        void Shift(string email, string room, DateOnly date, int start, int end)
+        {
+            // Someone may have renamed a room since.
+            if (rooms.TryGetValue(room, out var r)) db.Add(new RotaShift { UserId = people[email], SiteId = r.SiteId, RoomId = r.Id, Date = date, Start = new(start, 0), End = new(end, 0) });
+        }
+        for (var day = first; day <= last; day = day.AddDays(1))
+        {
+            // Weekdays, plus every day in the coming week so that a demo always has a clinic running.
+            var isOpen = day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) || (day >= Today && day < Today.AddDays(7));
+            if (!isOpen || done.Contains(day)) continue;
+            Shift("doctor@clinic.example", day.DayOfWeek is DayOfWeek.Thursday ? "Millbrook, Surgery" : "Harbour Street, Room 1", day, 9, 17);
+            if (day.DayOfWeek is not DayOfWeek.Friday) Shift("doctor2@clinic.example", "Harbour Street, Room 2", day, 10, 18);
+            Shift("nurse@clinic.example", "Harbour Street, Treatment room", day, 8, 16);
+        }
         await db.SaveChangesAsync();
     }
 }

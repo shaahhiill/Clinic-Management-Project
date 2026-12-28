@@ -14,14 +14,14 @@ public sealed class Sessions(ClinicDb db, TimeProvider clock, IHttpContextAccess
     private static readonly TimeSpan ActivityStep = TimeSpan.FromSeconds(30);
 
     /// <summary>Adds a session. The caller saves changes, so the audit event is in the same transaction.</summary>
-    public UserSession Start(User user, SessionStage stage, bool hasConfirmed = false)
+    public UserSession Start(User user, SessionStage stage, bool hasConfirmed = false, bool isDemo = false)
     {
         var token = RandomNumberGenerator.GetBytes(32);
         var now = clock.GetUtcNow();
         var session = new UserSession
         {
             UserId = user.Id, TokenHash = SHA256.HashData(token), CreatedAt = now, LastActiveAt = now, Stage = stage,
-            SecurityStamp = user.SecurityStamp!, ConfirmedAt = hasConfirmed ? now : null,
+            SecurityStamp = user.SecurityStamp!, ConfirmedAt = hasConfirmed ? now : null, IsDemo = isDemo,
         };
         db.Sessions.Add(session);
         http.HttpContext!.Response.Cookies.Append(CookieName, Convert.ToHexString(token), Options());
