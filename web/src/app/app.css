@@ -1,0 +1,24 @@
+/* Small corrections to Astryx parts that apply everywhere. Tokens only. */
+
+/* One drawer taking the place of another, or one already leaving. See SideDrawer.tsx. */
+.drawer-replacing,
+.drawer-replacing::backdrop {
+  transition: none !important;
+}
+
+/* A quiet button in a table starts where the text of its column starts. */
+.astryx-table-cell > .astryx-button[data-variant='ghost']:first-child,
+.astryx-table-cell > .astryx-stack > .astryx-button[data-variant='ghost']:first-child {
+  margin-inline-start: calc(var(--spacing-3) * -1);
+}
+
+/* In rows of several lines it also sits on the first line of text. */
+.first-line .astryx-table-cell > .astryx-button[data-variant='ghost']:first-child,
+.first-line .astryx-table-cell > .astryx-stack > .astryx-button[data-variant='ghost']:first-child {
+  margin-block-start: calc(var(--spacing-1) * -1);
+}
+
+/* Numbers sit at the end of their column, so text after them needs room. */
+:is(td, th)[style*='text-align: end'] + :is(td, th):not([style*='text-align: end']) {
+  padding-inline-start: var(--spacing-6);
+}

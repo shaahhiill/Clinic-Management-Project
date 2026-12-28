@@ -67,6 +67,7 @@ export function VitalsPart({ patientId, appointmentId, isCompact }: { patientId:
               idKey="id"
               density="compact"
               verticalAlign="top"
+              className="first-line"
               aria-label="Vitals"
               emptyState={<EmptyState title="None recorded" isCompact />}
               columns={[

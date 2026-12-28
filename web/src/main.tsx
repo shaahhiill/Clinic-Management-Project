@@ -2,6 +2,7 @@ import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/fonts.css';
 import './themes/clinic/clinic.css';
+import './app/app.css';
 import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';

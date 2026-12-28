@@ -73,9 +73,9 @@ public static class AccountEndpoints
     {
         var idle = (int)UserSession.IdleLimit.TotalSeconds;
         if (current is not { UserId: { } id, Role: { } role, Stage: { } stage })
-            return TypedResults.Ok(new SessionResponse(null, null, null, [], idle, false, [], new Settings().OrganisationName, 0));
+            return TypedResults.Ok(new SessionResponse(null, null, null, [], idle, false, [], await db.Settings.Select(s => s.OrganisationName).SingleAsync(ct), 0));
         if (stage is not SessionStage.Active)
-            return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle, false, [], new Settings().OrganisationName, 0));
+            return TypedResults.Ok(new SessionResponse(stage, null, null, [], idle, false, [], current.Settings.OrganisationName, 0));
 
         var user = await db.Users.Where(x => x.Id == id).Select(x => new { x.DisplayName, x.TwoFactorEnabled }).SingleAsync(ct);
         var sites = await db.SitesFor(current).Where(s => s.IsActive).OrderBy(s => s.Name)

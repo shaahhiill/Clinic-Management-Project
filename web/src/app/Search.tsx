@@ -70,6 +70,8 @@ export function Search({ pages }: { pages: { label: string; to: string }[] }) {
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         label="Search"
+        // Opened from the keyboard all day, so it is simply there.
+        style={{ animation: 'none' }}
         searchSource={source}
         input={<CommandPaletteInput placeholder={can('DemographicsRead') ? 'Patient or page' : 'Page'} />}
         emptySearchText={can('DemographicsRead') ? 'Nothing found. For a patient, try their date of birth or clinic ID.' : 'Nothing found'}

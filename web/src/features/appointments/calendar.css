@@ -64,9 +64,11 @@
   color: transparent;
   font-size: 0.75rem;
 }
-.calendar-free:hover {
-  background: var(--color-accent-muted);
-  color: var(--color-text-accent);
+@media (hover: hover) and (pointer: fine) {
+  .calendar-free:hover {
+    background: var(--color-accent-muted);
+    color: var(--color-text-accent);
+  }
 }
 .calendar-visit {
   background: var(--color-accent-muted);
@@ -84,8 +86,18 @@
   background-image: none;
   background-color: var(--color-background-gray);
 }
-.calendar-visit:hover {
-  outline: 1px solid var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .calendar-visit:hover {
+    outline: 1px solid var(--color-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-visit {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .calendar-visit:active {
+    transform: scale(0.98);
+  }
 }
 .calendar-visit:focus-visible {
   outline: 2px solid var(--color-accent);

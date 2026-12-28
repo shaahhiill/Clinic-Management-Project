@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { useEffect, useRef } from 'react';
+import { useSessionQuery } from '../app/session';
 import { useIsDark } from '../app/theme';
 import { ThemeToggle } from '../app/ThemeToggle';
 import { mountMonthTray } from './hairline/monthTray';
@@ -35,7 +36,7 @@ export default function Landing() {
       <meta name="description" content="Bookings, notes, prescriptions and billing for a clinic with several sites." />
 
       <header className="landing-nav landing-wide">
-        <strong>Clinic</strong>
+        <strong>{useSessionQuery().data?.organisationName}</strong>
         <div>
           <ThemeToggle />
           <Button label="Sign in" href="/sign-in" />
