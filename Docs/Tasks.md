@@ -115,11 +115,12 @@ A box is ticked only when the work is finished and checked, in the same commit a
 
 ## 15. Verify and finish
 
-- [ ] Every endpoint against every role, signed out, and wrong site
-- [ ] Keyboard-only core journey, and axe on every screen in light and dark
-- [ ] Every screen viewed at 1440 and 820 px, key tasks at 390 px
+- [x] Every endpoint against every role, signed out, and wrong site
+- [x] Keyboard-only core journey, and axe on every screen in light and dark
+- [x] Every screen viewed at 1440 and 820 px, key tasks at 390 px
 - [ ] Motion review (project owner runs `/review-animations`)
+- [x] Light and dark switch at the top of every page
 - [ ] Unslop plan shown, approved, applied
-- [ ] Legacy code removed
-- [ ] README with setup, architecture, demo logins, screenshots
+- [x] Legacy code removed
+- [x] README with setup, architecture, demo logins, screenshots
 - [ ] Final report: what works, what was tested, what remains

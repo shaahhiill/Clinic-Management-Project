@@ -1,6 +1,6 @@
-/* Hallmark · v2.0.0 · shape: Workbench · theme: clinic (the project's own, Docs/Design.md) · genre: modern-minimal · job: sign in · hero: Stage, text left, figure right · nav: a name and one action · footer: two plain lines · signature: the month tray, a desk calendar holding record cards · surface: absolute */
+/* Hallmark · v2.0.0 · shape: Workbench · theme: clinic (the project's own, Docs/Design.md) · genre: modern-minimal · job: sign in · hero: Stage, text left, figure right · nav: a name and one action · footer: none, the sign-in band closes the page · signature: the month tray, a desk calendar holding record cards · surface: absolute */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, a tool's front door has little to argue; led with who may not open a record */
-/* Hallmark · waive 26b · every button is an Astryx Button, whose own stylesheet has the pressed and disabled states · this file styles no control of its own except one footer link */
+/* Hallmark · waive 26b · every button is an Astryx Button, whose own stylesheet has the pressed and disabled states · this file styles no control of its own */
 
 html,
 body {
@@ -62,8 +62,7 @@ body {
 }
 
 .landing h2 + p,
-.landing-access > p,
-.landing-footer {
+.landing-access > p {
   color: var(--color-text-secondary);
 }
 
@@ -78,6 +77,11 @@ body {
   justify-content: space-between;
   padding-block: var(--spacing-4);
   font-size: var(--font-size-xl);
+}
+
+.landing-nav div {
+  display: flex;
+  gap: var(--spacing-2);
 }
 
 .landing-hero {
@@ -120,7 +124,7 @@ body {
   padding-bottom: var(--landing-gap);
 }
 
-.landing picture {
+.landing figure > div {
   display: block;
   overflow: hidden;
   border: 1px solid var(--color-border-emphasized);
@@ -239,30 +243,6 @@ body {
   justify-content: space-between;
 }
 
-.landing-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-3) var(--spacing-8);
-  justify-content: space-between;
-  padding-block: var(--spacing-8);
-  font-size: var(--landing-small);
-}
-
-.landing-footer a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.landing-footer a:hover {
-  color: var(--color-accent);
-}
-
-.landing-footer a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
 @media (max-width: 52rem) {
   .landing-hero,
   .landing-visit,
@@ -278,7 +258,7 @@ body {
 
 @media (max-width: 34rem) {
   /* A whole desktop screen would be too small to read here, so show its main part, past the menu, at a larger size. */
-  .landing :is(.landing-calendar, .landing-record) picture {
+  .landing :is(.landing-calendar, .landing-record) figure > div {
     aspect-ratio: 5 / 6;
   }
 

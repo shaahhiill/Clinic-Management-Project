@@ -1,6 +1,7 @@
 /* The day and week grid. Astryx has a date picker but no scheduler. Tokens only. */
 .calendar {
-  --hour: 5rem;
+  /* Tall enough for a 15-minute visit to be an easy target. */
+  --hour: 6.5rem;
   display: grid;
   grid-template-columns: 3.5rem repeat(var(--columns), minmax(8.5rem, 1fr));
   overflow-x: auto;
@@ -49,8 +50,8 @@
   inset-inline: 2px;
   top: calc(var(--at) * var(--hour) + 1px);
   height: calc(var(--length) * var(--hour) - 2px);
-  min-height: 1.125rem;
-  padding: 0 var(--spacing-1-5, 6px);
+  min-height: 1.5rem;
+  padding: 0.1875rem var(--spacing-1-5);
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-inner);

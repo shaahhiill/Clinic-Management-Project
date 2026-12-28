@@ -14,7 +14,7 @@ import { addDays, today, type ISODate } from '../../app/dates';
 import { EditDrawer, useSave } from '../../app/EditDrawer';
 import { Page } from '../../app/Page';
 import { setSite, useSite } from '../../app/site';
-import { fieldStatus, Loaded, NotFound } from '../../app/states';
+import { fieldStatus, Loaded } from '../../app/states';
 
 type Report = Schemas['ReportListItem'];
 /** Every report has the same addresses under its own name, so one stands for all of them here. */
@@ -47,7 +47,11 @@ export function Reports() {
       <Loaded query={reports} rows={3}>
         {(all) => {
           const report = slug ? all.find((r) => r.slug === slug) : all[0];
-          return report ? <Body key={report.slug} siteId={site.id} report={report} all={all} /> : <NotFound />;
+          return report ? (
+            <Body key={report.slug} siteId={site.id} report={report} all={all} />
+          ) : (
+            <EmptyState title="No such report" description="The link may be wrong, or your role may not include it." headingLevel={2} actions={<Button label="See your reports" href="/reports" />} />
+          );
         }}
       </Loaded>
     </Page>
@@ -130,7 +134,7 @@ function Rows({ title, result: r }: { title: string; result: Schemas['ReportResp
       idKey="id"
       density="compact"
       aria-label={title}
-      emptyState={<EmptyState title="Nothing to report" description="Try another period or site." isCompact />}
+      emptyState={<EmptyState title="Nothing to report" description="Try another period or site." isCompact headingLevel={2} />}
       columns={r.columns.map((c, i) => ({
         key: c.name,
         header: c.name,

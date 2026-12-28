@@ -13,7 +13,7 @@ Calm, clinical and quick for people who use it all day. The patient and the next
 - **Components:** Astryx for the whole application. Read `npx astryx component <Name>` before using one.
 - **Theme:** start from Astryx `neutral`, the maintained theme, extended in `web/src/themes/clinic/clinicTheme.ts`. Rebuild it with `npx astryx theme build src/themes/clinic/clinicTheme.ts` after a change.
 - **Tokens only:** no fixed colours, spacing or sizes in application code.
-- **Light and dark:** follows the system setting, and the user can change it.
+- **Light and dark:** follows the device. A button at the top of every page, signed in or not, changes it, and the choice is remembered in that browser. Changing back to the device's own colours also goes back to following the device.
 - **Text:** 14 px base. Numbers in tables use equal-width figures and align right.
 - **Dates:** `26 Dec 2026`, 24-hour time. Never a purely numeric date.
 

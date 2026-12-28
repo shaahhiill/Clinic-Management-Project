@@ -21,9 +21,9 @@ const useMyResults = () => useQuery({ queryKey: ['my', 'results'], queryFn: () =
 type Appointment = Schemas['MyAppointment'];
 const isAhead = (a: Appointment) => a.date >= today() && a.status === 'Scheduled';
 
-const Entry = ({ title, children }: { title: string; children: ReactNode }) => (
+const Entry = ({ title, level = 3, children }: { title: string; level?: 2 | 3; children: ReactNode }) => (
   <VStack gap={1} as="article" aria-label={title} style={{ borderBlockEnd: '1px solid var(--color-border)', paddingBlockEnd: 'var(--spacing-3)' }}>
-    <Heading level={3}>{title}</Heading>
+    <Heading level={level}>{title}</Heading>
     {children}
   </VStack>
 );
@@ -222,7 +222,7 @@ export function MyInvoices() {
           ) : (
             <VStack gap={4} maxWidth={640}>
               {all.map((i) => (
-                <Entry key={i.id} title={`${showDate(i.issuedOn)}, ${showMoney(i.total)}`}>
+                <Entry level={2} key={i.id} title={`${showDate(i.issuedOn)}, ${showMoney(i.total)}`}>
                   <Text weight={i.balance > 0 ? 'semibold' : 'normal'}>{amountWords(i)}.</Text>
                   <Text>{i.services.join(', ')}</Text>
                   <HStack gap={3} vAlign="center" wrap="wrap">

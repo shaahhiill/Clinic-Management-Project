@@ -4,7 +4,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
-import { pixel, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -64,8 +64,8 @@ function Allergies() {
           density="compact"
           aria-label="Allergies"
           columns={[
-            { key: 'substance', header: 'Allergic to' },
-            { key: 'reaction', header: 'Reaction' },
+            { key: 'substance', header: 'Allergic to', width: proportional(1, { minWidth: 100 }) },
+            { key: 'reaction', header: 'Reaction', width: proportional(1, { minWidth: 100 }) },
             { key: 'severity', header: 'Severity', width: pixel(120) },
             ...(canEdit
               ? [
@@ -162,17 +162,17 @@ function Conditions() {
             aria-label="Medical history"
             emptyState={<EmptyState title="Nothing recorded" isCompact />}
             columns={[
-              { key: 'condition', header: 'Condition' },
-              { key: 'onsetYear', header: 'Since', width: pixel(90), renderCell: (h) => h.onsetYear ?? '–' },
-              { key: 'status', header: 'Status', width: pixel(110) },
-              { key: 'notes', header: 'Notes', renderCell: (h) => h.notes ?? '–' },
-              { key: 'recordedBy', header: 'Recorded', renderCell: (h) => `${h.recordedBy}, ${showWhen(h.recordedAt)}` },
+              { key: 'condition', header: 'Condition', width: proportional(1, { minWidth: 100 }) },
+              { key: 'onsetYear', header: 'Since', width: pixel(66), renderCell: (h) => h.onsetYear ?? '–' },
+              { key: 'status', header: 'Status', width: pixel(84) },
+              { key: 'notes', header: 'Notes', width: proportional(1, { minWidth: 80 }), renderCell: (h) => h.notes ?? '–' },
+              { key: 'recordedBy', header: 'Recorded', width: proportional(1, { minWidth: 110 }), renderCell: (h) => `${h.recordedBy}, ${showWhen(h.recordedAt)}` },
               ...(canEdit
                 ? [
                     {
                       key: 'edit',
                       header: 'Actions',
-                      width: pixel(100),
+                      width: pixel(76),
                       renderCell: (h: Entry) => (
                         <Button size="sm" variant="ghost" label={`Edit ${h.condition}`} onClick={() => setEditing(h)}>
                           Edit

@@ -30,7 +30,7 @@ export function Services() {
               idKey="id"
               density="compact"
               aria-label="Services"
-              emptyState={<EmptyState title="No services yet" description="Add what the clinic charges for." isCompact />}
+              emptyState={<EmptyState title="No services yet" description="Add what the clinic charges for." isCompact headingLevel={2} />}
               columns={[
                 { key: 'code', header: 'Code', width: pixel(100) },
                 { key: 'name', header: 'Service', width: proportional(1, { minWidth: 160 }) },

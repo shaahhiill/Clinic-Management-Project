@@ -1,11 +1,10 @@
-import { Divider } from '@astryxdesign/core/Divider';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Link } from '@astryxdesign/core/Link';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Text } from '@astryxdesign/core/Text';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { api, call } from '../../api/client';
 import { showWhen } from '../../app/dates';
 import { Loaded } from '../../app/states';
@@ -33,9 +32,14 @@ export function Timeline() {
           ) : (
             <VStack gap={3} as="ol" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {items.map((i, n) => (
-                <Fragment key={`${i.at}${i.title}`}>
-                  {n > 0 && <Divider />}
-                  <HStack as="li" gap={4} wrap="wrap" vAlign="start">
+                <HStack
+                  key={`${i.at}${i.title}`}
+                  as="li"
+                  gap={4}
+                  wrap="wrap"
+                  vAlign="start"
+                  style={n > 0 ? { borderBlockStart: '1px solid var(--color-border)', paddingBlockStart: 'var(--spacing-3)' } : undefined}
+                >
                     <Text type="supporting" hasTabularNumbers style={{ flex: '0 0 9.5rem' }}>
                       {showWhen(i.at)}
                     </Text>
@@ -48,8 +52,7 @@ export function Timeline() {
                       ))}
                       <Text type="supporting">{i.by}</Text>
                     </VStack>
-                  </HStack>
-                </Fragment>
+                </HStack>
               ))}
             </VStack>
           );

@@ -25,7 +25,7 @@ export function AppointmentTable({ label, items, empty, onOpen, hasYear, hides =
       idKey="id"
       density="compact"
       aria-label={label}
-      emptyState={<EmptyState title={empty} isCompact />}
+      emptyState={<EmptyState title={empty} isCompact headingLevel={2} />}
       columns={[
         ...(hides.includes('date')
           ? []

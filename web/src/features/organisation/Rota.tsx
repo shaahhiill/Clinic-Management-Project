@@ -155,7 +155,7 @@ function Entry({ text, detail, isOff, about, onRemove }: EntryProps) {
     <VStack hAlign="start">
       <Text hasTabularNumbers color={isOff ? 'secondary' : 'primary'} hasStrikethrough={isOff}>
         {text}
-      </Text>
+      </Text>{' '}
       {detail && <Text type="supporting">{detail}</Text>}
     </VStack>
   );
@@ -164,7 +164,7 @@ function Entry({ text, detail, isOff, about, onRemove }: EntryProps) {
     <Button
       variant="ghost"
       size="sm"
-      label={`${text}${detail ? `, ${detail}` : ''}, ${about}. Remove`}
+      label={`${text}${detail ? ` ${detail}` : ''}, ${about}. Remove`}
       onClick={onRemove}
       style={{ height: 'auto', paddingInline: 'var(--spacing-1)', textAlign: 'start' }}
     >

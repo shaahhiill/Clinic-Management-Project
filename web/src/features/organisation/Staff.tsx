@@ -4,7 +4,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { MultiSelector } from '@astryxdesign/core/MultiSelector';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
-import { pixel, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -41,15 +41,16 @@ export function Staff() {
               idKey="id"
               density="compact"
               aria-label="Staff"
-              emptyState={<EmptyState title="Nobody matches" description="Try part of a name." isCompact />}
+              emptyState={<EmptyState title="Nobody matches" description="Try part of a name." isCompact headingLevel={2} />}
               columns={[
-                { key: 'name', header: 'Name' },
+                { key: 'name', header: 'Name', width: proportional(1, { minWidth: 120 }) },
                 { key: 'role', header: 'Role', width: pixel(130) },
-                { key: 'jobTitle', header: 'Job title', renderCell: (s) => s.jobTitle ?? '–' },
-                { key: 'specialty', header: 'Specialty', renderCell: (s) => s.specialty ?? '–' },
+                { key: 'jobTitle', header: 'Job title', width: proportional(1, { minWidth: 105 }), renderCell: (s) => s.jobTitle ?? '–' },
+                { key: 'specialty', header: 'Specialty', width: proportional(1, { minWidth: 110 }), renderCell: (s) => s.specialty ?? '–' },
                 {
                   key: 'siteIds',
                   header: 'Sites',
+                  width: proportional(1, { minWidth: 120 }),
                   // People at sites this user does not work at are listed without naming those sites.
                   renderCell: (s) => (s.role === 'Admin' ? 'All' : s.siteIds.map(siteName).filter(Boolean).join(', ') || 'Another site'),
                 },

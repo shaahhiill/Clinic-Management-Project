@@ -82,7 +82,7 @@ export function AuditLog() {
                 density="compact"
                 verticalAlign="top"
                 aria-label="Audit log"
-                emptyState={<EmptyState title="Nothing recorded" description="Try other dates or fewer filters." isCompact />}
+                emptyState={<EmptyState title="Nothing recorded" description="Try other dates or fewer filters." isCompact headingLevel={2} />}
                 columns={[
                   { key: 'at', header: 'When', width: pixel(116), renderCell: (e) => showWhen(e.at) },
                   {

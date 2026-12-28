@@ -5,7 +5,7 @@ import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
-import { pixel, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, call, type Schemas } from '../../api/client';
@@ -95,10 +95,10 @@ function CareTeam() {
             aria-label="Care team"
             emptyState={<EmptyState title="No assigned doctor" description="No doctor can open this record routinely until one is assigned." isCompact />}
             columns={[
-              { key: 'doctor', header: 'Doctor' },
-              { key: 'role', header: 'Role', renderCell: (m) => (m.role === 'Assigned' ? 'Assigned doctor' : 'Cover') },
-              { key: 'from', header: 'From', renderCell: (m) => showDate(m.from) },
-              { key: 'to', header: 'Until', renderCell: (m) => (m.to ? showDate(m.to) : 'Continuing') },
+              { key: 'doctor', header: 'Doctor', width: proportional(1, { minWidth: 110 }) },
+              { key: 'role', header: 'Role', width: proportional(1, { minWidth: 90 }), renderCell: (m) => (m.role === 'Assigned' ? 'Assigned doctor' : 'Cover') },
+              { key: 'from', header: 'From', width: proportional(1, { minWidth: 98 }), renderCell: (m) => showDate(m.from) },
+              { key: 'to', header: 'Until', width: proportional(1, { minWidth: 98 }), renderCell: (m) => (m.to ? showDate(m.to) : 'Continuing') },
               ...(canEdit
                 ? [{ key: 'end', header: 'Actions', width: pixel(110), renderCell: (m: Schemas['CareTeamMember']) => <EndCare member={m} /> }]
                 : []),

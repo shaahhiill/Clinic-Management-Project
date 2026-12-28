@@ -82,7 +82,7 @@ function Referrals({ siteId }: { siteId: string }) {
             density="compact"
             verticalAlign="top"
             aria-label="Open referrals"
-            emptyState={<EmptyState title="No open referrals" isCompact />}
+            emptyState={<EmptyState title="No open referrals" isCompact headingLevel={2} />}
             columns={[
               {
                 key: 'patient',

@@ -78,4 +78,44 @@ public sealed class EndpointTests(ClinicApp app) : IClassFixture<ClinicApp>
         }
         Assert.Empty(wrong);
     }
+
+    /// <summary>Calls every address that takes a site as staff of another site. Administrators work at every site.</summary>
+    [Fact]
+    public async Task Nobody_can_ask_about_a_site_that_is_not_theirs()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (mine, theirs) = (await app.AddSiteAsync(), await app.AddSiteAsync());
+        var today = app.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var wrong = new List<string>();
+        var tried = 0;
+        foreach (var role in Enum.GetValues<Role>().Except([Role.Admin, Role.Patient]))
+        {
+            var client = await app.SignedInAsync(await app.AddStaffAsync(role, mine));
+            foreach (var endpoint in Endpoints().Where(e => e.Metadata.GetMetadata<RequiresPermissionAttribute>() is { } p && PermissionMatrix.Allows(role, p.Permission)))
+            {
+                var parameters = endpoint.Metadata.GetMetadata<System.Reflection.MethodInfo>()!.GetParameters();
+                if (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods[0] is not "GET" || parameters.All(p => p.Name != "siteId")) continue;
+                string Query(Guid site) => string.Join('&', parameters.Select(p => (p.Name, Type: Nullable.GetUnderlyingType(p.ParameterType) ?? p.ParameterType) switch
+                {
+                    ("siteId", _) => $"siteId={site}",
+                    ("minutes", _) => "minutes=30",
+                    ("page", _) => "page=1",
+                    var (name, type) when type == typeof(DateOnly) => $"{name}={today}",
+                    var (name, _) when p.ParameterType.IsEnum => $"{name}={Enum.GetNames(p.ParameterType)[0]}",
+                    _ => null,
+                }).OfType<string>());
+                var path = System.Text.RegularExpressions.Regex.Replace(endpoint.RoutePattern.RawText!, @"\{[^}]*\}", Guid.NewGuid().ToString());
+                using var own = await client.GetAsync($"{path}?{Query(mine.Id)}", ct);
+                using var other = await client.GetAsync($"{path}?{Query(theirs.Id)}", ct);
+                // The list of people a report can be sent to is empty for another site.
+                if (path.EndsWith("/recipients", StringComparison.Ordinal) && await other.Content.ReadAsStringAsync(ct) is "[]") continue;
+                // Their own site answers, which shows that only the site is wrong in the second request.
+                if (path.Contains("/patients/", StringComparison.Ordinal) ? other.IsSuccessStatusCode : !own.IsSuccessStatusCode || other.StatusCode is not HttpStatusCode.NotFound)
+                    wrong.Add($"{path} as {role}: own {(int)own.StatusCode}, other {(int)other.StatusCode} {(await other.Content.ReadAsStringAsync(ct))}");
+                tried++;
+            }
+        }
+        Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+        Assert.True(tried > 40, $"Only {tried} were tried.");
+    }
 }

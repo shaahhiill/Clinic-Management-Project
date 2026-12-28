@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinic.Web.Data;
 
-/// <summary>Fictional data for development. Never runs outside the Development environment.</summary>
+/// <summary>Fictional data for development. Never runs outside development and the tests.</summary>
 public static class DemoSeed
 {
     /// <summary>Published in the README on purpose. These accounts exist only in development databases.</summary>
@@ -32,7 +32,7 @@ public static class DemoSeed
 
     public static async Task RunAsync(IServiceProvider services)
     {
-        if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment())
+        if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment() && !services.GetRequiredService<IHostEnvironment>().IsEnvironment("Testing"))
             throw new InvalidOperationException("Demo data can only be added in the Development environment.");
 
         var users = services.GetRequiredService<UserManager<User>>();

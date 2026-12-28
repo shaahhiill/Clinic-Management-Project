@@ -13,7 +13,7 @@ export function InvoiceTable({ label, items, empty, hidesPatient }: Props) {
       idKey="id"
       density="compact"
       aria-label={label}
-      emptyState={<EmptyState title={empty} isCompact />}
+      emptyState={<EmptyState title={empty} isCompact headingLevel={2} />}
       columns={[
         {
           key: 'reference',
