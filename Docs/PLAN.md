@@ -1,6 +1,6 @@
 # Rebuild plan
 
-**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 12 are done. Step 13 (dashboards) is next.
+**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 13 are done. Step 14 (landing page) is next.
 
 The old WinForms program is replaced by a web application whose server, rules, data access, documents and tests are written in C#. React is used only for the screens.
 
@@ -47,7 +47,7 @@ A module is finished only when its database, server, screens, tests and document
 | 10 | Pharmacy stock | 6 | Done |
 | 11 | Reports and exports, then the patient portal | 3 to 10 | Done |
 | 12 | Settings, audit viewer, search and command palette | 3 to 10 | Done |
-| 13 | Role dashboards completed | 3 to 12 | Not started |
+| 13 | Role dashboards completed | 3 to 12 | Done |
 | 14 | Landing page and sign-in visual | 1 | Not started |
 | 15 | Verification, design passes, legacy removal, README | All | Not started |
 

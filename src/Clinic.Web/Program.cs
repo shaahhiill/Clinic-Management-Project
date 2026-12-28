@@ -150,6 +150,7 @@ app.MapPatientAccounts();
 app.MapPortal();
 app.MapSettings();
 app.MapAudit();
+app.MapAttention();
 app.MapServices();
 app.MapInvoices();
 app.Map("/api/{**path}", () => Results.NotFound()).AllowAnonymous().ExcludeFromDescription();

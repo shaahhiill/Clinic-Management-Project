@@ -1,8 +1,10 @@
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { HStack } from '@astryxdesign/core/Layout';
+import { Link } from '@astryxdesign/core/Link';
 import { Switch } from '@astryxdesign/core/Switch';
 import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { api, call } from '../../api/client';
 import { showTime, today } from '../../app/dates';
@@ -27,17 +29,27 @@ export function Queue() {
 }
 
 function SiteQueue({ siteId, name }: { siteId: string; name: string }) {
-  const { displayName, role } = useSession();
-  const can = useCan();
-  const isDoctor = role === 'Doctor';
+  const isDoctor = useSession().role === 'Doctor';
   const [isMine, setIsMine] = useState(isDoctor);
-  const [openId, setOpenId] = useState<string>();
-  const day = today();
-  const visits = useAppointments(siteId, day, day);
-
   return (
     <Page title={`Waiting queue, ${name}`}>
       {isDoctor && <Switch label="Only my patients" value={isMine} onChange={setIsMine} />}
+      <Today siteId={siteId} isMine={isMine} />
+    </Page>
+  );
+}
+
+type Stage = 'waiting' | 'seeing' | 'expected';
+
+/** Today's patients at a site by how far they have got, with what can be done next. With a `limit`, only the next few expected, for the home page. */
+export function Today({ siteId, isMine, shows = ['waiting', 'seeing', 'expected'], limit }: { siteId: string; isMine?: boolean; shows?: Stage[]; limit?: number }) {
+  const { displayName } = useSession();
+  const can = useCan();
+  const [openId, setOpenId] = useState<string>();
+  const day = today();
+  const visits = useAppointments(siteId, day, day);
+  return (
+    <>
       <Loaded query={visits}>
         {(all) => {
           const items = all.filter((a) => !isMine || a.clinician === displayName);
@@ -66,44 +78,49 @@ function SiteQueue({ siteId, name }: { siteId: string; name: string }) {
           ];
           return (
             <>
-              <Part title={`Waiting (${waiting.length})`}>
-                <Table
-                  data={waiting}
-                  idKey="id"
-                  density="compact"
-                  aria-label="Waiting"
-                  emptyState={<EmptyState title="Nobody is waiting" isCompact />}
-                  columns={[
-                    ...who,
-                    { key: 'arrivedAt', header: 'Waiting', width: pixel(84), renderCell: (a) => `${minutes(a)} min` },
-                    open,
-                  ]}
-                />
-              </Part>
-              {seeing.length > 0 && (
+              {shows.includes('waiting') && (
+                <Part title={`Waiting (${waiting.length})`}>
+                  <Table
+                    data={waiting}
+                    idKey="id"
+                    density="compact"
+                    aria-label="Waiting"
+                    emptyState={<EmptyState title="Nobody is waiting" isCompact />}
+                    columns={[
+                      ...who,
+                      { key: 'arrivedAt', header: 'Waiting', width: pixel(84), renderCell: (a) => `${minutes(a)} min` },
+                      open,
+                    ]}
+                  />
+                </Part>
+              )}
+              {shows.includes('seeing') && seeing.length > 0 && (
                 <Part title={`With a clinician (${seeing.length})`}>
                   <Table data={seeing} idKey="id" density="compact" aria-label="With a clinician" columns={[...who, open]} />
                 </Part>
               )}
-              <Part title={`Expected today (${expected.length})`}>
-                <Table
-                  data={expected}
-                  idKey="id"
-                  density="compact"
-                  aria-label="Expected today"
-                  emptyState={<EmptyState title="Nobody else is expected today" isCompact />}
-                  columns={[
-                    ...who,
-                    open,
-                  ]}
-                />
-              </Part>
+              {shows.includes('expected') && (
+                <Part title={`Expected today (${expected.length})`} actions={limit && <Link href="/queue">Waiting queue</Link>}>
+                  <Table
+                    data={expected.slice(0, limit)}
+                    idKey="id"
+                    density="compact"
+                    aria-label="Expected today"
+                    emptyState={<EmptyState title="Nobody else is expected today" isCompact />}
+                    columns={[
+                      ...who,
+                      open,
+                    ]}
+                  />
+                  {limit && expected.length > limit && <Text>And {expected.length - limit} more.</Text>}
+                </Part>
+              )}
             </>
           );
         }}
       </Loaded>
       {openId && <AppointmentDrawer id={openId} onClose={() => setOpenId(undefined)} />}
-    </Page>
+    </>
   );
 }
 
