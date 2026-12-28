@@ -35,7 +35,7 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         await page.GotoAsync("/");
         await Follow(page, "Sign in");
         await Type(page.GetByLabel("Email"), user.Email!);
-        await Type(page.GetByLabel("Password"), ClinicApp.Password);
+        await Type(page.GetByLabel("Password", new() { Exact = true }), ClinicApp.Password);
         await Press(page, "Continue");
         await Heading(page, "Home");
         return page;

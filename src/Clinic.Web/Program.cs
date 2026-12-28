@@ -95,6 +95,7 @@ services.AddSingleton<PasswordResetQueue>();
 services.AddHostedService(sp => sp.GetRequiredService<PasswordResetQueue>());
 services.AddSingleton<Outbox>();
 services.AddHostedService(sp => sp.GetRequiredService<Outbox>());
+services.AddHostedService<DemoCalendar>();
 
 services.ConfigureHttpJsonOptions(o =>
 {
@@ -144,6 +145,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseDemoLimits();
 
 app.MapAccount();
 app.MapSites();

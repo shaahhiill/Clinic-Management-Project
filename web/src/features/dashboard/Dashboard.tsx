@@ -26,11 +26,11 @@ const FEW = 5;
 const NEXT = 6;
 
 export function Dashboard() {
-  const { role, hasAuthenticator } = useSession();
+  const { role, hasAuthenticator, isDemo } = useSession();
   const site = useSite();
   return (
     <Page title={site && role !== 'Admin' ? `Home, ${site.name}` : 'Home'}>
-      {!hasAuthenticator && (
+      {!hasAuthenticator && !isDemo && (
         <Banner
           status="info"
           title="Protect your account with an authenticator app"

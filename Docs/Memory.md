@@ -4,17 +4,18 @@ What a person or assistant needs in order to continue the work. Read this first,
 
 ## Current state
 
-**Updated:** 28 December 2026
+**Updated:** 29 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
 - All 15 steps are done. In the order built: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
 - The old program is removed. It is in Git history, and the tag `legacy-v0` marks its last state.
-- A security audit of the whole codebase found 76 problems, none critical or high. The fixes are on `fix/security-audit`, with tests. [THREAT-MODEL.md](../THREAT-MODEL.md) says what is protected, from whom and where. What is only partly solved is in [COMPLIANCE.md](COMPLIANCE.md).
+- A security audit of the whole codebase found 76 problems, none critical or high. The fixes are merged, with tests. [THREAT-MODEL.md](../THREAT-MODEL.md) says what is protected, from whom and where. What is only partly solved is in [COMPLIANCE.md](COMPLIANCE.md).
 
 - The product is called VitaLoom. The code keeps the name `Clinic`. The name shown at the top of each page is a setting.
-- Hosting is prepared on `feat/hosting`: `Dockerfile`, `render.yaml`, `scripts/host-db.ps1` and [Hosting.md](Hosting.md). The image itself has not been built yet, because there is no Docker on this machine.
+- The site is live at https://vitaloom.onrender.com, on Render and Neon. See [Hosting.md](Hosting.md). Render builds `Develop` after each merge.
+- Visitors can try a read-only demo there. It is off by default.
 
-**Next step:** the project owner creates the Neon and Render accounts and publishes the site.
+**Next step:** email that works on Render's free plan, so that invitations arrive.
 
 ## Decisions
 
@@ -125,3 +126,4 @@ Measured after each module. Generated files are excluded.
 | 14. Landing page | 10580 | 7997 |
 | 15. Verify and finish | 10812 | 8096 |
 | 16. Security audit | 12191 | 8251 |
+| 17. Hosting and demo | 12557 | 8444 |

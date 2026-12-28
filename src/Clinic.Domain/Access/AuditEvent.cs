@@ -25,6 +25,7 @@ public static class AuditActions
     public const string SignedIn = "signed-in";
     public const string SignInFailed = "sign-in-failed";
     public const string LockedOut = "locked-out";
+    public const string DemoStarted = "demo-started";
     public const string SignedOut = "signed-out";
     public const string AuthenticatorFailed = "authenticator-failed";
     public const string AuthenticatorEnabled = "authenticator-enabled";

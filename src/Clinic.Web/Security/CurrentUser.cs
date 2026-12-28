@@ -12,6 +12,7 @@ public sealed class CurrentUser
     public Guid? SessionId { get; private set; }
     public SessionStage? Stage { get; private set; }
     public DateTimeOffset? ConfirmedAt { get; private set; }
+    public bool IsDemo { get; private set; }
 
     /// <summary>Read once for each request, so that one request never mixes old and new values.</summary>
     public Settings Settings { get; private set; } = new();
@@ -26,5 +27,5 @@ public sealed class CurrentUser
     public Guid RequiredUserId => UserId ?? throw new InvalidOperationException("Nobody is signed in.");
 
     public void Set(UserSession session, Role role, Settings settings) =>
-        (UserId, Role, SessionId, Stage, ConfirmedAt, Settings) = (session.UserId, role, session.Id, session.Stage, session.ConfirmedAt, settings);
+        (UserId, Role, SessionId, Stage, ConfirmedAt, IsDemo, Settings) = (session.UserId, role, session.Id, session.Stage, session.ConfirmedAt, session.IsDemo, settings);
 }

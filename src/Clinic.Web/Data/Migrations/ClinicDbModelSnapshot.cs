@@ -310,6 +310,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("failed_checks");
 
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_demo");
+
                     b.Property<DateTimeOffset>("LastActiveAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_active_at");

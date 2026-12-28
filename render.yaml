@@ -17,3 +17,6 @@ services:
       # Render's own network sets this header, and replaces it if a visitor sends one.
       - key: Proxy__AddressHeader
         value: CF-Connecting-IP
+      # Anyone may look around without a password. Never where there are real patients.
+      - key: Demo__Enabled
+        value: "true"

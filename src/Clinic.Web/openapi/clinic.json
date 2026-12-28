@@ -53,6 +53,38 @@
         }
       }
     },
+    "/api/auth/demo": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/auth/code": {
       "post": {
         "tags": [
@@ -7915,6 +7947,17 @@
           }
         }
       },
+      "DemoRequest": {
+        "required": [
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
       "DiagnosisItem": {
         "required": [
           "id",
@@ -11849,7 +11892,9 @@
           "email",
           "sites",
           "organisationName",
-          "emergencyHours"
+          "emergencyHours",
+          "isDemo",
+          "offersDemo"
         ],
         "type": "object",
         "properties": {
@@ -11910,6 +11955,12 @@
           "emergencyHours": {
             "type": "integer",
             "format": "int32"
+          },
+          "isDemo": {
+            "type": "boolean"
+          },
+          "offersDemo": {
+            "type": "boolean"
           }
         }
       },

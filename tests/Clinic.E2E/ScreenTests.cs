@@ -25,6 +25,7 @@ public sealed class ScreenTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyn
 
     public async ValueTask InitializeAsync()
     {
+        app.Extra["Demo:Enabled"] = "true";
         await _browser.StartAsync();
         using (var scope = app.Services.CreateScope()) await DemoSeed.RunAsync(scope.ServiceProvider);
         _axe = await File.ReadAllTextAsync(Path.Combine(Root(), "web/node_modules/axe-core/axe.min.js"));
@@ -58,7 +59,7 @@ public sealed class ScreenTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyn
 
         var visits = new (string? Email, string[] Screens)[]
         {
-            (null, ["/", "/sign-in", "/sign-in?reason=ended", "/forgot-password", "/reset-password?user=x&token=y"]),
+            (null, ["/", "/sign-in", "/sign-in?reason=ended", "/sign-in > Show password", "/demo", "/forgot-password", "/reset-password?user=x&token=y"]),
             ("reception@clinic.example",
             [
                 "/", "/appointments", "/appointments > Week", "/appointments > List", "/appointments > Book appointment", "/queue", "/patients", "/patients/new",

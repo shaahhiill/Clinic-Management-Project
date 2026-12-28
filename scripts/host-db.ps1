@@ -1,6 +1,7 @@
 # Prepares the hosted database: its users, tables and sample data. Run it once before the first deployment, and again after a change to
-# the database. The owner's password stays on this computer. The website gets only the two limited users.
-param([switch]$NewDatabase)
+# the database. The owner's password stays on this computer. The website gets only the two limited users. With -NewPasswords both get a new
+# password, and the website stops working until the new values are in Render.
+param([switch]$NewDatabase, [switch]$NewPasswords)
 $ErrorActionPreference = 'Stop'
 $project = Join-Path (Split-Path $PSScriptRoot) 'src\Clinic.Web'
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -37,6 +38,9 @@ if (-not $owner -or $NewDatabase) {
     Save-Secret 'Portal' "$base;Username=clinic_portal;Password=$(New-Secret);Maximum Pool Size=5"
     Save-Secret 'DemoPassword' "Demo-$(New-Secret 6)"
 }
+if ($NewPasswords -and -not $NewDatabase) {
+    foreach ($name in 'App', 'Portal') { Save-Secret $name ((Read-Saved $name) -replace 'Password=[^;]*', "Password=$(New-Secret)") }
+}
 $app, $portal, $demo = (Read-Saved 'App'), (Read-Saved 'Portal'), (Read-Saved 'DemoPassword')
 
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
@@ -50,7 +54,7 @@ try {
     $env:ConnectionStrings__Owner = $env:ConnectionStrings__App = $env:ConnectionStrings__Portal = $env:Demo__Password = $null
 }
 
-Set-Clipboard "ConnectionStrings__App=$app`r`nConnectionStrings__Portal=$portal"
+Set-Clipboard "ConnectionStrings__App=$app`r`nConnectionStrings__Portal=$portal`r`nDemo__Enabled=true"
 Write-Host "`nThe hosted database is ready."
-Write-Host 'The two values for Render are on the clipboard. Paste them into Render only.'
+Write-Host 'The values for Render are on the clipboard. Paste them into Render only.'
 Write-Host "Password of the demo accounts on the website: $demo"

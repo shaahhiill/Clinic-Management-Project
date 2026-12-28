@@ -11,6 +11,7 @@ import { ForgotPassword } from '../features/account/ForgotPassword';
 import { MyAccount } from '../features/account/MyAccount';
 import { ResetPassword } from '../features/account/ResetPassword';
 import { SignIn } from '../features/account/SignIn';
+import { TryDemo } from '../features/account/TryDemo';
 import { AuditLog } from '../features/administration/AuditLog';
 import { Settings } from '../features/administration/Settings';
 import { Appointments } from '../features/appointments/Appointments';
@@ -92,6 +93,7 @@ export function App() {
           />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          {session.data.offersDemo && <Route path="/demo" element={<TryDemo />} />}
           <Route path="*" element={<ToSignIn />} />
         </>
       )}
@@ -100,6 +102,7 @@ export function App() {
       {stage === 'Active' && (
         <>
           <Route path="/sign-in" element={<AfterSignIn />} />
+          <Route path="/demo" element={<Navigate to="/" replace />} />
           <Route element={<Shell />}>
             <Route index element={<Dashboard />} />
             <Route path="/account" element={<MyAccount />} />

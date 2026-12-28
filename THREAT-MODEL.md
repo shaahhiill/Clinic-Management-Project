@@ -8,8 +8,8 @@ A clinic management system for one organisation with several sites. One ASP.NET 
 the built React screens (`web/`) from one origin, with one PostgreSQL database. It will be reached from the internet, behind the
 TLS proxy of a hosting provider (assumed). One organisation uses each installation, so there are no tenants; sites divide staff
 inside it. Two background jobs run in the same process: account emails and patient messages.
-Does not ship: `tests/`, `scripts/`, `Docs/`. `src/Clinic.Web/Data/DemoSeed.cs` ships in the program, but refuses to run outside
-development and tests.
+Does not ship: `tests/`, `scripts/`, `Docs/`. `src/Clinic.Web/Data/DemoSeed.cs` ships in the program, but refuses to add its
+accounts outside development and tests. A public demo with invented patients can be turned on by the operator with `Demo:Enabled`.
 
 ## Principals
 - P1 Anyone on the internet, not signed in: a remote party. Controls: request bodies, headers and addresses of the sign-in, password reset and session endpoints. Trusted for: nothing.
@@ -52,7 +52,7 @@ development and tests.
 
 ## Surfaces
 ### S1 Sign-in, second step and session
-- paths: `src/Clinic.Web/Features/Account/AccountEndpoints.cs`, `src/Clinic.Web/Security/Sessions.cs`, `src/Clinic.Web/Security/SessionAuthentication.cs`, `src/Clinic.Web/Security/CurrentUser.cs`, `src/Clinic.Web/Security/Attempts.cs`, `src/Clinic.Domain/Access/UserSession.cs`, `web/src/app/session.ts`
+- paths: `src/Clinic.Web/Features/Account/AccountEndpoints.cs`, `src/Clinic.Web/Security/Sessions.cs`, `src/Clinic.Web/Security/SessionAuthentication.cs`, `src/Clinic.Web/Security/CurrentUser.cs`, `src/Clinic.Web/Security/Attempts.cs`, `src/Clinic.Web/Features/Account/Demo.cs`, `src/Clinic.Domain/Access/UserSession.cs`, `web/src/app/session.ts`
 - reached by: P1, P2, P3, P4, P5, P6, P7
 - input: email, password, authenticator and recovery codes, the session cookie, the known-browser cookie, the background-request header
 - invariants:
@@ -64,6 +64,7 @@ development and tests.
   - I30 Every guess is counted before it is checked, in one database step. A stranger's guesses do not lock a browser that the owner has used. Enforced: `src/Clinic.Web/Security/Attempts.cs`.
   - I31 Changing the password, the email or the authenticator from an open session needs the current password, and five wrong ones end the session. Enforced: `src/Clinic.Web/Features/Account/AccountEndpoints.cs` `WithPasswordAsync`.
   - I32 The screen never says that someone is signed out unless the server confirmed it. Enforced: `web/src/app/session.ts` `signOut`.
+  - I44 A demo session, which anyone can start where `Demo:Enabled` is set, is never an administrator's and changes nothing. Enforced: `src/Clinic.Web/Features/Account/Demo.cs` `StartAsync`, `UseDemoLimits`.
   - I5 A failed sign-in gives the same answer for an unknown email, a wrong password, a locked and an inactive account. Enforced: `src/Clinic.Web/Features/Account/AccountEndpoints.cs` `SignIn`.
 - sinks: creation of an active session
 
