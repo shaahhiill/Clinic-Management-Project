@@ -1,5 +1,6 @@
 import { Center } from '@astryxdesign/core/Center';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router';
 import { AuthenticatorSetup } from '../features/account/AuthenticatorSetup';
 import { EnterCode } from '../features/account/EnterCode';
@@ -46,6 +47,9 @@ import { Page } from './Page';
 import { Shell } from './Shell';
 import { LoadError, NoPermission, NotFound } from './states';
 
+// Loaded only for people who are not signed in, so its pictures and drawing never slow the application.
+const Landing = lazy(() => import('../landing/Landing'));
+
 export function App() {
   const session = useSessionQuery();
   if (session.isPending)
@@ -67,6 +71,14 @@ export function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       {!stage && (
         <>
+          <Route
+            index
+            element={
+              <Suspense fallback={null}>
+                <Landing />
+              </Suspense>
+            }
+          />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="*" element={<ToSignIn />} />
@@ -192,7 +204,7 @@ function Needs({ permission }: { permission: Permission | Permission[] }) {
 
 function ToSignIn() {
   const { pathname, search } = useLocation();
-  return <Navigate to={pathname === '/' ? '/sign-in' : `/sign-in?next=${encodeURIComponent(pathname + search)}`} replace />;
+  return <Navigate to={`/sign-in?next=${encodeURIComponent(pathname + search)}`} replace />;
 }
 
 function AfterSignIn() {
