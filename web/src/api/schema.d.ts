@@ -183,6 +183,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CodeRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/authenticator": {
         parameters: {
             query?: never;
@@ -199,7 +236,11 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AuthenticatorRequest"];
+                };
+            };
             responses: {
                 /** @description OK */
                 200: {
@@ -359,6 +400,52 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/change-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    };
                 };
             };
         };
@@ -1780,12 +1867,14 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description No Content */
-                204: {
+                /** @description OK */
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["PatientEdited"];
+                    };
                 };
                 /** @description Not Found */
                 404: {
@@ -7962,6 +8051,7 @@ export interface components {
             subject: null | string;
             patient: null | string;
             clinicId: null | string;
+            staff: null | string;
             fields: string[];
         };
         AuditPage: {
@@ -7982,6 +8072,9 @@ export interface components {
             clinicId: null | string;
             /** Format: int32 */
             page: number;
+        };
+        AuthenticatorRequest: {
+            password: null | string;
         };
         AuthenticatorSetup: {
             key: string;
@@ -8027,6 +8120,10 @@ export interface components {
         };
         /** @enum {unknown} */
         Certainty: "Suspected" | "Confirmed";
+        ChangeEmailRequest: {
+            email: string;
+            currentPassword: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -8077,6 +8174,7 @@ export interface components {
             code: null | string;
             certainty: components["schemas"]["Certainty"];
             recordedBy: string;
+            canRemove: boolean;
         };
         DiagnosisRequest: {
             description: string;
@@ -8178,6 +8276,13 @@ export interface components {
             specialty: null | string;
             times: string[];
         };
+        HistoryEarlier: {
+            status: components["schemas"]["ConditionStatus"];
+            notes: null | string;
+            by: string;
+            /** Format: date-time */
+            at: string;
+        };
         HistoryItem: {
             /** Format: uuid */
             id: string;
@@ -8189,6 +8294,10 @@ export interface components {
             recordedBy: string;
             /** Format: date-time */
             recordedAt: string;
+            updatedBy: null | string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            earlier: components["schemas"]["HistoryEarlier"][];
             /** Format: uint32 */
             version: number;
         };
@@ -8309,7 +8418,7 @@ export interface components {
             /** Format: date */
             reviewDate: null | string;
             overrides: components["schemas"]["OverrideRequest"][];
-            hasSeenInteractions: boolean;
+            acceptedInteractions: components["schemas"]["InteractionWarning"][];
         };
         LabCancelRequest: {
             reason: string;
@@ -8711,6 +8820,9 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
+        PatientEdited: {
+            hasClosedAccount: boolean;
+        };
         PatientInvoices: {
             items: components["schemas"]["InvoiceItem"][];
             /** Format: double */
@@ -9077,6 +9189,7 @@ export interface components {
             /** Format: int32 */
             idleSeconds: number;
             hasAuthenticator: boolean;
+            email: null | string;
             sites: components["schemas"]["SiteName"][];
             organisationName: string;
             /** Format: int32 */
@@ -9141,6 +9254,7 @@ export interface components {
         SignRequest: {
             /** Format: uint32 */
             version: number;
+            diagnoses: string[];
         };
         SiteName: {
             /** Format: uuid */
@@ -9191,6 +9305,7 @@ export interface components {
             isActive: boolean;
             hasAuthenticator: boolean;
             hasSignedIn: boolean;
+            canChangeEmail: boolean;
             siteIds: string[];
             version: string;
         };

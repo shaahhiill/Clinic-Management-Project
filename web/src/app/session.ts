@@ -26,8 +26,15 @@ export function useRefreshSession() {
   return () => client.invalidateQueries({ queryKey: ['session'] });
 }
 
-/** Ends the session on the server first, so it does not outlive this browser's clock. */
+/** Fired when signing out failed, so the session may still be open. */
+export const NOT_ENDED = 'clinic.not-ended';
+
+/** Ends the session on the server first, so it does not outlive this browser's clock. It never claims to have signed out when it has not. */
 export async function signOut(reason: 'ended' | 'signed-out' = 'signed-out') {
-  await api.POST('/api/auth/sign-out').catch(() => undefined);
-  leave(reason);
+  for (let i = 0; i < 2; i++) {
+    const response = await api.POST('/api/auth/sign-out').then((r) => r.response, () => undefined);
+    // 401 means that it had already ended.
+    if (response?.ok || response?.status === 401) return leave(reason);
+  }
+  dispatchEvent(new Event(NOT_ENDED));
 }

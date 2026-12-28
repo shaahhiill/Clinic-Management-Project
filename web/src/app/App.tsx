@@ -1,7 +1,10 @@
 import { Center } from '@astryxdesign/core/Center';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { lazy, Suspense } from 'react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router';
+import { AuthPage } from '../features/account/AuthPage';
 import { AuthenticatorSetup } from '../features/account/AuthenticatorSetup';
 import { EnterCode } from '../features/account/EnterCode';
 import { ForgotPassword } from '../features/account/ForgotPassword';
@@ -42,7 +45,7 @@ import { PatientFollowUp } from '../features/referrals/Referrals';
 import { Reports } from '../features/reports/Reports';
 import { StockHistory } from '../features/stock/History';
 import { Stock } from '../features/stock/Stock';
-import { reportPermissions, useCan, useSessionQuery, type Permission } from './session';
+import { NOT_ENDED, reportPermissions, signOut, useCan, useSessionQuery, type Permission } from './session';
 import { Page } from './Page';
 import { Shell } from './Shell';
 import { LoadError, NoPermission, NotFound } from './states';
@@ -52,6 +55,14 @@ const Landing = lazy(() => import('../landing/Landing'));
 
 export function App() {
   const session = useSessionQuery();
+  const [isStillOpen, setIsStillOpen] = useState(false);
+  useEffect(() => {
+    const onNotEnded = () => setIsStillOpen(true);
+    addEventListener(NOT_ENDED, onNotEnded);
+    return () => removeEventListener(NOT_ENDED, onNotEnded);
+  }, []);
+  // In place of every other screen, so that nothing about a patient stays in view.
+  if (isStillOpen) return <StillSignedIn />;
   if (session.isPending)
     return (
       <Center minHeight="100dvh">
@@ -189,6 +200,29 @@ export function App() {
         </>
       )}
     </Routes>
+  );
+}
+
+function StillSignedIn() {
+  const [isTrying, setIsTrying] = useState(false);
+  return (
+    <AuthPage title="You are still signed in">
+      <Banner
+        status="error"
+        role="alert"
+        title="Signing out did not work"
+        description="The server could not be reached. Do not leave this computer until you have signed out."
+      />
+      <Button
+        label="Try again"
+        variant="primary"
+        isLoading={isTrying}
+        onClick={() => {
+          setIsTrying(true);
+          void signOut().finally(() => setIsTrying(false));
+        }}
+      />
+    </AuthPage>
   );
 }
 

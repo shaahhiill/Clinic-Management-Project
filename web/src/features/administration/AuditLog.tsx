@@ -35,6 +35,9 @@ const actions: Record<string, string> = {
   invited: 'Invited',
   'password-reset-requested': 'Asked for a password link',
   'password-changed': 'Changed password',
+  'password-refused': 'Wrong current password',
+  'email-changed': 'Changed own email',
+  'identity-confirmed': 'Confirmed with a code',
   'note-signed': 'Signed a note',
   'interaction-accepted': 'Accepted an interaction warning',
   'medicine-issued': 'Gave medicine from stock',
@@ -106,6 +109,7 @@ export function AuditLog() {
                           {actions[e.action] ?? e.action}
                           {e.subject && `: ${inWords(e.subject).toLowerCase()}`}
                         </Text>
+                        {e.staff && <Text type="supporting">Staff: {e.staff}</Text>}
                         {e.fields.length > 0 && <Text type="supporting">{e.fields.map(inWords).join(', ')}</Text>}
                       </VStack>
                     ),

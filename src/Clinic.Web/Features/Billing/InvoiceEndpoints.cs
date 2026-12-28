@@ -124,7 +124,10 @@ public static class InvoiceEndpoints
         // The oldest debt first. Otherwise the newest invoice first.
         found = view is InvoiceView.Owed ? found.OrderBy(i => i.DueDate).ThenBy(i => i.Number) : found.OrderByDescending(i => i.CreatedAt).ThenBy(i => i.Id);
         var total = await found.CountAsync(ct);
-        return TypedResults.Ok(new InvoicePage(await Items(found.Skip((page - 1) * PageSize).Take(PageSize), db, today, ct), total, PageSize, owed, overdue));
+        var items = await Items(found.Skip((page - 1) * PageSize).Take(PageSize), db, today, ct);
+        db.AuditViews("Invoice list", items.Select(i => i.PatientId));
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(new InvoicePage(items, total, PageSize, owed, overdue));
     }
 
     private static async Task<List<InvoiceItem>> Items(IQueryable<Invoice> invoices, ClinicDb db, DateOnly today, CancellationToken ct)
@@ -161,6 +164,8 @@ public static class InvoiceEndpoints
                            join u in db.Users on a.ClinicianId equals u.Id
                            orderby a.Start, a.Id
                            select new { a, p, u.DisplayName }).AsNoTracking().Skip((page - 1) * PageSize).Take(PageSize).ToListAsync(ct);
+        db.AuditViews("Visits to invoice", found.Select(x => x.p.Id));
+        await db.SaveChangesAsync(ct);
         return TypedResults.Ok(new VisitsToInvoice(
             [.. found.Select(x => new VisitToInvoice(x.a.Id, x.p.Id, $"{x.p.LastName}, {x.p.FirstName}", x.p.ClinicId, ClinicTime.Date(x.a.Start), x.DisplayName, x.a.Type))],
             total, PageSize));

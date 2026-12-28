@@ -31,8 +31,9 @@ public sealed class SignInTests(ClinicApp app) : IClassFixture<ClinicApp>
         var response = await SignIn(client, await app.AddUserAsync(Role.Doctor));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var cookie = response.Headers.GetValues("Set-Cookie").Single().ToLowerInvariant();
-        Assert.All(new[] { "httponly", "secure", "samesite=strict", "path=/" }, flag => Assert.Contains(flag, cookie));
+        var cookies = response.Headers.GetValues("Set-Cookie").Select(c => c.ToLowerInvariant()).ToList();
+        Assert.Equal(2, cookies.Count); // The session, and a mark that this browser is known.
+        foreach (var cookie in cookies) Assert.All(new[] { "httponly", "secure", "samesite=strict", "path=/" }, flag => Assert.Contains(flag, cookie));
         Assert.Equal("Active", await Stage(client));
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/auth/sign-out", null, Ct)).StatusCode);
@@ -74,7 +75,7 @@ public sealed class SignInTests(ClinicApp app) : IClassFixture<ClinicApp>
         Assert.Equal("NeedsAuthenticatorSetup", (await Json(await SignIn(client, user))).GetProperty("stage").GetString());
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/api/auth/keep-alive", null, Ct)).StatusCode);
 
-        var key = (await Json(await client.PostAsync("/api/auth/authenticator", null, Ct))).GetProperty("key").GetString()!;
+        var key = (await Json(await client.PostAsJsonAsync("/api/auth/authenticator", new AuthenticatorRequest(null), Ct))).GetProperty("key").GetString()!;
         var bad = await client.PostAsJsonAsync("/api/auth/authenticator/confirm", new CodeRequest("000000x"), Ct);
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
         var confirmed = await client.PostAsJsonAsync("/api/auth/authenticator/confirm", new CodeRequest(Totp.Now(key)), Ct);
@@ -111,7 +112,11 @@ public sealed class SignInTests(ClinicApp app) : IClassFixture<ClinicApp>
         await SignIn(client, user);
         for (var i = 0; i < 5; i++) await client.PostAsJsonAsync("/api/auth/code", new CodeRequest("000000x"), Ct);
         Assert.Null(await Stage(client));
-        Assert.Equal(HttpStatusCode.Unauthorized, (await SignIn(app.NewClient(), user)).StatusCode);
+        // The password still works, but codes are not looked at for a while.
+        var again = app.NewClient();
+        Assert.Equal(HttpStatusCode.OK, (await SignIn(again, user)).StatusCode);
+        Assert.Null(await Stage(client));
+        Assert.True(await app.QueryAsync(db => db.Users.AnyAsync(u => u.Id == user.Id && u.CodeLockedUntil > app.Clock.GetUtcNow(), Ct)));
     }
 
     [Fact]
@@ -125,6 +130,7 @@ public sealed class SignInTests(ClinicApp app) : IClassFixture<ClinicApp>
             var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
             token = await users.GeneratePasswordResetTokenAsync((await users.FindByIdAsync(user.Id.ToString()))!);
         }
+        await app.WithDbAsync(db => db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(x => x.SetProperty(u => u.LinkHash, PasswordResetQueue.Hash(token)), Ct));
         var request = new ResetPasswordRequest(user.Id, token, "a brand new passphrase");
 
         Assert.Equal(HttpStatusCode.NoContent, (await app.NewClient().PostAsJsonAsync("/api/auth/reset-password", request, Ct)).StatusCode);

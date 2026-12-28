@@ -121,7 +121,7 @@ public abstract class LabTestBase(ClinicApp app)
     protected async Task<LabOrder> Load(Guid id) =>
         await app.QueryAsync(db => db.LabOrders.AsNoTracking().Include(o => o.Items).ThenInclude(i => i.Results).Include(o => o.Steps).SingleAsync(o => o.Id == id, Ct));
 
-    protected static Task<HttpResponseMessage> Post(HttpClient client, string url, object body) => client.PostAsync(url, JsonContent.Create(body, body.GetType()), Ct);
+    protected static Task<HttpResponseMessage> Post(HttpClient client, string url, object body) => client.PostAsync(url, JsonContent.Create(body, body.GetType(), options: Json.Options), Ct);
 
     protected static async Task<Guid> Placed(Setup s)
     {

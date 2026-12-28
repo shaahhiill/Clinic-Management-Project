@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+
 namespace Clinic.Web.Security;
 
 public static class RequestProtection
@@ -9,6 +12,14 @@ public static class RequestProtection
     /// <summary>The one fixed style block Astryx adds for menu movement. If an Astryx upgrade changes it,
     /// the browser console reports the new hash and the end-to-end tests fail.</summary>
     private const string AstryxStyles = "'sha256-MnwGIBrRXVQHgpLhAt8k0XQB8sY3iNsE7GsoIbc1iaw='";
+
+    /// <summary>Who a request limit applies to. One connection usually has a whole /64 of IPv6 addresses, so those count as one.</summary>
+    public static string Network(IPAddress? address)
+    {
+        if (address is null) return "unknown";
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        return address.AddressFamily is AddressFamily.InterNetworkV6 ? Convert.ToHexString(address.GetAddressBytes(), 0, 8) : address.ToString();
+    }
 
     public static void UseRequestProtection(this WebApplication app) => app.Use(async (context, next) =>
     {

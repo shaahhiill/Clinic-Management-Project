@@ -167,7 +167,15 @@ function Conditions() {
               { key: 'onsetYear', header: 'Since', width: pixel(66), renderCell: (h) => h.onsetYear ?? '–' },
               { key: 'status', header: 'Status', width: pixel(84) },
               { key: 'notes', header: 'Notes', width: proportional(1, { minWidth: 80 }), renderCell: (h) => h.notes ?? '–' },
-              { key: 'recordedBy', header: 'Recorded', width: proportional(1.5, { minWidth: 110 }), renderCell: (h) => `${h.recordedBy}, ${showWhen(h.recordedAt)}` },
+              {
+                key: 'recordedBy',
+                header: 'Recorded', width: proportional(1.5, { minWidth: 110 }), renderCell: (h) => (
+                  <VStack>
+                    <Text>{h.recordedBy}, {showWhen(h.recordedAt)}</Text>
+                    {h.updatedBy && <Text type="supporting">Changed by {h.updatedBy}, {showWhen(h.updatedAt!)}</Text>}
+                  </VStack>
+                ),
+              },
               ...(canEdit
                 ? [
                     {
@@ -214,6 +222,17 @@ function ConditionForm({ entry, onClose }: { entry?: Entry; onClose: () => void 
       )}
       <Selector label="Status" options={['Active', 'Resolved']} value={status} onChange={(v) => setStatus(v as typeof status)} />
       <TextArea label="Notes" value={notes} onChange={setNotes} rows={4} isOptional />
+      {entry && entry.earlier.length > 0 && (
+        <VStack gap={2} as="section" aria-label="Earlier versions">
+          <Text weight="medium">Earlier versions</Text>
+          {entry.earlier.map((e) => (
+            <VStack key={e.at}>
+              <Text>{e.status}. {e.notes ?? 'No notes.'}</Text>
+              <Text type="supporting">{e.by}, {showWhen(e.at)}</Text>
+            </VStack>
+          ))}
+        </VStack>
+      )}
     </EditDrawer>
   );
 }

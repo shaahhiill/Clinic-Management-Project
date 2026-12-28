@@ -17,7 +17,7 @@ public sealed class CareAssignment : Entity, IAudited, IPatientOwned
 public enum ReviewOutcome { Appropriate, Concern }
 
 /// <summary>A clinician opened a record they are not normally allowed to see. An administrator reviews each one.</summary>
-public sealed class EmergencyAccess : Entity, IAudited, IPatientOwned
+public sealed class EmergencyAccess : Entity, IAudited, IPatientOwned, IVersioned
 {
     public static readonly TimeSpan Duration = TimeSpan.FromHours(4);
 
@@ -30,4 +30,5 @@ public sealed class EmergencyAccess : Entity, IAudited, IPatientOwned
     public Guid? ReviewedBy { get; set; }
     public ReviewOutcome? Outcome { get; set; }
     public string? ReviewNote { get; set; }
+    public uint Version { get; init; }
 }

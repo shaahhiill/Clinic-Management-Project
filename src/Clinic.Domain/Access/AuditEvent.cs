@@ -13,6 +13,9 @@ public sealed class AuditEvent
     public Guid? RecordId { get; init; }
     public Guid? PatientId { get; init; }
 
+    /// <summary>The member of staff whose access this gave, moved or took away. Not the person who did it.</summary>
+    public Guid? SubjectUserId { get; init; }
+
     /// <summary>Names of the fields that changed. Never their values.</summary>
     public string[] Fields { get; init; } = [];
 }
@@ -28,6 +31,9 @@ public static class AuditActions
     public const string AuthenticatorReset = "authenticator-reset";
     public const string Invited = "invited";
     public const string PasswordResetRequested = "password-reset-requested";
+    public const string PasswordRefused = "password-refused";
+    public const string EmailChanged = "email-changed";
+    public const string IdentityConfirmed = "identity-confirmed";
     public const string PasswordChanged = "password-changed";
     public const string AccessRefused = "access-refused";
     public const string Created = "created";

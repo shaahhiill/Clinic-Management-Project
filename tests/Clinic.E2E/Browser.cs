@@ -9,8 +9,12 @@ using Microsoft.Playwright;
 namespace Clinic.E2E;
 
 /// <summary>A real browser in front of a real server.</summary>
+/// <remarks>The test classes share one collection, so they run one after another. Several browsers at once are too much for a small
+/// machine, and then a slow test looks like a broken one.</remarks>
 public sealed class Browser(ClinicApp app) : IAsyncDisposable
 {
+    public const string OneAtATime = "Browser";
+
     private IPlaywright _playwright = null!;
     private IBrowser _browser = null!;
     private readonly List<IPage> _pages = [];

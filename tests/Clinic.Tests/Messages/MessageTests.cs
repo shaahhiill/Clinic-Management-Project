@@ -93,6 +93,24 @@ public sealed class MessageTests(ClinicApp app) : IClassFixture<ClinicApp>
     }
 
     [Fact]
+    public async Task Nothing_goes_to_an_inactive_patient_and_only_the_same_site_can_try_again()
+    {
+        var (client, site) = await Reception();
+        var patient = await Patient();
+        var id = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.OK, (await Ask(client, site, patient, id)).StatusCode);
+        await app.WithDbAsync(db => db.Patients.Where(p => p.Id == patient.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.IsActive, false), Ct));
+        await Run();
+        Assert.Equal(MessageStatus.Failed, Assert.Single(await For(patient)).Status);
+        Assert.DoesNotContain(app.Mail.Sent, m => m.To == $"{patient.Id:N}@example.com");
+
+        var again = $"/api/patients/{patient.Id}/messages/{id}/try-again";
+        var (elsewhere, _) = await Reception();
+        Assert.Equal(HttpStatusCode.NotFound, (await elsewhere.PostAsync(again, null, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync(again, null, Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Each_appointment_time_gets_one_reminder_with_nothing_clinical_in_it()
     {
         app.Mail.Answer = () => SendOutcome.Sent;

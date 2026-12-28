@@ -9,6 +9,7 @@ What a person or assistant needs in order to continue the work. Read this first,
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
 - All 15 steps are done. In the order built: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
 - The old program is removed. It is in Git history, and the tag `legacy-v0` marks its last state.
+- A security audit of the whole codebase found 76 problems, none critical or high. The fixes are on `fix/security-audit`, with tests. [THREAT-MODEL.md](../THREAT-MODEL.md) says what is protected, from whom and where. What is only partly solved is in [COMPLIANCE.md](COMPLIANCE.md).
 
 **Next step:** hosting, on a branch of its own. The plan is finished.
 
@@ -47,6 +48,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 28 Dec 2026 | The sign-in page has no picture | It is used many times a day and is quicker without one |
 | 28 Dec 2026 | The landing page pictures are screenshots of the real screens with sample data, in `web/src/landing/images/` | Take them again if those screens change |
 | 28 Dec 2026 | Home pages reuse the lists and addresses of the pages they lead to | Two versions of a list could disagree |
+| 28 Dec 2026 | Work started under emergency access is allowed, but does not extend it | Refusing to let someone write a note in an emergency would be worse than the leak |
+| 28 Dec 2026 | A browser that has been used before has its own count of wrong passwords | A lock on the account alone lets anyone who knows an email address keep its owner out |
+| 28 Dec 2026 | Administrators cannot change the email address of an account in use | Whoever has the mailbox can set the password, and so open every record the person can |
+| 28 Dec 2026 | Lab orders still have no time limit for the reviewer | A limit could hide a result that nobody has looked at |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |
 | 26 Dec 2026 | All documents in `Docs/` | Windows treats `docs` and `Docs` as the same folder |
 
@@ -65,6 +70,9 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - A batch is shown as expiring soon in its last 60 days
 - One email address opens one patient record, for good
 - An open lab order keeps the record open to its reviewer and to nurses at its site
+- Clinicians cannot book again on the strength of a booking they made themselves
+- Whoever changes a patient's email address cannot also send the portal invitation
+- An administrator cannot add a doctor whose account they made to a care team
 
 ## Known problems
 
@@ -109,3 +117,4 @@ Measured after each module. Generated files are excluded.
 | 13. Home pages | 10579 | 7817 |
 | 14. Landing page | 10580 | 7997 |
 | 15. Verify and finish | 10812 | 8096 |
+| 16. Security audit | 12191 | 8251 |

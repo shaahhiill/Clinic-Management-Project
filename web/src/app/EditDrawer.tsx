@@ -54,7 +54,7 @@ export function EditDrawer<T>({ title, save, submitLabel = 'Save', onClose, chil
               }}
             >
               <VStack gap={4}>
-                <SaveError error={save.error} />
+                <SaveError error={save.error} retry={() => save.mutate()} />
                 <FormLayout>{children}</FormLayout>
               </VStack>
             </form>

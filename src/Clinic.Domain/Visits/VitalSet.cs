@@ -1,7 +1,7 @@
 namespace Clinic.Domain.Visits;
 
 /// <summary>Never edited. A wrong set is withdrawn with a reason, stays in the record, and is taken again.</summary>
-public sealed class VitalSet : Entity, IAudited, IPatientOwned
+public sealed class VitalSet : Entity, IAudited, IPatientOwned, IVersioned
 {
     public required Guid PatientId { get; init; }
     public Guid? AppointmentId { get; init; }
@@ -18,6 +18,7 @@ public sealed class VitalSet : Entity, IAudited, IPatientOwned
     public DateTimeOffset? WithdrawnAt { get; set; }
     public Guid? WithdrawnBy { get; set; }
     public string? WithdrawnReason { get; set; }
+    public uint Version { get; init; }
 }
 
 /// <summary>The widest values that could be real. They only catch typing errors. They say nothing about what is normal

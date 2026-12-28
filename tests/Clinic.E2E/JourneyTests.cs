@@ -13,6 +13,7 @@ namespace Clinic.E2E;
 /// <summary>The real screens in a real browser, on a real server with a database of its own.
 /// Build the screens first: npm run build, in the web folder.
 /// Everything is done with the keyboard alone, so a control that Tab cannot reach fails the test.</summary>
+[Collection(Browser.OneAtATime)]
 public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyncLifetime
 {
     private readonly Browser _browser = new(app);

@@ -14,13 +14,14 @@ public sealed class Sessions(ClinicDb db, TimeProvider clock, IHttpContextAccess
     private static readonly TimeSpan ActivityStep = TimeSpan.FromSeconds(30);
 
     /// <summary>Adds a session. The caller saves changes, so the audit event is in the same transaction.</summary>
-    public UserSession Start(Guid userId, SessionStage stage)
+    public UserSession Start(User user, SessionStage stage, bool hasConfirmed = false)
     {
         var token = RandomNumberGenerator.GetBytes(32);
         var now = clock.GetUtcNow();
         var session = new UserSession
         {
-            UserId = userId, TokenHash = SHA256.HashData(token), CreatedAt = now, LastActiveAt = now, Stage = stage,
+            UserId = user.Id, TokenHash = SHA256.HashData(token), CreatedAt = now, LastActiveAt = now, Stage = stage,
+            SecurityStamp = user.SecurityStamp!, ConfirmedAt = hasConfirmed ? now : null,
         };
         db.Sessions.Add(session);
         http.HttpContext!.Response.Cookies.Append(CookieName, Convert.ToHexString(token), Options());
@@ -37,7 +38,9 @@ public sealed class Sessions(ClinicDb db, TimeProvider clock, IHttpContextAccess
                            where s.TokenHash == hash
                            select new { s, u }).AsNoTracking().SingleOrDefaultAsync(ct);
         var now = clock.GetUtcNow();
-        if (found is null || !found.u.IsActive || !found.s.IsUsable(now)) return null;
+        if (found is null || !found.u.IsActive || !found.s.IsUsable(now) || found.s.SecurityStamp != found.u.SecurityStamp) return null;
+        // Checked on every request as well as at sign-in, because someone can become an administrator in between.
+        if (found.s.Stage is SessionStage.Active && PermissionMatrix.RequiresAuthenticator(found.u.Role) && !found.u.TwoFactorEnabled) return null;
 
         if (isActivity && now - found.s.LastActiveAt > ActivityStep)
         {
@@ -50,6 +53,24 @@ public sealed class Sessions(ClinicDb db, TimeProvider clock, IHttpContextAccess
     public Task<int> RevokeAsync(Guid sessionId, CancellationToken ct) => RevokeAsync(db.Sessions.Where(x => x.Id == sessionId), ct);
 
     public Task<int> RevokeAllAsync(Guid userId, CancellationToken ct) => RevokeAsync(db.Sessions.Where(x => x.UserId == userId), ct);
+
+    /// <summary>Ends sign-ins that are still waiting for a code. Sessions that are already open stay.</summary>
+    public Task<int> RevokeUnfinishedAsync(Guid userId, CancellationToken ct) =>
+        RevokeAsync(db.Sessions.Where(x => x.UserId == userId && x.Stage == SessionStage.NeedsCode), ct);
+
+    /// <summary>Counts a password or code asked for inside a session, before it is checked. Too many wrong ones end the session.</summary>
+    public async Task<bool> TakeCheckAsync(Guid sessionId) =>
+        await db.Sessions.Where(x => x.Id == sessionId && x.FailedChecks < Attempts.Most).ExecuteUpdateAsync(x => x.SetProperty(s => s.FailedChecks, s => s.FailedChecks + 1)) > 0;
+
+    public Task<int> RevokeIfTooManyChecksAsync(Guid sessionId) =>
+        RevokeAsync(db.Sessions.Where(x => x.Id == sessionId && x.FailedChecks >= Attempts.Most), CancellationToken.None);
+
+    public Task PassedCheckAsync(Guid sessionId, string stamp, bool hasConfirmed)
+    {
+        var now = clock.GetUtcNow();
+        return db.Sessions.Where(x => x.Id == sessionId).ExecuteUpdateAsync(x => x.SetProperty(s => s.FailedChecks, 0).SetProperty(s => s.SecurityStamp, stamp)
+            .SetProperty(s => s.ConfirmedAt, s => hasConfirmed ? now : s.ConfirmedAt));
+    }
 
     public void ClearCookie() => http.HttpContext!.Response.Cookies.Delete(CookieName, Options());
 

@@ -62,10 +62,13 @@ public static class AccessEndpoints
     }
 
     private static async Task<Results<NoContent, NotFound, ValidationProblem>> AddToCareTeam(
-        Guid patientId, CareTeamRequest request, ClinicDb db, Records records, CancellationToken ct)
+        Guid patientId, CareTeamRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
         if (await records.ForChangeAsync(patientId, ct) is null) return TypedResults.NotFound();
         if (!await db.IsDoctorAsync(request.DoctorId, ct)) return Input.Invalid("doctorId", "Choose a doctor from the list.");
+        // Otherwise an administrator could make an account for themselves and then give it any record.
+        if (current.Role is Role.Admin && await db.Users.AnyAsync(u => u.Id == request.DoctorId && u.AccessSetBy == current.UserId, ct))
+            return Input.Invalid("doctorId", "You set up this doctor's account, so someone else must add them. Ask reception or another administrator.");
         if (request.Role is CareRole.Assigned)
         {
             // A new assigned doctor replaces the current one, who loses access at once.
@@ -92,7 +95,7 @@ public static class AccessEndpoints
         return TypedResults.NoContent();
     }
 
-    /// <summary>Access stops now, not at midnight. One that began today never covered a full day, so it is removed. The audit log keeps both facts.</summary>
+    /// <summary>Access stops now, not at midnight. One that began today never covered a full day, so it is removed. The audit log keeps both facts and who the doctor was.</summary>
     private static void End(CareAssignment care, DateOnly today, ClinicDb db)
     {
         if (care.From >= today) db.Remove(care);
@@ -117,21 +120,25 @@ public static class AccessEndpoints
     private static async Task<Ok<List<EmergencyItem>>> ListEmergencies(ClinicDb db, Records records, CancellationToken ct)
     {
         var since = records.Now.AddDays(-90);
-        return TypedResults.Ok(await (from e in db.EmergencyAccess
+        var found = await (from e in db.EmergencyAccess
                                       where e.ReviewedAt == null || e.GrantedAt > since
                                       join p in db.Patients on e.PatientId equals p.Id
                                       join u in db.Users on e.UserId equals u.Id
                                       orderby e.ReviewedAt != null, e.GrantedAt descending
-                                      select new EmergencyItem(e.Id, p.FirstName + " " + p.LastName, p.ClinicId, u.DisplayName, e.Reason, e.GrantedAt,
+                                      select new { e.PatientId, Item = new EmergencyItem(e.Id, p.FirstName + " " + p.LastName, p.ClinicId, u.DisplayName, e.Reason, e.GrantedAt,
                                           e.ExpiresAt, e.Outcome, db.Users.Where(r => r.Id == e.ReviewedBy).Select(r => r.DisplayName).FirstOrDefault(),
-                                          e.ReviewNote)).ToListAsync(ct));
+                                          e.ReviewNote) }).ToListAsync(ct);
+        db.AuditViews("Emergency access list", found.Select(x => x.PatientId));
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(found.Select(x => x.Item).ToList());
     }
 
-    private static async Task<Results<NoContent, NotFound>> Review(
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Review(
         Guid id, ReviewRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
         if (await db.EmergencyAccess.SingleOrDefaultAsync(e => e.Id == id && e.ReviewedAt == null, ct) is not { } access)
             return TypedResults.NotFound();
+        if (access.UserId == current.UserId) return TypedResults.Problem("This was you. Another administrator must review it.", statusCode: StatusCodes.Status409Conflict);
         (access.Outcome, access.ReviewNote, access.ReviewedBy, access.ReviewedAt) =
             (request.Outcome, request.Note.Clean(), current.RequiredUserId, records.Now);
         await db.SaveChangesAsync(ct);

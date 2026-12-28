@@ -13,6 +13,7 @@ using Clinic.Domain.Visits;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Clinic.Web.Data;
 
@@ -21,9 +22,10 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
 {
     /// <summary>Changes on every sign-in and says nothing useful about the record.</summary>
     private static readonly HashSet<string> NotAudited =
-        ["AccessFailedCount", "LockoutEnd", "ConcurrencyStamp", "SecurityStamp"];
+        ["AccessFailedCount", "LockoutEnd", "ConcurrencyStamp", "SecurityStamp", "CodeFailedCount", "CodeLockedUntil", "LinkHash", "LinkSentAt"];
 
     public DbSet<UserSession> Sessions => Set<UserSession>();
+    public DbSet<KnownDevice> KnownDevices => Set<KnownDevice>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<Site> Sites => Set<Site>();
     public DbSet<Settings> Settings => Set<Settings>();
@@ -57,9 +59,36 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
     /// <summary>Saving fails with a conflict if the record has changed since the version the user was editing.</summary>
     public void Expect(IVersioned record, uint version) => Entry(record).Property(nameof(IVersioned.Version)).OriginalValue = version;
 
+    /// <summary>Starts a transaction in which nobody else can change this patient, or anything else saved under the same lock.
+    /// For decisions that depend on several rows, such as allergies and current medicines. End with <see cref="SaveAndCommitAsync"/>.</summary>
+    public async Task LockPatientAsync(Guid id, CancellationToken ct)
+    {
+        await Database.BeginTransactionAsync(ct);
+        await Database.ExecuteSqlAsync($"SELECT 1 FROM patient WHERE id = {id} FOR UPDATE", ct);
+    }
+
+    /// <summary>As <see cref="LockPatientAsync"/>, for the notes and diagnoses of one visit.</summary>
+    public async Task LockConsultationAsync(Guid id, CancellationToken ct)
+    {
+        await Database.BeginTransactionAsync(ct);
+        await Database.ExecuteSqlAsync($"SELECT 1 FROM consultation WHERE id = {id} FOR UPDATE", ct);
+    }
+
+    public async Task SaveAndCommitAsync(CancellationToken ct)
+    {
+        await SaveChangesAsync(ct);
+        if (Database.CurrentTransaction is not null) await Database.CommitTransactionAsync(ct);
+    }
+
+    /// <summary>For lists that show several patients at once. Save before showing the list.</summary>
+    public void AuditViews(string part, IEnumerable<Guid> patients)
+    {
+        foreach (var id in patients.Distinct()) Audit(AuditActions.Viewed, part, id, id);
+    }
+
     /// <summary>Adds an audit event. It is saved in the same transaction as any pending change.</summary>
     public void Audit(string action, string? recordType = null, Guid? recordId = null, Guid? patientId = null,
-        string[]? fields = null, Guid? userId = null, Role? role = null) =>
+        string[]? fields = null, Guid? userId = null, Role? role = null, Guid? subject = null) =>
         AuditEvents.Add(new AuditEvent
         {
             At = clock.GetUtcNow(),
@@ -70,6 +99,7 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
             RecordType = recordType,
             RecordId = recordId,
             PatientId = patientId,
+            SubjectUserId = subject,
             Fields = fields ?? [],
         });
 
@@ -99,14 +129,28 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
             if (action is null) continue;
 
             string[] fields = entry.State is EntityState.Modified
-                ? [.. entry.Properties.Where(p => p.IsModified).Select(p => p.Metadata.Name).Where(n => !NotAudited.Contains(n))]
+                ? [.. entry.Properties.Where(p => p.IsModified && !IsFalseAlarm(entry, p)).Select(p => p.Metadata.Name).Where(n => !NotAudited.Contains(n))]
                 : [];
             if (entry.State is EntityState.Modified && fields.Length == 0) continue;
 
-            Audit(action, entry.Metadata.ClrType.Name, entry.Entity.Id,
-                (entry.Entity as IPatientOwned)?.PatientId, fields);
+            // Who gained or lost access is the point of these records, so the log says it even after the record is gone.
+            var (record, subject) = entry.Entity switch
+            {
+                CareAssignment care => (care.Id, care.DoctorId),
+                StaffSite link => (link.SiteId, link.UserId),
+                Appointment visit when entry.State is EntityState.Added || entry.Property(nameof(Appointment.ClinicianId)).IsModified => (visit.Id, visit.ClinicianId),
+                var other => (other.Id, (Guid?)null),
+            };
+            Audit(action, entry.Metadata.ClrType.Name, record, (entry.Entity as IPatientOwned)?.PatientId, fields, subject: subject);
+            if (entry.Entity is Appointment && entry.State is EntityState.Modified
+                && entry.Property(nameof(Appointment.ClinicianId)) is { IsModified: true, OriginalValue: Guid before } && before != subject)
+                Audit(action, nameof(Appointment), record, ((IPatientOwned)entry.Entity).PatientId, ["ClinicianId"], subject: before);
         }
     }
+
+    /// <summary>ASP.NET Core Identity marks every column of a user as changed on each save.</summary>
+    private static bool IsFalseAlarm(EntityEntry entry, PropertyEntry property) =>
+        entry.Entity is User && Equals(property.OriginalValue, property.CurrentValue);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -133,6 +177,12 @@ public sealed partial class ClinicDb(DbContextOptions<ClinicDb> options, Current
         {
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => x.UserId);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<KnownDevice>(e =>
+        {
+            e.HasIndex(x => new { x.UserId, x.TokenHash }).IsUnique();
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
 

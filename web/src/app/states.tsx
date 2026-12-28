@@ -3,10 +3,11 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { VStack } from '@astryxdesign/core/Layout';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
-import type { UseQueryResult } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
-import { ApiError } from '../api/client';
+import { useMutation, type UseQueryResult } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
+import { api, ApiError, call } from '../api/client';
 import { Page } from './Page';
 
 export function Loading({ rows = 6 }: { rows?: number }) {
@@ -61,8 +62,36 @@ export function Loaded<T>({ query, rows, children }: { query: UseQueryResult<T>;
 }
 
 /** What went wrong when saving, shown above the form's button. */
-export const SaveError = ({ error }: { error: Error | null }) =>
-  error && <Banner status="error" title={error.message} role="alert" />;
+export const SaveError = ({ error, retry }: { error: Error | null; retry?: () => void }) =>
+  error instanceof ApiError && error.needsCode && retry ? <ConfirmCode retry={retry} /> : error && <Banner status="error" title={error.message} role="alert" />;
+
+/** Some changes decide who has access, so the server asks for a code again. Afterwards the change is sent once more. */
+function ConfirmCode({ retry }: { retry: () => void }) {
+  const [code, setCode] = useState('');
+  const confirm = useMutation({ mutationFn: () => call(api.POST('/api/auth/confirm', { body: { code } })), onSuccess: retry });
+  const send = () => !confirm.isPending && confirm.mutate();
+  return (
+    <VStack gap={3} role="group" aria-label="Confirm it is you">
+      <Banner status="info" role="alert" title="Confirm it is you" description="This changes who has access. Enter a code from your authenticator app to go on." />
+      <TextInput
+        label="6-digit code"
+        htmlName="code"
+        autoComplete="one-time-code"
+        hasAutoFocus
+        value={code}
+        onChange={setCode}
+        // It sits inside the form that asked for it, which Enter would otherwise send again.
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          send();
+        }}
+        status={confirm.error ? { type: 'error', message: confirm.error.message } : undefined}
+      />
+      <Button label="Confirm" isLoading={confirm.isPending} onClick={send} style={{ alignSelf: 'start' }} />
+    </VStack>
+  );
+}
 
 export const fieldStatus = (error: Error | null, field: string) => {
   const message = error instanceof ApiError ? error.fields[field] : undefined;

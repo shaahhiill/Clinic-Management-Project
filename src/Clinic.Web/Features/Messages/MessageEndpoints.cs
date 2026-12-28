@@ -41,7 +41,10 @@ public static class MessageEndpoints
         var patients = records.Visible();
         var found = db.Messages.Where(m => m.SiteId == siteId && (status == null || m.Status == status) && patients.Any(p => p.Id == m.PatientId));
         var total = await found.CountAsync(ct);
-        return TypedResults.Ok(new MessagePage(await Items(found.OrderByDescending(m => m.CreatedAt).ThenBy(m => m.Id).Skip((page - 1) * PageSize).Take(PageSize), db, ct), total, PageSize));
+        var items = await Items(found.OrderByDescending(m => m.CreatedAt).ThenBy(m => m.Id).Skip((page - 1) * PageSize).Take(PageSize), db, ct);
+        db.AuditViews("Message list", items.Select(m => m.PatientId));
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(new MessagePage(items, total, PageSize));
     }
 
     private static async Task<Results<Ok<PatientMessages>, NotFound>> ForPatient(Guid patientId, ClinicDb db, Records records, CancellationToken ct) =>
@@ -83,10 +86,12 @@ public static class MessageEndpoints
         return TypedResults.Ok(request.Id);
     }
 
-    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> TryAgain(Guid patientId, Guid id, ClinicDb db, Records records, CancellationToken ct)
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> TryAgain(
+        Guid patientId, Guid id, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
+        var sites = db.SitesFor(current).Where(s => s.IsActive).Select(s => s.Id);
         if (await records.ForChangeAsync(patientId, ct) is null
-            || await db.Messages.SingleOrDefaultAsync(m => m.Id == id && m.PatientId == patientId, ct) is not { } message) return TypedResults.NotFound();
+            || await db.Messages.SingleOrDefaultAsync(m => m.Id == id && m.PatientId == patientId && sites.Contains(m.SiteId), ct) is not { } message) return TypedResults.NotFound();
         if (message.TryAgain(records.Now) is { } problem) return Conflict(problem);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();

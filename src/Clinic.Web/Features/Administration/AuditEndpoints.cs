@@ -14,8 +14,9 @@ public sealed record AuditSearch(DateOnly From, DateOnly To, Guid? UserId, [prop
 
 /// <param name="Person">Null for the system itself, and for someone who was never identified.</param>
 /// <param name="Subject">What kind of record it was, or which part of one.</param>
+/// <param name="Staff">The member of staff whose access this gave, moved or took away.</param>
 /// <param name="Fields">Names of what changed. The log never holds the values.</param>
-public sealed record AuditItem(long Id, DateTimeOffset At, string? Person, Role? Role, string Action, string? Subject, string? Patient, string? ClinicId, IReadOnlyList<string> Fields);
+public sealed record AuditItem(long Id, DateTimeOffset At, string? Person, Role? Role, string Action, string? Subject, string? Patient, string? ClinicId, string? Staff, IReadOnlyList<string> Fields);
 
 public sealed record AuditPage(IReadOnlyList<AuditItem> Items, int Total, int PageSize);
 
@@ -56,10 +57,10 @@ public static class AuditEndpoints
                           join p in db.Patients on e.PatientId equals p.Id into patients
                           from p in patients.DefaultIfEmpty()
                           orderby e.Id descending
-                          select new { Event = e, Person = u == null ? null : u.DisplayName, First = p == null ? null : p.FirstName, Last = p == null ? null : p.LastName, Number = p == null ? (int?)null : p.ClinicNumber })
+                          select new { Event = e, Staff = db.Users.Where(s => s.Id == e.SubjectUserId).Select(s => s.DisplayName).FirstOrDefault(), Person = u == null ? null : u.DisplayName, First = p == null ? null : p.FirstName, Last = p == null ? null : p.LastName, Number = p == null ? (int?)null : p.ClinicNumber })
             .Skip((request.Page - 1) * PageSize).Take(PageSize).ToListAsync(ct);
         return TypedResults.Ok(new AuditPage(
             [.. page.Select(x => new AuditItem(x.Event.Id, x.Event.At, x.Person, x.Event.Role, x.Event.Action, x.Event.RecordType,
-                x.Last is null ? null : $"{x.Last}, {x.First}", x.Number is { } n ? $"C-{n:D6}" : null, x.Event.Fields))], total, PageSize));
+                x.Last is null ? null : $"{x.Last}, {x.First}", x.Number is { } n ? $"C-{n:D6}" : null, x.Staff, x.Event.Fields))], total, PageSize));
     }
 }

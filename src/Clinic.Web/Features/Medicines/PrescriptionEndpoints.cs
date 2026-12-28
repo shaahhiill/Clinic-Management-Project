@@ -42,12 +42,12 @@ public sealed record OverrideRequest(Guid MedicationId, Guid AllergyId, [propert
 
 /// <param name="Id">Made by the screen. Sending the same one twice issues it once.</param>
 /// <param name="Items">A list, not an array: .NET skips the rules of types it only finds inside an array. ValidationTests guards this.</param>
-/// <param name="HasSeenInteractions">The doctor was shown the interaction warnings and chose to go on.</param>
+/// <param name="AcceptedInteractions">The warnings that the doctor was shown and chose to go on with. One that appeared since must be shown first.</param>
 public sealed record IssueRequest(
     Guid Id, Guid? ConsultationId,
     [property: MinLength(1, ErrorMessage = "Add at least one medicine."), MaxLength(20)] IReadOnlyList<PrescriptionItemRequest> Items,
     [property: Range(0, Prescription.MaxRepeats, ErrorMessage = "Choose between 0 and 12 repeats.")] int RepeatsAllowed,
-    DateOnly? ReviewDate, IReadOnlyList<OverrideRequest> Overrides, bool HasSeenInteractions) : IValidatableObject
+    DateOnly? ReviewDate, IReadOnlyList<OverrideRequest> Overrides, IReadOnlyList<InteractionWarning> AcceptedInteractions) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -99,7 +99,7 @@ public static class PrescriptionEndpoints
     private static async Task<Results<Ok<SafetyCheckResponse>, NotFound, ValidationProblem>> Check(
         Guid patientId, SafetyCheckRequest request, ClinicDb db, Records records, IMedicationSafetyProvider safety, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient) return TypedResults.NotFound();
+        if (await records.OpenAsync(patientId, "Safety check", ct) is not { } patient) return TypedResults.NotFound();
         if (await MedicinesAsync(request.MedicationIds, db, ct) is not { } medicines) return Unknown();
         return TypedResults.Ok(new SafetyCheckResponse(patient.AllergyStatus, await CheckAsync(patient, medicines, null, db, records, safety, ct)));
     }
@@ -107,7 +107,8 @@ public static class PrescriptionEndpoints
     private static async Task<Results<Ok<Guid>, NotFound, ValidationProblem, ProblemHttpResult>> Issue(
         Guid patientId, IssueRequest request, ClinicDb db, Records records, CurrentUser current, IMedicationSafetyProvider safety, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient) return TypedResults.NotFound();
+        // Two prescriptions at the same moment would each miss the other in the safety check.
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is not { } patient) return TypedResults.NotFound();
         if (await db.Prescriptions.AnyAsync(p => p.Id == request.Id && p.PatientId == patientId && p.PrescriberId == current.UserId, ct))
             return TypedResults.Ok(request.Id);
         if (request.ReviewDate <= records.Today) return Input.Invalid("reviewDate", "Choose a date in the future.");
@@ -123,8 +124,8 @@ public static class PrescriptionEndpoints
             request.Overrides.FirstOrDefault(o => o.MedicationId == match.MedicationId && o.AllergyId == match.AllergyId)?.Reason.Clean();
         if (report.Allergies.FirstOrDefault(m => ReasonFor(m) is null) is { } blocked)
             return Input.Invalid("overrides", $"{blocked.Medicine} matches a recorded allergy ({blocked.Allergy}). Enter a reason or choose something else.");
-        if (report.Interactions.Count > 0 && !request.HasSeenInteractions)
-            return Input.Invalid("hasSeenInteractions", "Read the interaction warnings first.");
+        if (report.Interactions.Except(request.AcceptedInteractions).Any())
+            return Input.Invalid("acceptedInteractions", "Read the interaction warnings first. There may be a new one.");
 
         var now = records.Now;
         var prescription = new Prescription
@@ -148,14 +149,14 @@ public static class PrescriptionEndpoints
         }
         db.Add(prescription);
         if (report.Interactions.Count > 0) db.Audit(AuditActions.InteractionAccepted, nameof(Prescription), prescription.Id, patientId);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.Ok(prescription.Id);
     }
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> IssueRepeat(
         Guid patientId, Guid id, RepeatRequest request, ClinicDb db, Records records, CurrentUser current, IMedicationSafetyProvider safety, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is not { } patient
             || await Full(db).SingleOrDefaultAsync(p => p.Id == id && p.PatientId == patientId, ct) is not { } prescription) return TypedResults.NotFound();
         if (prescription.WhyNoRepeat(records.Today) is { } problem) return Conflict(problem);
         if (request.Number != prescription.Repeats.Count + 1) return Conflict("This repeat has already been issued. Reload to see it.");
@@ -163,7 +164,7 @@ public static class PrescriptionEndpoints
         if (await WhyUnsafeNowAsync(patient, prescription, db, records, safety, ct) is { } unsafeNow) return Conflict(unsafeNow);
 
         db.Add(new RepeatIssue { PrescriptionId = id, PatientId = patientId, Number = request.Number, IssuedBy = current.RequiredUserId, At = records.Now });
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
@@ -183,10 +184,10 @@ public static class PrescriptionEndpoints
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Cancel(
         Guid patientId, Guid id, ReasonRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is null
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is null
             || await db.Prescriptions.SingleOrDefaultAsync(p => p.Id == id && p.PatientId == patientId, ct) is not { } prescription) return TypedResults.NotFound();
         if (prescription.Cancel(request.Reason.Trim(), current.RequiredUserId, records.Now) is { } problem) return Conflict(problem);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 

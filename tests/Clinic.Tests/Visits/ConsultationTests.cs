@@ -49,8 +49,10 @@ public sealed class ConsultationTests(ClinicApp app) : IClassFixture<ClinicApp>
         return (await response.Content.ReadFromJsonAsync<NoteSaved>(Ct))!;
     }
 
-    private static Task<HttpResponseMessage> Sign(HttpClient client, NoteSaved note) =>
-        client.PostAsJsonAsync($"/api/notes/{note.Id}/sign", new SignRequest(note.Version), Ct);
+    /// <summary>Signs with the diagnoses as they are now, unless told which ones were on the screen.</summary>
+    private async Task<HttpResponseMessage> Sign(HttpClient client, NoteSaved note, Guid[]? seen = null) =>
+        await client.PostAsJsonAsync($"/api/notes/{note.Id}/sign", new SignRequest(note.Version, seen ?? await app.QueryAsync(db =>
+            db.Diagnoses.Where(d => db.Notes.Any(n => n.Id == note.Id && n.ConsultationId == d.ConsultationId)).Select(d => d.Id).ToArrayAsync(Ct))), Ct);
 
     private static async Task<HttpStatusCode> Post(HttpClient client, string url, object? body = null) =>
         (await (body is null ? client.PostAsync(url, null, Ct) : client.PostAsJsonAsync(url, body, Ct))).StatusCode;
@@ -107,6 +109,54 @@ public sealed class ConsultationTests(ClinicApp app) : IClassFixture<ClinicApp>
         var amendment = note.GetProperty("amendments")[0];
         Assert.Equal(("Cough was for three weeks", "Patient corrected the date"), (amendment.GetProperty("text").GetString(), amendment.GetProperty("reason").GetString()));
         Assert.Equal(visit.Doctor.DisplayName, amendment.GetProperty("author").GetString());
+    }
+
+    [Fact]
+    public async Task Signing_covers_only_the_diagnoses_that_were_on_the_screen()
+    {
+        var visit = await ArrivedAsync();
+        var id = await Start(visit);
+        var draft = await Save(visit.Client, id, Text("Original words"));
+        var cover = await app.AddStaffAsync(Role.Doctor, visit.Site);
+        await app.WithDbAsync(async db =>
+        {
+            db.Add(new CareAssignment { PatientId = visit.Patient.Id, DoctorId = cover.Id, Role = CareRole.Cover, From = app.Today, To = app.Today });
+            await db.SaveChangesAsync(Ct);
+        });
+        var other = await app.SignedInAsync(cover);
+        await Post(visit.Client, $"/api/consultations/{id}/diagnoses", new DiagnosisRequest("Viral infection", null, Certainty.Suspected));
+        var mine = await app.QueryAsync(db => db.Diagnoses.Where(d => d.ConsultationId == id).Select(d => d.Id).SingleAsync(Ct));
+        Assert.Equal(HttpStatusCode.Conflict, (await other.DeleteAsync($"/api/consultations/{id}/diagnoses/{mine}", Ct)).StatusCode);
+        await Post(other, $"/api/consultations/{id}/diagnoses", new DiagnosisRequest("Something else", null, Certainty.Confirmed));
+        Assert.Equal(HttpStatusCode.Conflict, (await Sign(visit.Client, draft, [mine])).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Sign(visit.Client, draft)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_medical_note_cannot_be_written_or_signed_as_a_nurse()
+    {
+        var visit = await ArrivedAsync();
+        var id = await Start(visit);
+        var draft = await Save(visit.Client, id, Text("Original words"));
+        await app.WithDbAsync(db => db.Users.Where(u => u.Id == visit.Doctor.Id).ExecuteUpdateAsync(x => x.SetProperty(u => u.Role, Role.Nurse), Ct));
+        Assert.Equal(HttpStatusCode.Conflict, (await visit.Client.PutAsJsonAsync($"/api/consultations/{id}/notes/nursing", Text("Changed", draft.Version), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Sign(visit.Client, draft)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_diagnosis_never_slips_into_a_note_that_is_being_signed()
+    {
+        for (var round = 0; round < 4; round++)
+        {
+            var visit = await ArrivedAsync();
+            var id = await Start(visit);
+            var draft = await Save(visit.Client, id, Text("Original words"));
+            var add = Post(visit.Client, $"/api/consultations/{id}/diagnoses", new DiagnosisRequest("Viral infection", null, Certainty.Suspected));
+            var sign = Sign(visit.Client, draft, []);
+            var (added, signed) = (await add, (await sign).StatusCode);
+            // Whichever came first, the other one is told.
+            Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.Conflict], new[] { added, signed }.Order());
+        }
     }
 
     [Theory]
@@ -236,7 +286,7 @@ public sealed class UnsignedNoteTests(ClinicApp app) : IClassFixture<ClinicApp>
         app.Clock.Advance(TimeSpan.FromDays(1));
         client = await app.SignedInAsync(nurse);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/patients/{patient.Id}", ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync($"/api/notes/{note.Id}/sign", new SignRequest(note.Version), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync($"/api/notes/{note.Id}/sign", new SignRequest(note.Version, []), ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/patients/{patient.Id}", ct)).StatusCode);
     }
 }

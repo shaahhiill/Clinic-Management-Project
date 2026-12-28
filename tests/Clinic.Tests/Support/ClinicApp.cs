@@ -81,7 +81,7 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
     {
         using var scope = Services.CreateScope();
         var email = $"{role}-{Guid.NewGuid():N}@clinic.example".ToLowerInvariant();
-        var user = new User { UserName = email, Email = email, DisplayName = $"Test {role}", Role = role, IsActive = active };
+        var user = new User { UserName = email, Email = email, DisplayName = $"Test {role}", Role = role, IsActive = active, HasChosenPassword = true };
         var result = await scope.ServiceProvider.GetRequiredService<UserManager<User>>().CreateAsync(user, Password);
         Assert.True(result.Succeeded);
         return user;
@@ -146,16 +146,19 @@ public sealed class ClinicApp : WebApplicationFactory<Program>, IAsyncLifetime
 
     public DateOnly Today => Domain.ClinicTime.Date(Clock.GetUtcNow());
 
-    /// <summary>A client with an active session, without going through the sign-in screens.</summary>
+    /// <summary>A client with an active session, without going through the sign-in screens. An administrator has just entered a code.</summary>
     public async Task<HttpClient> SignedInAsync(User user, SessionStage stage = SessionStage.Active)
     {
         var token = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
         await WithDbAsync(async db =>
         {
+            if (user.Role is Role.Admin && stage is SessionStage.Active)
+                await db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(x => x.SetProperty(u => u.TwoFactorEnabled, true));
             db.Sessions.Add(new UserSession
             {
                 UserId = user.Id, TokenHash = System.Security.Cryptography.SHA256.HashData(token),
                 CreatedAt = Clock.GetUtcNow(), LastActiveAt = Clock.GetUtcNow(), Stage = stage,
+                SecurityStamp = (await db.Users.Where(u => u.Id == user.Id).Select(u => u.SecurityStamp).SingleAsync())!, ConfirmedAt = Clock.GetUtcNow(),
             });
             await db.SaveChangesAsync();
         });

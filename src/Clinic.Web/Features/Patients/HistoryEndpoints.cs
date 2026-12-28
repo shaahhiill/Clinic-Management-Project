@@ -17,8 +17,14 @@ public sealed record AllergyRequest(
 
 public sealed record ReasonRequest([property: Required(ErrorMessage = "Enter a reason."), MaxLength(200)] string Reason);
 
+/// <summary>What the entry said before it was changed.</summary>
+public sealed record HistoryEarlier(ConditionStatus Status, string? Notes, string By, DateTimeOffset At);
+
+/// <param name="UpdatedBy">Who wrote it as it is now. Null while it is as first recorded.</param>
+/// <param name="Earlier">Newest first.</param>
 public sealed record HistoryItem(
-    Guid Id, string Condition, int? OnsetYear, ConditionStatus Status, string? Notes, string RecordedBy, DateTimeOffset RecordedAt, uint Version);
+    Guid Id, string Condition, int? OnsetYear, ConditionStatus Status, string? Notes, string RecordedBy, DateTimeOffset RecordedAt,
+    string? UpdatedBy, DateTimeOffset? UpdatedAt, IReadOnlyList<HistoryEarlier> Earlier, uint Version);
 
 public sealed record HistoryRequest(
     [property: Required(ErrorMessage = "Enter the condition."), MaxLength(200)] string Condition,
@@ -63,7 +69,7 @@ public static class HistoryEndpoints
     private static async Task<Results<NoContent, NotFound>> AddAllergy(
         Guid patientId, AllergyRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient) return TypedResults.NotFound();
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is not { } patient) return TypedResults.NotFound();
         var allergy = new Allergy
         {
             PatientId = patientId, Substance = request.Substance.Trim(), Reaction = request.Reaction.Trim(), Severity = request.Severity,
@@ -71,40 +77,43 @@ public static class HistoryEndpoints
         };
         db.Add(allergy);
         patient.Add(allergy);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> RecordNoneKnown(
         Guid patientId, ClinicDb db, Records records, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient) return TypedResults.NotFound();
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is not { } patient) return TypedResults.NotFound();
         if (patient.RecordNoKnownAllergies() is { } problem)
             return TypedResults.Problem(problem, statusCode: StatusCodes.Status409Conflict);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
     private static async Task<Results<NoContent, NotFound>> EndAllergy(
         Guid patientId, Guid id, ReasonRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
-        if (await records.ForChangeAsync(patientId, ct) is not { } patient
+        if (await records.ForChangeAsync(patientId, ct, isLocked: true) is not { } patient
             || patient.Allergies.SingleOrDefault(a => a.Id == id && a.EndedAt is null) is not { } allergy) return TypedResults.NotFound();
         patient.End(allergy, request.Reason.Trim(), current.RequiredUserId, records.Now);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
     private static async Task<Results<Ok<List<HistoryItem>>, NotFound>> GetHistory(
-        Guid patientId, ClinicDb db, Records records, CancellationToken ct) =>
-        await records.OpenAsync(patientId, "History", ct) is null
-            ? TypedResults.NotFound()
-            : TypedResults.Ok(await (from h in db.MedicalHistory
-                                     where h.PatientId == patientId
-                                     join u in db.Users on h.RecordedBy equals u.Id
-                                     orderby h.Status, h.OnsetYear descending, h.RecordedAt descending
-                                     select new HistoryItem(h.Id, h.Condition, h.OnsetYear, h.Status, h.Notes, u.DisplayName, h.RecordedAt, h.Version))
-                .ToListAsync(ct));
+        Guid patientId, ClinicDb db, Records records, CancellationToken ct)
+    {
+        if (await records.OpenAsync(patientId, "History", ct) is null) return TypedResults.NotFound();
+        var entries = await db.MedicalHistory.AsNoTracking().Include(h => h.Revisions).Where(h => h.PatientId == patientId)
+            .OrderBy(h => h.Status).ThenByDescending(h => h.OnsetYear).ThenByDescending(h => h.RecordedAt).ToListAsync(ct);
+        var people = entries.SelectMany(h => (IEnumerable<Guid>)[h.RecordedBy, h.UpdatedBy ?? h.RecordedBy]).Distinct().ToList();
+        var names = await db.Users.Where(u => people.Contains(u.Id) || db.Set<HistoryRevision>().Any(r => r.PatientId == patientId && r.By == u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+        return TypedResults.Ok(entries.Select(h => new HistoryItem(
+            h.Id, h.Condition, h.OnsetYear, h.Status, h.Notes, names[h.RecordedBy], h.RecordedAt, h.UpdatedBy is { } by ? names[by] : null, h.UpdatedAt,
+            [.. h.Revisions.OrderByDescending(r => r.At).Select(r => new HistoryEarlier(r.Status, r.Notes, names[r.By], r.At))], h.Version)).ToList());
+    }
 
     private static async Task<Results<NoContent, NotFound>> AddHistory(
         Guid patientId, HistoryRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
@@ -120,13 +129,14 @@ public static class HistoryEndpoints
     }
 
     private static async Task<Results<NoContent, NotFound>> EditHistory(
-        Guid patientId, Guid id, HistoryUpdate request, ClinicDb db, Records records, CancellationToken ct)
+        Guid patientId, Guid id, HistoryUpdate request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
         if (await records.ForChangeAsync(patientId, ct) is null
             || await db.MedicalHistory.SingleOrDefaultAsync(h => h.Id == id && h.PatientId == patientId, ct) is not { } entry)
             return TypedResults.NotFound();
         db.Expect(entry, request.Version);
-        (entry.Status, entry.Notes) = (request.Status, request.Notes.Clean());
+        if ((entry.Status, entry.Notes) != (request.Status, request.Notes.Clean()))
+            entry.Change(request.Status, request.Notes.Clean(), current.RequiredUserId, records.Now);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
@@ -148,7 +158,7 @@ public static class HistoryEndpoints
             || await db.Documents.AsNoTracking().SingleOrDefaultAsync(d => d.Id == id && d.PatientId == patientId && d.Category == category, ct)
                 is not { } document) return TypedResults.NotFound();
         // A file name makes the browser download it. Uploaded content is never shown inside the application.
-        return TypedResults.File(document.Content, document.ContentType, document.FileName);
+        return TypedResults.File(document.Content, document.ContentType, PatientDocument.SafeName(document.FileName, document.ContentType));
     }
 
     private static async Task<Results<NoContent, NotFound, ValidationProblem>> Upload(
@@ -161,10 +171,9 @@ public static class HistoryEndpoints
         var content = buffer.ToArray();
         if (PatientDocument.DetectType(content) is not { } type) return Input.Invalid("file", "Only PDF, PNG and JPEG files can be added.");
 
-        var name = Path.GetFileName(file.FileName);
         db.Add(new PatientDocument
         {
-            PatientId = patientId, Category = category, FileName = name[^Math.Min(name.Length, 200)..], ContentType = type,
+            PatientId = patientId, Category = category, FileName = PatientDocument.SafeName(file.FileName, type), ContentType = type,
             Size = content.Length, Sha256 = SHA256.HashData(content), Content = content,
             UploadedBy = current.RequiredUserId, UploadedAt = records.Now,
         });

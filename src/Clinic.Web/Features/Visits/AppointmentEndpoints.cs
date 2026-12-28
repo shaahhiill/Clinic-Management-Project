@@ -62,6 +62,14 @@ public static class AppointmentEndpoints
         if (to < from || to.DayNumber - from.DayNumber > 6) return Input.Invalid("to", "Ask for up to seven days.");
         if (!await db.SitesFor(current).AnyAsync(s => s.Id == siteId, ct)) return TypedResults.NotFound();
         var (start, end) = (ClinicTime.StartOf(from), ClinicTime.StartOf(to.AddDays(1)));
+        // The calendar names everyone who is coming. One entry says who looked at which days. The screen reloads it often, so not every time.
+        var (days, recently) = ($"{from:yyyy-MM-dd} to {to:yyyy-MM-dd}", records.Now.AddMinutes(-15));
+        if (!await db.AuditEvents.AnyAsync(e => e.UserId == current.UserId && e.At > recently && e.SessionId == current.SessionId
+                && e.RecordType == "Calendar" && e.RecordId == siteId && e.Fields.Contains(days), ct))
+        {
+            db.Audit(AuditActions.Viewed, "Calendar", siteId, fields: [days]);
+            await db.SaveChangesAsync(ct);
+        }
         return TypedResults.Ok(await Items(db.Appointments.Where(a => a.SiteId == siteId && a.Start >= start && a.Start < end), db, records, ct));
     }
 
@@ -145,6 +153,8 @@ public static class AppointmentEndpoints
                 .Where(t => t > now).Select(t => TimeOnly.FromDateTime(ClinicTime.Local(t)))])).ToList());
     }
 
+    private const string OwnBooking = "You chose the time of this patient's last booking yourself, and they are not assigned to you. Reception can book the next one.";
+
     private static async Task<Results<Ok<Guid>, NotFound, ValidationProblem>> Book(
         BookingRequest request, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
@@ -154,6 +164,7 @@ public static class AppointmentEndpoints
         var patient = await records.InCare().Where(p => p.Id == request.PatientId).Select(p => new { p.IsActive }).SingleOrDefaultAsync(ct);
         if (patient is null)
             return Input.Invalid("patientId", "Choose a patient in your care. Reception can book anyone.");
+        if (!await records.MayBookAsync(request.PatientId, ct)) return Input.Invalid("patientId", OwnBooking);
         if (!patient.IsActive) return Input.Invalid("patientId", "This patient is inactive. Make them active first.");
 
         var (slot, problem) = await CheckAsync(request.Slot, request.SiteId, db, records, current, ct);
@@ -162,6 +173,7 @@ public static class AppointmentEndpoints
         {
             PatientId = request.PatientId, SiteId = request.SiteId, ClinicianId = request.Slot.ClinicianId, RoomId = slot!.RoomId,
             Start = slot.Start, End = slot.End, Type = request.Type, Reason = request.Reason.Clean(), OutsideRotaReason = slot.OutsideRotaReason,
+            SlotSetBy = current.UserId,
         };
         db.Add(appointment);
         await db.SaveChangesAsync(ct);
@@ -175,11 +187,12 @@ public static class AppointmentEndpoints
         if (appointment.Status is not AppointmentStatus.Scheduled)
             return TypedResults.Problem("Only an appointment that has not started can be moved.", statusCode: StatusCodes.Status409Conflict);
 
+        if (!await records.MayBookAsync(appointment.PatientId, ct)) return Input.Invalid("slot.start", OwnBooking);
         var (slot, problem) = await CheckAsync(request.Slot, appointment.SiteId, db, records, current, ct);
         if (problem is not null) return problem;
         db.Expect(appointment, request.Version);
-        (appointment.ClinicianId, appointment.RoomId, appointment.Start, appointment.End, appointment.OutsideRotaReason) =
-            (request.Slot.ClinicianId, slot!.RoomId, slot.Start, slot.End, slot.OutsideRotaReason);
+        (appointment.ClinicianId, appointment.RoomId, appointment.Start, appointment.End, appointment.OutsideRotaReason, appointment.SlotSetBy) =
+            (request.Slot.ClinicianId, slot!.RoomId, slot.Start, slot.End, slot.OutsideRotaReason, current.UserId);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
@@ -197,8 +210,10 @@ public static class AppointmentEndpoints
     private static async Task<Appointment?> ForChangeAsync(Guid id, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
         var sites = db.SitesFor(current).Select(s => s.Id);
-        var patients = records.InCare().Select(p => p.Id);
-        return await db.Appointments.SingleOrDefaultAsync(a => a.Id == id && sites.Contains(a.SiteId) && patients.Contains(a.PatientId), ct);
+        if (await db.Appointments.SingleOrDefaultAsync(a => a.Id == id && sites.Contains(a.SiteId), ct) is not { } appointment) return null;
+        if (await records.InCare().AnyAsync(p => p.Id == appointment.PatientId, ct)) return appointment;
+        await records.RefusedAsync(appointment.PatientId, nameof(Appointment), ct);
+        return null;
     }
 
     /// <summary>Appointments that take up a clinician's time. Matches the database's overlap rule.</summary>

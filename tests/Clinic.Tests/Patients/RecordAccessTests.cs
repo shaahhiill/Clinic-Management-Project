@@ -53,7 +53,7 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /documents/administrative"] = Pdf,
         ["POST /care-team"] = new CareTeamRequest(Guid.NewGuid(), CareRole.Assigned, new(2026, 1, 1), null),
         ["POST /care-team/{id:guid}/end"] = null,
-        ["POST /prescriptions"] = new IssueRequest(Guid.NewGuid(), null, [new(Guid.NewGuid(), "1", "Daily", "By mouth", 7, "7", null)], 0, null, [], false),
+        ["POST /prescriptions"] = new IssueRequest(Guid.NewGuid(), null, [new(Guid.NewGuid(), "1", "Daily", "By mouth", 7, "7", null)], 0, null, [], []),
         ["POST /prescriptions/check"] = new SafetyCheckRequest([Guid.NewGuid()]),
         ["POST /prescriptions/{id:guid}/repeats"] = new RepeatRequest(1),
         ["POST /prescriptions/{id:guid}/stock"] = new SupplyRequest(Guid.NewGuid(), Guid.NewGuid(), 1),
@@ -85,7 +85,7 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
     {
         null => null,
         Pdf => File("%PDF-1.7 test"u8.ToArray(), "letter.pdf"),
-        _ => JsonContent.Create(value, value.GetType()),
+        _ => JsonContent.Create(value, value.GetType(), options: Json.Options),
     };
 
     private static MultipartFormDataContent File(byte[] content, string name)

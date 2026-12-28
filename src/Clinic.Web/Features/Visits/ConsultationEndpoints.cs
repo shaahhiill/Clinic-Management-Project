@@ -14,7 +14,8 @@ public sealed record NoteItem(
     Guid Id, NoteType Type, string Author, bool IsMine, string? History, string? Examination, string? Assessment, string? Plan, string? Advice,
     DateTimeOffset UpdatedAt, DateTimeOffset? SignedAt, IReadOnlyList<AmendmentItem> Amendments, uint Version);
 
-public sealed record DiagnosisItem(Guid Id, string Description, string? Code, Certainty Certainty, string RecordedBy);
+/// <param name="CanRemove">Only the person who recorded it or who runs the visit can take it off.</param>
+public sealed record DiagnosisItem(Guid Id, string Description, string? Code, Certainty Certainty, string RecordedBy, bool CanRemove);
 
 public sealed record ConsultationResponse(
     Guid Id, Guid PatientId, Guid AppointmentId, string Clinician, bool IsMine, string? Reason, DateTimeOffset StartedAt, DateTimeOffset? CompletedAt,
@@ -31,7 +32,8 @@ public sealed record NoteRequest(
 
 public sealed record NoteSaved(Guid Id, uint Version, DateTimeOffset UpdatedAt);
 
-public sealed record SignRequest(uint Version);
+/// <param name="Diagnoses">The ones on the screen. Signing locks them, so the author must have seen exactly these.</param>
+public sealed record SignRequest(uint Version, IReadOnlyList<Guid> Diagnoses);
 
 public sealed record AmendmentRequest(
     [property: Required(ErrorMessage = "Enter the correction or addition."), MaxLength(4000)] string Text,
@@ -70,7 +72,10 @@ public static class ConsultationEndpoints
         var sites = db.SitesFor(current).Select(s => s.Id);
         var patients = records.Visible().Select(p => p.Id);
         if (await db.Appointments.SingleOrDefaultAsync(a => a.Id == id && sites.Contains(a.SiteId) && patients.Contains(a.PatientId), ct) is not { } appointment)
+        {
+            if (await db.Appointments.Where(a => a.Id == id).Select(a => (Guid?)a.PatientId).SingleOrDefaultAsync(ct) is { } refused) await records.RefusedAsync(refused, "Change", ct);
             return TypedResults.NotFound();
+        }
         if (appointment.ClinicianId != current.UserId && current.Role is not Role.Doctor)
             return Conflict("Only the clinician who is booked, or a doctor, can start this consultation.");
         if (appointment.MoveTo(AppointmentStatus.InConsultation, current.RequiredUserId, records.Now) is { } problem)
@@ -101,7 +106,7 @@ public static class ConsultationEndpoints
                 n.Id, n.Type, names[n.AuthorId], n.AuthorId == current.UserId, n.History, n.Examination, n.Assessment, n.Plan, n.Advice, n.UpdatedAt, n.SignedAt,
                 // Only an author can amend, so the author's name is always known here.
                 [.. n.Amendments.OrderBy(a => a.At).Select(a => new AmendmentItem(names[n.AuthorId], a.At, a.Text, a.Reason))], n.Version))],
-            [.. visit.Diagnoses.OrderBy(d => d.RecordedAt).Select(d => new DiagnosisItem(d.Id, d.Description, d.Code, d.Certainty, names[d.RecordedBy]))],
+            [.. visit.Diagnoses.OrderBy(d => d.RecordedAt).Select(d => new DiagnosisItem(d.Id, d.Description, d.Code, d.Certainty, names[d.RecordedBy], CanRemove(visit, d, current)))],
             CanChangeDiagnoses(visit)));
     }
 
@@ -113,11 +118,13 @@ public static class ConsultationEndpoints
 
         var note = visit.Notes.Find(n => n.AuthorId == current.UserId);
         if (note is { SignedAt: not null }) return Conflict("This note is signed. Add an amendment instead.");
+        if (note is not null && note.Type != type) return Conflict("This note was started in another role, so it can no longer be changed.");
         if (note is null)
         {
             note = new ClinicalNote
             {
                 ConsultationId = id, PatientId = visit.PatientId, AuthorId = current.RequiredUserId, Type = type, UpdatedAt = records.Now,
+                KeepsRecordOpen = await records.IsLastingAsync(visit.PatientId, ct),
             };
             db.Add(note);
         }
@@ -126,7 +133,7 @@ public static class ConsultationEndpoints
 
         (note.History, note.Examination, note.Assessment, note.Plan, note.Advice, note.UpdatedAt) =
             (request.History.Clean(), request.Examination.Clean(), request.Assessment.Clean(), request.Plan.Clean(), request.Advice.Clean(), records.Now);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.Ok(new NoteSaved(note.Id, note.Version, note.UpdatedAt));
     }
 
@@ -136,9 +143,12 @@ public static class ConsultationEndpoints
         if (await MineAsync(id, db, records, current, ct) is not { } note) return TypedResults.NotFound();
         // Signs exactly the text the author was looking at.
         db.Expect(note, request.Version);
+        var diagnoses = await db.Diagnoses.Where(d => d.ConsultationId == note.ConsultationId).Select(d => d.Id).ToListAsync(ct);
+        if (note.Type is NoteType.Medical && !diagnoses.ToHashSet().SetEquals(request.Diagnoses))
+            return Conflict("The diagnoses have just been changed. Check them and sign again.");
         if (note.Sign(records.Now) is { } problem) return Conflict(problem);
         db.Audit(AuditActions.NoteSigned, nameof(ClinicalNote), id, note.PatientId);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
@@ -152,7 +162,7 @@ public static class ConsultationEndpoints
             NoteId = id, PatientId = note.PatientId, AuthorId = current.RequiredUserId, At = records.Now,
             Text = request.Text.Trim(), Reason = request.Reason.Trim(),
         });
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
@@ -165,7 +175,7 @@ public static class ConsultationEndpoints
         var appointment = await db.Appointments.SingleAsync(a => a.Id == visit.AppointmentId, ct);
         if (appointment.MoveTo(AppointmentStatus.Completed, current.RequiredUserId, records.Now) is { } moved) return Conflict(moved);
         visit.CompletedAt = records.Now;
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
@@ -179,18 +189,19 @@ public static class ConsultationEndpoints
             ConsultationId = id, PatientId = visit.PatientId, Description = request.Description.Trim(), Code = request.Code.Clean(),
             Certainty = request.Certainty, RecordedBy = current.RequiredUserId, RecordedAt = records.Now,
         });
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> RemoveDiagnosis(
-        Guid id, Guid diagnosisId, ClinicDb db, Records records, CancellationToken ct)
+        Guid id, Guid diagnosisId, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
         if (await ForChangeAsync(id, db, records, ct) is not { } visit || visit.Diagnoses.Find(d => d.Id == diagnosisId) is not { } diagnosis)
             return TypedResults.NotFound();
         if (!CanChangeDiagnoses(visit)) return Conflict(DiagnosesLocked);
+        if (!CanRemove(visit, diagnosis, current)) return Conflict("Only the person who recorded this diagnosis, or who runs the visit, can remove it.");
         db.Remove(diagnosis);
-        await db.SaveChangesAsync(ct);
+        await db.SaveAndCommitAsync(ct);
         return TypedResults.NoContent();
     }
 
@@ -199,17 +210,31 @@ public static class ConsultationEndpoints
     private static bool CanChangeDiagnoses(Consultation visit) =>
         visit.CompletedAt is null && !visit.Notes.Any(n => n is { Type: NoteType.Medical, SignedAt: not null });
 
+    private static bool CanRemove(Consultation visit, Diagnosis diagnosis, CurrentUser current) =>
+        diagnosis.RecordedBy == current.UserId || visit.ClinicianId == current.UserId;
+
+    /// <summary>Nobody else can change the notes or diagnoses of this visit until <see cref="ClinicDb.SaveAndCommitAsync"/>.</summary>
     private static async Task<Consultation?> ForChangeAsync(Guid id, ClinicDb db, Records records, CancellationToken ct)
     {
-        var patients = records.Visible().Select(p => p.Id);
-        return await db.Consultations.Include(c => c.Notes).Include(c => c.Diagnoses).AsSplitQuery()
-            .SingleOrDefaultAsync(c => c.Id == id && patients.Contains(c.PatientId), ct);
+        await db.LockConsultationAsync(id, ct);
+        if (await db.Consultations.Include(c => c.Notes).Include(c => c.Diagnoses).AsSplitQuery().SingleOrDefaultAsync(c => c.Id == id, ct) is not { } visit) return null;
+        if (await records.Visible().AnyAsync(p => p.Id == visit.PatientId, ct)) return visit;
+        await records.RefusedAsync(visit.PatientId, "Change", ct);
+        return null;
     }
 
+    /// <summary>The caller's own note, if their role may still write that kind. Locks the visit as <see cref="ForChangeAsync"/> does.</summary>
     private static async Task<ClinicalNote?> MineAsync(Guid id, ClinicDb db, Records records, CurrentUser current, CancellationToken ct)
     {
-        var patients = records.Visible().Select(p => p.Id);
-        return await db.Notes.SingleOrDefaultAsync(n => n.Id == id && n.AuthorId == current.UserId && patients.Contains(n.PatientId), ct);
+        if (await db.Notes.AsNoTracking().Where(n => n.Id == id).Select(n => new { n.ConsultationId, n.PatientId, n.AuthorId, n.Type }).SingleOrDefaultAsync(ct) is not { } found) return null;
+        var mayWrite = PermissionMatrix.Allows(current.Role!.Value, found.Type is NoteType.Medical ? Permission.MedicalNotesWrite : Permission.NursingNotesWrite);
+        if (!mayWrite || found.AuthorId != current.UserId || !await records.Visible().AnyAsync(p => p.Id == found.PatientId, ct))
+        {
+            await records.RefusedAsync(found.PatientId, "Change", ct);
+            return null;
+        }
+        await db.LockConsultationAsync(found.ConsultationId, ct);
+        return await db.Notes.SingleAsync(n => n.Id == id, ct);
     }
 
     private static ProblemHttpResult Conflict(string message) => TypedResults.Problem(message, statusCode: StatusCodes.Status409Conflict);

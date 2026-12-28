@@ -68,6 +68,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("session_id");
 
+                    b.Property<Guid?>("SubjectUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_user_id");
+
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
@@ -175,6 +179,12 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_emergency_access");
 
@@ -185,6 +195,44 @@ namespace Clinic.Web.Data.Migrations
                         .HasDatabaseName("ix_emergency_access_user_id_expires_at");
 
                     b.ToTable("emergency_access");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Access.KnownDevice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_count");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_until");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_known_device");
+
+                    b.HasIndex("UserId", "TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_known_device_user_id_token_hash");
+
+                    b.ToTable("known_device");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Access.PatientAccount", b =>
@@ -250,9 +298,17 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<int>("FailedChecks")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_checks");
 
                     b.Property<DateTimeOffset>("LastActiveAt")
                         .HasColumnType("timestamp with time zone")
@@ -261,6 +317,11 @@ namespace Clinic.Web.Data.Migrations
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
+
+                    b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("security_stamp");
 
                     b.Property<string>("Stage")
                         .IsRequired()
@@ -855,6 +916,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("by");
 
+                    b.Property<bool>("KeepsRecordOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("keeps_record_open");
+
                     b.Property<string>("Note")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -1082,6 +1147,12 @@ namespace Clinic.Web.Data.Migrations
                     b.Property<DateOnly?>("ReviewDate")
                         .HasColumnType("date")
                         .HasColumnName("review_date");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id")
                         .HasName("pk_prescription");
@@ -1617,6 +1688,12 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("substance");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_allergy");
 
@@ -1624,6 +1701,54 @@ namespace Clinic.Web.Data.Migrations
                         .HasDatabaseName("ix_allergy_patient_id");
 
                     b.ToTable("allergy");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Patients.HistoryRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entry_id");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_history_revision");
+
+                    b.HasIndex("By")
+                        .HasDatabaseName("ix_history_revision_by");
+
+                    b.HasIndex("EntryId")
+                        .HasDatabaseName("ix_history_revision_entry_id");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_history_revision_patient_id");
+
+                    b.ToTable("history_revision");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Patients.MedicalHistoryEntry", b =>
@@ -1666,6 +1791,14 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("status");
 
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -1677,6 +1810,9 @@ namespace Clinic.Web.Data.Migrations
 
                     b.HasIndex("PatientId")
                         .HasDatabaseName("ix_medical_history_entry_patient_id");
+
+                    b.HasIndex("UpdatedBy")
+                        .HasDatabaseName("ix_medical_history_entry_updated_by");
 
                     b.ToTable("medical_history_entry");
                 });
@@ -1719,6 +1855,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)")
                         .HasColumnName("email");
+
+                    b.Property<Guid?>("EmailSetBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("email_set_by");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -2266,6 +2406,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("site_id");
 
+                    b.Property<Guid?>("SlotSetBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("slot_set_by");
+
                     b.Property<DateTimeOffset>("Start")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("start");
@@ -2390,6 +2534,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasMaxLength(8000)
                         .HasColumnType("character varying(8000)")
                         .HasColumnName("history");
+
+                    b.Property<bool>("KeepsRecordOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("keeps_record_open");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid")
@@ -2631,6 +2779,12 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("numeric(4,1)")
                         .HasColumnName("temperature");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.Property<decimal?>("WeightKg")
                         .HasPrecision(5, 1)
                         .HasColumnType("numeric(5,1)")
@@ -2675,6 +2829,18 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_failed_count");
 
+                    b.Property<Guid?>("AccessSetBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("access_set_by");
+
+                    b.Property<int>("CodeFailedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("code_failed_count");
+
+                    b.Property<DateTimeOffset?>("CodeLockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("code_locked_until");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text")
@@ -2695,6 +2861,10 @@ namespace Clinic.Web.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("email_confirmed");
 
+                    b.Property<bool>("HasChosenPassword")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_chosen_password");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -2703,6 +2873,14 @@ namespace Clinic.Web.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("job_title");
+
+                    b.Property<byte[]>("LinkHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("link_hash");
+
+                    b.Property<DateTimeOffset?>("LinkSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("link_sent_at");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
@@ -2890,6 +3068,16 @@ namespace Clinic.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_emergency_access_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Access.KnownDevice", b =>
+                {
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_known_device_asp_net_users_user_id");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Access.PatientAccount", b =>
@@ -3270,6 +3458,30 @@ namespace Clinic.Web.Data.Migrations
                         .HasConstraintName("fk_allergy_patients_patient_id");
                 });
 
+            modelBuilder.Entity("Clinic.Domain.Patients.HistoryRevision", b =>
+                {
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("By")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_history_revision_asp_net_users_by");
+
+                    b.HasOne("Clinic.Domain.Patients.MedicalHistoryEntry", null)
+                        .WithMany("Revisions")
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_history_revision_medical_history_entry_id");
+
+                    b.HasOne("Clinic.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_history_revision_patients_patient_id");
+                });
+
             modelBuilder.Entity("Clinic.Domain.Patients.MedicalHistoryEntry", b =>
                 {
                     b.HasOne("Clinic.Domain.Patients.Patient", null)
@@ -3278,6 +3490,12 @@ namespace Clinic.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_medical_history_entry_patients_patient_id");
+
+                    b.HasOne("Clinic.Web.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_medical_history_entry_asp_net_users_updated_by");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Patients.PatientDocument", b =>
@@ -3636,6 +3854,11 @@ namespace Clinic.Web.Data.Migrations
             modelBuilder.Entity("Clinic.Domain.Organisation.Site", b =>
                 {
                     b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("Clinic.Domain.Patients.MedicalHistoryEntry", b =>
+                {
+                    b.Navigation("Revisions");
                 });
 
             modelBuilder.Entity("Clinic.Domain.Patients.Patient", b =>

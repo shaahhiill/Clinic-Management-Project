@@ -1,29 +1,56 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Channels;
 using Clinic.Domain.Access;
 using Clinic.Web.Data;
 using Clinic.Web.Messaging;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Clinic.Web.Features.Account;
 
 /// <summary>Handles reset requests after the response is sent, so response time does not reveal which emails exist.</summary>
-public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, IConfiguration config, ILogger<PasswordResetQueue> log)
+public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, IConfiguration config, TimeProvider clock, ILogger<PasswordResetQueue> log)
     : BackgroundService
 {
-    private readonly Channel<(string Email, bool IsInvitation)> _emails = Channel.CreateBounded<(string, bool)>(
-        new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.DropWrite });
+    /// <summary>The shortest time between two links to one account, so that nobody can fill a mailbox.</summary>
+    public static readonly TimeSpan Pause = TimeSpan.FromMinutes(2);
 
-    public void Request(string email) => _emails.Writer.TryWrite((email, false));
+    // Anyone can ask for a reset. Those requests wait apart, so they cannot crowd out work that staff asked for.
+    private readonly Channel<Func<CancellationToken, Task>> _public = New(), _staff = New();
 
-    /// <summary>Sends a new member of staff a link to choose their first password.</summary>
-    public void Invite(string email) => _emails.Writer.TryWrite((email, true));
+    private static Channel<Func<CancellationToken, Task>> New() =>
+        Channel.CreateBounded<Func<CancellationToken, Task>>(new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.DropWrite });
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public void Request(string email) => _public.Writer.TryWrite(ct => SendLinkAsync(email, false, ct));
+
+    /// <summary>Sends someone a link to choose their first password.</summary>
+    public void Invite(string email) => _staff.Writer.TryWrite(ct => SendLinkAsync(email, true, ct));
+
+    public void Tell(string email, string subject, string text) => _staff.Writer.TryWrite(async ct =>
     {
-        await foreach (var (email, isInvitation) in _emails.Reader.ReadAllAsync(stoppingToken))
+        using var scope = scopes.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IMessageSender>().SendAsync(email, subject, text, ct);
+    });
+
+    /// <summary>What a link is remembered by. Only the latest one works.</summary>
+    public static byte[] Hash(string token) => SHA256.HashData(Encoding.UTF8.GetBytes(token));
+
+    /// <summary>Whether a link went to this account a moment ago.</summary>
+    public bool IsTooSoon(User user) => user.LinkSentAt > clock.GetUtcNow() - Pause;
+
+    public static ProblemHttpResult TooSoon() => TypedResults.Problem("A link was sent a moment ago. Wait two minutes before sending another.", statusCode: StatusCodes.Status409Conflict);
+
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => Task.WhenAll(RunAsync(_public, stoppingToken), RunAsync(_staff, stoppingToken));
+
+    private async Task RunAsync(Channel<Func<CancellationToken, Task>> work, CancellationToken ct)
+    {
+        await foreach (var send in work.Reader.ReadAllAsync(ct))
         {
-            try { await SendLinkAsync(email, isInvitation, stoppingToken); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { ResetFailed(log, ex); }
+            // Only the kind of error is logged. The text of a mail error can contain the person's address.
+            try { await send(ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { SendFailed(log, ex.GetType().Name); }
         }
     }
 
@@ -34,20 +61,26 @@ public sealed partial class PasswordResetQueue(IServiceScopeFactory scopes, ICon
         if (await users.FindByEmailAsync(email) is not { IsActive: true } user) return;
 
         var db = scope.ServiceProvider.GetRequiredService<ClinicDb>();
+        var now = clock.GetUtcNow();
+        var tokenText = await users.GeneratePasswordResetTokenAsync(user);
+        var (hash, earlier) = (Hash(tokenText), now - Pause);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        if (await db.Users.Where(u => u.Id == user.Id && (u.LinkSentAt == null || u.LinkSentAt <= earlier))
+                .ExecuteUpdateAsync(x => x.SetProperty(u => u.LinkSentAt, now).SetProperty(u => u.LinkHash, hash), ct) == 0) return;
         db.Audit(isInvitation ? AuditActions.Invited : AuditActions.PasswordResetRequested, nameof(User), user.Id, userId: user.Id, role: user.Role);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         // The token is in the fragment, which browsers never send to a server, so it cannot reach access logs.
-        var token = Uri.EscapeDataString(await users.GeneratePasswordResetTokenAsync(user));
-        var link = $"{config["PublicUrl"]}/reset-password#user={user.Id}&token={token}";
+        var link = $"{config["PublicUrl"]}/reset-password#user={user.Id}&token={Uri.EscapeDataString(tokenText)}";
         await scope.ServiceProvider.GetRequiredService<IMessageSender>().SendAsync(user.Email!,
             isInvitation ? "Your Clinic account" : "Reset your password",
             isInvitation
                 ? $"An account has been made for you. Use this link within one hour to choose a password:\n\n{link}\n\nIf the link has expired, choose \"Forgotten your password?\" on the sign-in page."
-                : $"Use this link within one hour to choose a new password:\n\n{link}\n\nIf you did not ask for this, you can ignore this message.",
+                : $"Use this link within one hour to choose a new password. Links sent earlier no longer work.\n\n{link}\n\nIf you did not ask for this, you can ignore this message.",
             ct);
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "A password reset message could not be sent.")]
-    private static partial void ResetFailed(ILogger logger, Exception ex);
+    [LoggerMessage(Level = LogLevel.Error, Message = "An account message could not be sent: {Kind}.")]
+    private static partial void SendFailed(ILogger logger, string kind);
 }

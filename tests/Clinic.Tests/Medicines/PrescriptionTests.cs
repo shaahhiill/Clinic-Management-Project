@@ -98,7 +98,7 @@ public sealed class PrescriptionTests(ClinicApp app) : IClassFixture<ClinicApp>
         s.Client.PostAsJsonAsync($"/api/patients/{s.Patient.Id}/allergies", new AllergyRequest(substance, "Rash", Severity.Moderate), Ct);
 
     private IssueRequest Of(Medication medicine, int repeats = 0) => new(
-        Guid.NewGuid(), null, [new(medicine.Id, "1 tablet", "Once a day", "By mouth", 28, "28 tablets", null)], repeats, repeats > 0 ? app.Today.AddDays(90) : null, [], false);
+        Guid.NewGuid(), null, [new(medicine.Id, "1 tablet", "Once a day", "By mouth", 28, "28 tablets", null)], repeats, repeats > 0 ? app.Today.AddDays(90) : null, [], []);
 
     private static async Task<string> RefusedField(HttpResponseMessage response)
     {
@@ -141,8 +141,13 @@ public sealed class PrescriptionTests(ClinicApp app) : IClassFixture<ClinicApp>
         var s = await Ready();
         Assert.Equal(HttpStatusCode.OK, (await Issue(s, Of(await Medicine("Fictapine")))).StatusCode);
         var second = Of(await Medicine("Demoprofen", "ibuprofen"));
-        Assert.Equal("hasSeenInteractions", await RefusedField(await Issue(s, second)));
-        Assert.Equal(HttpStatusCode.OK, (await Issue(s, second with { HasSeenInteractions = true })).StatusCode);
+        Assert.Equal("acceptedInteractions", await RefusedField(await Issue(s, second)));
+        // Accepting another warning is not accepting this one.
+        Assert.Equal("acceptedInteractions", await RefusedField(await Issue(s, second with { AcceptedInteractions = [new("A", "B", "Something else")] })));
+        var check = await (await s.Client.PostAsJsonAsync($"{s.Url}/check", new SafetyCheckRequest([second.Items[0].MedicationId]), Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct);
+        var shown = check.GetProperty("report").GetProperty("interactions").EnumerateArray()
+            .Select(i => new InteractionWarning(i.GetProperty("first").GetString()!, i.GetProperty("second").GetString()!, i.GetProperty("text").GetString()!)).ToList();
+        Assert.Equal(HttpStatusCode.OK, (await Issue(s, second with { AcceptedInteractions = shown })).StatusCode);
         Assert.True(await app.QueryAsync(db => db.AuditEvents.AnyAsync(e => e.PatientId == s.Patient.Id && e.Action == AuditActions.InteractionAccepted, Ct)));
     }
 

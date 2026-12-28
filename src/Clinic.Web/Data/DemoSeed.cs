@@ -40,7 +40,7 @@ public static class DemoSeed
         {
             if (await users.FindByEmailAsync(email) is not null) continue;
             var result = await users.CreateAsync(
-                new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = name, Role = role },
+                new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = name, Role = role, HasChosenPassword = true },
                 Password);
             if (!result.Succeeded)
                 throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
@@ -66,7 +66,7 @@ public static class DemoSeed
             .ThenByDescending(p => db.Prescriptions.Any(x => x.PatientId == p.Id) && db.Prescriptions.Count(x => x.PatientId == p.Id) < 20)
             .ThenByDescending(p => p.AllergyStatus == AllergyStatus.Recorded).ThenBy(p => p.ClinicNumber).FirstAsync();
         const string email = "patient@clinic.example";
-        var user = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = $"{patient.FirstName} {patient.LastName}", Role = Role.Patient };
+        var user = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = $"{patient.FirstName} {patient.LastName}", Role = Role.Patient, HasChosenPassword = true };
         var result = await users.CreateAsync(user, Password);
         if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));
         db.Add(new PatientAccount
