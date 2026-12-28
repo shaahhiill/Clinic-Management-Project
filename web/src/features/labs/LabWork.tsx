@@ -77,7 +77,7 @@ export function LabWorkList({ siteId, view, limit }: { siteId: string; view: Vie
             density="compact"
             verticalAlign="top"
             aria-label={views[view].label}
-            emptyState={<EmptyState title={views[view].empty} isCompact />}
+            emptyState={<EmptyState title={views[view].empty} isCompact headingLevel={2} />}
             columns={[
               {
                 key: 'patient',

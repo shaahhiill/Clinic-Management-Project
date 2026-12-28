@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button';
 import { useEffect, useRef } from 'react';
-import { useMode } from '../app/theme';
+import { useIsDark } from '../app/theme';
+import { ThemeToggle } from '../app/ThemeToggle';
 import { mountMonthTray } from './hairline/monthTray';
 import calendarDark from './images/calendar-dark.jpg';
 import calendarLight from './images/calendar-light.jpg';
@@ -35,7 +36,10 @@ export default function Landing() {
 
       <header className="landing-nav landing-wide">
         <strong>Clinic</strong>
-        <Button label="Sign in" href="/sign-in" />
+        <div>
+          <ThemeToggle />
+          <Button label="Sign in" href="/sign-in" />
+        </div>
       </header>
 
       <main>
@@ -132,17 +136,6 @@ export default function Landing() {
           </div>
         </section>
       </main>
-
-      <footer className="landing-footer landing-wide">
-        <p>Demonstration software, not certified for clinical use. Every patient, medicine and result shown is invented.</p>
-        <p>
-          Month tray drawn with{' '}
-          <a href="https://github.com/lucasmarkes/hairline" rel="noreferrer">
-            Hairline
-          </a>
-          .
-        </p>
-      </footer>
     </div>
   );
 }
@@ -169,13 +162,12 @@ const REST = 'Point at a day to lift its records';
 
 /** A picture of the real application, in the colours the reader is using. */
 function Shot({ light, dark, alt, width, height }: { light: string; dark: string; alt: string; width: number; height: number }) {
-  const mode = useMode();
+  const isDark = useIsDark();
   return (
     <figure>
-      <picture>
-        {mode === 'system' && <source media="(prefers-color-scheme: dark)" srcSet={dark} />}
-        <img src={mode === 'dark' ? dark : light} alt={alt} width={width} height={height} loading="lazy" />
-      </picture>
+      <div>
+        <img src={isDark ? dark : light} alt={alt} width={width} height={height} loading="lazy" />
+      </div>
       <figcaption>Shown with invented people.</figcaption>
     </figure>
   );

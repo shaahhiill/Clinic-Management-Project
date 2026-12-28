@@ -105,7 +105,7 @@ function Visits({ siteId }: { siteId: string }) {
               idKey="appointmentId"
               density="compact"
               aria-label="Visits to invoice"
-              emptyState={<EmptyState title="Every finished visit has been dealt with" isCompact />}
+              emptyState={<EmptyState title="Every finished visit has been dealt with" isCompact headingLevel={2} />}
               columns={[
                 { key: 'date', header: 'Date', width: pixel(120), renderCell: (v) => showDate(v.date) },
                 { key: 'patient', header: 'Patient', width: proportional(1, { minWidth: 130 }) },

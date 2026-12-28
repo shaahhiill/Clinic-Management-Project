@@ -24,7 +24,7 @@ export function NewInvoice() {
   const appointmentId = useSearchParams()[0].get('visit');
   // Made once, so that pressing the button twice creates one draft.
   const [id] = useState(() => crypto.randomUUID());
-  if (!site) return <EmptyState title="No site to invoice from" description="You have not been assigned to an open site." />;
+  if (!site) return <EmptyState title="No site to invoice from" description="You have not been assigned to an open site." headingLevel={2} />;
   return (
     <Lines
       title={`New invoice, ${site.name}`}

@@ -85,13 +85,13 @@ export function CalendarGrid({ label, columns, onOpen, onBook }: Props) {
               className="calendar-visit"
               data-status={v.status}
               style={place(v)}
-              aria-label={`${showTime(v.start)} to ${showTime(v.end)}, ${v.patient}, ${typeWords[v.type]}, ${statusWords[v.status]}${v.isClinicianAway ? ', clinician away' : ''}`}
+              aria-label={`${showTime(v.start)} ${v.patient} ${typeWords[v.type]}, ${statusWords[v.status].toLowerCase()}, until ${showTime(v.end)}${v.isClinicianAway ? ', clinician away' : ''}`}
               onClick={() => onOpen(v.id)}
             >
               <span>
                 {v.isClinicianAway && '⚠ '}
                 {showTime(v.start)} {v.patient}
-              </span>
+              </span>{' '}
               <span>
                 {typeWords[v.type]}
                 {v.status !== 'Scheduled' && `, ${statusWords[v.status].toLowerCase()}`}

@@ -8,9 +8,9 @@ What a person or assistant needs in order to continue the work. Read this first,
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
 - Steps 1 to 14 are done, the landing page last. In the order built: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
-- The old program is in `legacy/`, and the tag `legacy-v0` marks its last state.
+- The old program is removed. It is in Git history, and the tag `legacy-v0` marks its last state.
 
-**Next step:** step 15 in [Tasks.md](Tasks.md): verify and finish.
+**Next step:** the rest of step 15 in [Tasks.md](Tasks.md): the motion review, the Unslop plan and the final report.
 
 ## Decisions
 
@@ -69,7 +69,6 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 ## Known problems
 
 - A contributor's email password is exposed in Git history ([AUDIT.md](AUDIT.md), S1).
-- `tests/Clinic.E2E` covers the core journey only. The other screens are checked by hand in a browser until step 15.
 - Password and invitation emails are sent directly and are not in the message log. A failure is written to the server log only.
 - `npm audit` shows 4 high findings in the Astryx command-line tool only. The offered fix is a downgrade, so it is accepted.
 - `/review-animations` and `/ask-emil` can be run only by the project owner.
@@ -80,7 +79,7 @@ These are defaults chosen during planning, not clinical or legal advice. They ar
 - The content security policy allows one Astryx style block by its hash. If an upgrade changes it, the browser console shows the new hash. See `RequestProtection.cs`.
 - `npx astryx` takes up to 40 seconds to start here. The component docs are also in `web/node_modules/@astryxdesign/core/src/<Name>/<Name>.doc.mjs`.
 - Windows 10, no administrator rights, no Docker, no Python. Node 24 is available.
-- Browser test: `npm run build` in `web/`, then `dotnet run --project tests/Clinic.E2E`. About 40 seconds on a quiet machine, up to 2 minutes on a busy one. It hung once on 27 Dec 2026 with the machine overloaded and could not be made to again, so it now fails after 4 minutes.
+- Browser test: `npm run build` in `web/`, then `dotnet run --project tests/Clinic.E2E`. It does the core journey with the keyboard only, then opens every screen in light, dark and four widths. Set `CLINIC_SCREENSHOTS` to a folder to keep the pictures. If a run is stopped by force, end the `Clinic.E2E` process too, because it keeps a browser open.
 - Without a mail server, development writes each message to `artifacts/mail`, which Git ignores. Set `Mail:Host` to send for real. `Mail:PollSeconds` is how often the job runs, and 0 stops it.
 - 7.8 GB of memory, so avoid running heavy tasks side by side.
 - `prisma` and `@prisma/client` are not used.
@@ -109,3 +108,4 @@ Measured after each module. Generated files are excluded.
 | 12. Settings, audit log, search | 10432 | 7622 |
 | 13. Home pages | 10579 | 7817 |
 | 14. Landing page | 10580 | 7997 |
+| 15. Verify and finish | 10812 | 8028 |

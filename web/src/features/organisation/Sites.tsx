@@ -3,7 +3,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
-import { pixel, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -59,9 +59,9 @@ export function Sites() {
                     aria-label={`Rooms at ${site.name}`}
                     emptyState={<EmptyState title="No rooms yet" isCompact />}
                     columns={[
-                      { key: 'name', header: 'Room' },
-                      { key: 'type', header: 'Type' },
-                      { key: 'isActive', header: 'Status', renderCell: (r) => (r.isActive ? 'In use' : 'Not in use') },
+                      { key: 'name', header: 'Room', width: proportional(1, { minWidth: 90 }) },
+                      { key: 'type', header: 'Type', width: proportional(1, { minWidth: 100 }) },
+                      { key: 'isActive', header: 'Status', width: proportional(1, { minWidth: 80 }), renderCell: (r) => (r.isActive ? 'In use' : 'Not in use') },
                       ...(canEdit
                         ? [
                             {

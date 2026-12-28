@@ -1,13 +1,16 @@
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { Icon } from '@astryxdesign/core/Icon';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
-import { ClipboardDocumentListIcon, Cog6ToothIcon, ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, ChartBarIcon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { ClipboardDocumentListIcon, Cog6ToothIcon, ArchiveBoxIcon, BanknotesIcon, BeakerIcon, EnvelopeIcon, FlagIcon, BuildingOffice2Icon, ChartBarIcon, CalendarIcon, ClockIcon, ShieldExclamationIcon, TagIcon, UserGroupIcon, CalendarDaysIcon, HomeIcon, UserCircleIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { useMemo, type ComponentType, type SVGProps } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { IdleWarning } from './IdleWarning';
 import { Search } from './Search';
+import { ThemeToggle } from './ThemeToggle';
 import { setSite, useSite } from './site';
 import { reportPermissions, signOut, useCan, useSession, type Permission } from './session';
 
@@ -70,6 +73,7 @@ export function Shell() {
   const site = useSite();
   const can = useCan();
   const { pathname } = useLocation();
+  const isNarrow = useMediaQuery('(max-width: 640px)');
   const allowed = useMemo(() => sections.map((s) => ({ ...s, links: s.links.filter((l) => !l.needs || [l.needs].flat().some(can)) })).filter((s) => s.links.length > 0), [can]);
   const pages = useMemo(() => allowed.flatMap((s) => s.links), [allowed]);
   const isCurrent = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
@@ -94,14 +98,15 @@ export function Shell() {
                   onChange={setSite}
                 />
               )}
-            <DropdownMenu
-              button={{ label: displayName!, variant: 'ghost' }}
-              alignment="end"
-              items={[
-                { label: 'My account', href: '/account' },
-                { label: 'Sign out', onClick: () => void signOut() },
-              ]}
-            />
+              <ThemeToggle />
+              <DropdownMenu
+                button={{ label: displayName!, variant: 'ghost', isIconOnly: isNarrow, icon: isNarrow && <Icon icon={UserCircleIcon} /> }}
+                alignment="end"
+                items={[
+                  { label: 'My account', href: '/account' },
+                  { label: 'Sign out', onClick: () => void signOut() },
+                ]}
+              />
             </>
           }
         />

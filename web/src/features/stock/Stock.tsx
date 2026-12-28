@@ -65,7 +65,7 @@ export function Stock() {
               density="compact"
               verticalAlign="top"
               aria-label="Stock"
-              emptyState={<EmptyState title={all.length === 0 ? 'No medicines are kept here yet' : 'Nothing is low or expiring'} isCompact />}
+              emptyState={<EmptyState title={all.length === 0 ? 'No medicines are kept here yet' : 'Nothing is low or expiring'} isCompact headingLevel={2} />}
               columns={[
                 { key: 'medicine', header: 'Medicine', width: proportional(1, { minWidth: 110 }) },
                 {
@@ -126,7 +126,7 @@ export function Stock() {
                         History
                       </Button>
                       {canWrite && (
-                        <Button size="sm" variant="ghost" label={`Change when to order ${item.medicine}`} onClick={() => setDoing({ what: 'reorder', item })}>
+                        <Button size="sm" variant="ghost" label={`Order at: change for ${item.medicine}`} onClick={() => setDoing({ what: 'reorder', item })}>
                           Order at
                         </Button>
                       )}

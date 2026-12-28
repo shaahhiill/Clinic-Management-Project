@@ -1,6 +1,6 @@
 # Rebuild plan
 
-**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 14 are done. Step 15 (verify and finish) is next.
+**Status:** Phase 1 approved on 26 December 2026. Steps 1 to 14 are done. Step 15 (verify and finish) is under way.
 
 The old WinForms program is replaced by a web application whose server, rules, data access, documents and tests are written in C#. React is used only for the screens.
 
@@ -49,7 +49,7 @@ A module is finished only when its database, server, screens, tests and document
 | 12 | Settings, audit viewer, search and command palette | 3 to 10 | Done |
 | 13 | Role dashboards completed | 3 to 12 | Done |
 | 14 | Landing page | 1 | Done |
-| 15 | Verification, design passes, legacy removal, README | All | Not started |
+| 15 | Verification, design passes, legacy removal, README | All | In progress |
 
 Staff and rotas come before patients, unlike the order in the brief, because appointments cannot be booked without them.
 

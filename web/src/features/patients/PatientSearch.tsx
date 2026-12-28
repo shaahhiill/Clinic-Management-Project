@@ -73,9 +73,9 @@ function Body() {
               aria-label="Patients"
               emptyState={
                 query.text.trim() ? (
-                  <EmptyState title="Nobody found" description="Check the spelling, or try the date of birth." isCompact />
+                  <EmptyState title="Nobody found" description="Check the spelling, or try the date of birth." isCompact headingLevel={2} />
                 ) : (
-                  <EmptyState title="No patients to show" description="Patients assigned to you appear here. Search to find anyone else." isCompact />
+                  <EmptyState title="No patients to show" description="Patients assigned to you appear here. Search to find anyone else." isCompact headingLevel={2} />
                 )
               }
               columns={[

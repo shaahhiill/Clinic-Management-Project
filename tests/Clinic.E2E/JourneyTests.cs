@@ -5,70 +5,71 @@ using Clinic.Domain.Medicines;
 using Clinic.Domain.Visits;
 using Clinic.Tests.Support;
 using Clinic.Web.Data;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 
 namespace Clinic.E2E;
 
 /// <summary>The real screens in a real browser, on a real server with a database of its own.
-/// Build the screens first: npm run build, in the web folder.</summary>
+/// Build the screens first: npm run build, in the web folder.
+/// Everything is done with the keyboard alone, so a control that Tab cannot reach fails the test.</summary>
 public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyncLifetime
 {
-    private IPlaywright _playwright = null!;
-    private IBrowser _browser = null!;
-    private readonly List<IPage> _pages = [];
-    private readonly List<string> _errors = [];
-    private string _url = "";
+    private readonly Browser _browser = new(app);
 
     public async ValueTask InitializeAsync()
     {
         // Ten in the morning tomorrow, so that the test works at any time of day.
         var ten = ClinicTime.Moment(ClinicTime.Date(DateTimeOffset.UtcNow).AddDays(1), new(10, 0))!.Value;
         app.Clock.Advance(ten - DateTimeOffset.UtcNow);
-        app.UseKestrel(0);
-        app.StartServer();
-        var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
-        _url = $"http://localhost:{new Uri(address).Port}";
-        _playwright = await Playwright.CreateAsync();
-        // Uses the browser already on the machine. Set CLINIC_BROWSER to "chrome" to use another.
-        _browser = await _playwright.Chromium.LaunchAsync(new() { Channel = Environment.GetEnvironmentVariable("CLINIC_BROWSER") ?? "msedge" });
+        await _browser.StartAsync();
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (TestContext.Current.TestState?.Result is TestResult.Failed)
-            foreach (var (page, i) in _pages.Select((p, i) => (p, i)))
-                await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"failed-{i}.png"), FullPage = true });
-        await _browser.DisposeAsync();
-        _playwright.Dispose();
-    }
+    public ValueTask DisposeAsync() => _browser.DisposeAsync();
 
     private async Task<IPage> SignInAsync(User user)
     {
-        var context = await _browser.NewContextAsync(new()
-        {
-            BaseURL = _url, Locale = "en-GB", TimezoneId = "Europe/London", ViewportSize = new() { Width = 1440, Height = 900 }, ReducedMotion = ReducedMotion.Reduce,
-        });
-        context.SetDefaultTimeout(30_000);
-        await context.Clock.InstallAsync(new() { TimeDate = app.Clock.GetUtcNow().UtcDateTime });
-        var page = await context.NewPageAsync();
-        _pages.Add(page);
-        page.PageError += (_, e) => _errors.Add(e);
+        var page = await _browser.OpenAsync();
+        await page.Context.Clock.InstallAsync(new() { TimeDate = app.Clock.GetUtcNow().UtcDateTime });
         await page.GotoAsync("/");
         await Follow(page, "Sign in");
-        await page.GetByLabel("Email").FillAsync(user.Email!);
-        await page.GetByLabel("Password").FillAsync(ClinicApp.Password);
+        await Type(page.GetByLabel("Email"), user.Email!);
+        await Type(page.GetByLabel("Password"), ClinicApp.Password);
         await Press(page, "Sign in");
         await Heading(page, "Home");
         return page;
     }
 
-    private static Task Press(IPage page, string name) => page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true }).ClickAsync();
+    /// <summary>Moves with Tab, as someone without a mouse would, until the control has the focus.</summary>
+    private static async Task Reach(ILocator target)
+    {
+        await target.WaitForAsync();
+        var control = await target.ElementHandleAsync();
+        for (var i = 0; i < 250; i++)
+        {
+            var state = await control.EvaluateAsync<string>("e => !e.isConnected ? 'gone' : e === document.activeElement ? 'here' : ''");
+            if (state is "here") return;
+            if (state is "gone") control = await target.ElementHandleAsync();
+            await target.Page.Keyboard.PressAsync("Tab");
+        }
+        Assert.Fail($"Tab never reached {target}.");
+    }
 
-    private static Task Follow(IPage page, string name) => page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true }).First.ClickAsync();
+    private static async Task Enter(ILocator target)
+    {
+        await Reach(target);
+        await target.Page.Keyboard.PressAsync("Enter");
+    }
+
+    private static async Task Type(ILocator target, string text)
+    {
+        await Reach(target);
+        await target.Page.Keyboard.TypeAsync(text);
+    }
+
+    private static Task Press(IPage page, string name) => Enter(page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true }).First);
+
+    private static Task Follow(IPage page, string name) => Enter(page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true }).First);
 
     private static Task Heading(IPage page, string name) => page.GetByRole(AriaRole.Heading, new() { Name = name }).First.WaitForAsync();
 
@@ -79,11 +80,16 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
     /// <summary>The label names both the button and its list, and the button comes first.</summary>
     private static async Task Choose(ILocator within, string label, string option)
     {
-        await within.GetByLabel(label, new() { Exact = true }).First.ClickAsync();
-        await within.Page.GetByRole(AriaRole.Option, new() { Name = option }).First.ClickAsync();
+        await Enter(within.GetByLabel(label, new() { Exact = true }).First);
+        var wanted = within.Page.GetByRole(AriaRole.Option, new() { Name = option }).First;
+        await wanted.WaitForAsync();
+        // The highlighted choice is named by the control, so that a screen reader hears it.
+        for (var i = 0; i < 60 && !await wanted.EvaluateAsync<bool>("e => e === document.activeElement || document.activeElement.getAttribute('aria-activedescendant') === e.id"); i++)
+            await within.Page.Keyboard.PressAsync("ArrowDown");
+        await within.Page.Keyboard.PressAsync("Enter");
     }
 
-    /// <summary>Takes about 40 seconds. The limit makes a stuck browser fail instead of waiting for ever.</summary>
+    /// <summary>Takes about a minute. The limit makes a stuck browser fail instead of waiting for ever.</summary>
     [Fact(Timeout = 240_000)]
     public async Task Register_book_check_in_consult_prescribe_invoice_and_pay()
     {
@@ -103,12 +109,11 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         var reception = await SignInAsync(await app.AddStaffAsync(Role.Receptionist, site));
         await Follow(reception, "Patients");
         await Follow(reception, "Register patient");
-        await reception.GetByLabel("First name").FillAsync("Journey");
-        await reception.GetByLabel("Last name").FillAsync("Patient");
-        await reception.GetByLabel("Date of birth").FillAsync("3/4/1980");
-        await reception.GetByLabel("Date of birth").PressAsync("Tab");
+        await Type(reception.GetByLabel("First name"), "Journey");
+        await Type(reception.GetByLabel("Last name"), "Patient");
+        await Type(reception.GetByLabel("Date of birth"), "3/4/1980");
         await Choose(reception, "Sex", "Female");
-        await reception.GetByLabel("Phone", new() { Exact = true }).FillAsync("0117 496 0999");
+        await Type(reception.GetByLabel("Phone", new() { Exact = true }), "0117 496 0999");
         await Press(reception, "Register patient");
         await Says(reception, "3 Apr 1980");
         var patient = await app.QueryAsync(db => db.Patients.SingleAsync(p => p.LastName == "Patient", ct));
@@ -117,7 +122,7 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         var drawer = reception.GetByRole(AriaRole.Dialog);
         await Choose(drawer, "Clinician", doctor.DisplayName);
         await Choose(drawer, "Time", "11:00");
-        await drawer.GetByRole(AriaRole.Button, new() { Name = "Book appointment" }).ClickAsync();
+        await Enter(drawer.GetByRole(AriaRole.Button, new() { Name = "Book appointment" }));
         await Says(reception, "Booked for");
         await Follow(reception, "Waiting queue");
         await Press(reception, "Check in Patient, Journey");
@@ -132,15 +137,15 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         await Follow(clinic, "Waiting queue");
         await Press(clinic, "Start consultation, Patient, Journey");
         await Heading(clinic, "Your note");
-        await clinic.GetByLabel("History", new() { Exact = true }).FillAsync("Test note.");
+        await Type(clinic.GetByLabel("History", new() { Exact = true }), "Test note.");
         await Press(clinic, "Sign note");
-        await clinic.GetByRole(AriaRole.Alertdialog).GetByRole(AriaRole.Button, new() { Name = "Sign note" }).ClickAsync();
+        await Enter(clinic.GetByRole(AriaRole.Alertdialog).GetByRole(AriaRole.Button, new() { Name = "Sign note" }));
         await Heading(clinic, "Medical note");
         await Follow(clinic, "Prescribe");
         await Choose(clinic, "Medicine", "Testamol");
-        await clinic.GetByLabel("Dose").FillAsync("1 tablet");
-        await clinic.GetByLabel("How often").FillAsync("Twice a day");
-        await clinic.GetByLabel("Quantity").FillAsync("28 tablets");
+        await Type(clinic.GetByLabel("Dose"), "1 tablet");
+        await Type(clinic.GetByLabel("How often"), "Twice a day");
+        await Type(clinic.GetByLabel("Quantity"), "28 tablets");
         await Press(clinic, "Issue prescription");
         await Heading(clinic, "Testamol 500 mg tablets");
         await Press(clinic, "Finish consultation");
@@ -150,7 +155,7 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         var billing = await SignInAsync(await app.AddStaffAsync(Role.Billing, site));
         await Follow(billing, "Invoices");
         await Says(billing, "1 finished visit has no invoice.");
-        await billing.GetByRole(AriaRole.Link, new() { Name = "Create invoice for Patient, Journey" }).ClickAsync();
+        await Enter(billing.GetByRole(AriaRole.Link, new() { Name = "Create invoice for Patient, Journey" }));
         await Choose(billing, "Service", "Consultation");
         await Press(billing, "Add another service");
         await Choose(billing, "Service 2", "Report");
@@ -162,7 +167,7 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         // Reception takes the money.
         await reception.GotoAsync(new Uri(billing.Url).PathAndQuery);
         await Press(reception, "Record payment");
-        await reception.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "Record payment" }).ClickAsync();
+        await Enter(reception.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "Record payment" }));
         await Says(reception, "£160.00 recorded");
         await reception.GetByText("Paid", new() { Exact = true }).First.WaitForAsync();
 
@@ -171,6 +176,6 @@ public sealed class JourneyTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsy
         var visit = await app.QueryAsync(db => db.Appointments.SingleAsync(a => a.Id == invoice.AppointmentId, ct));
         Assert.Equal(AppointmentStatus.Completed, visit.Status);
         Assert.True(await app.QueryAsync(db => db.Prescriptions.AnyAsync(p => p.PatientId == patient.Id && p.PrescriberId == doctor.Id, ct)));
-        Assert.Empty(_errors);
+        Assert.Empty(_browser.Errors);
     }
 }

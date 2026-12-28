@@ -89,7 +89,7 @@ export function FollowUpTable({ label, items, empty, hidesPatient }: { label: st
         density="compact"
         verticalAlign="top"
         aria-label={label}
-        emptyState={<EmptyState title={empty} isCompact />}
+        emptyState={<EmptyState title={empty} isCompact headingLevel={2} />}
         columns={[
           {
             key: 'dueOn',

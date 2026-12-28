@@ -34,7 +34,7 @@ export function StockHistory() {
             density="compact"
             verticalAlign="top"
             aria-label="Stock history"
-            emptyState={<EmptyState title="Nothing recorded yet" isCompact />}
+            emptyState={<EmptyState title="Nothing recorded yet" isCompact headingLevel={2} />}
             columns={[
               { key: 'at', header: 'When', width: pixel(112), renderCell: (m) => showWhen(m.at) },
               {

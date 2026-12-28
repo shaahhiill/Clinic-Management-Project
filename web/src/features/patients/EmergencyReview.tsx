@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { VStack } from '@astryxdesign/core/Layout';
 import { Selector } from '@astryxdesign/core/Selector';
-import { pixel, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { useQuery } from '@tanstack/react-query';
@@ -29,13 +29,14 @@ export function EmergencyReview() {
             density="compact"
             verticalAlign="top"
             aria-label="Emergency access requests"
-            emptyState={<EmptyState title="Nothing to review" isCompact />}
+            emptyState={<EmptyState title="Nothing to review" isCompact headingLevel={2} />}
             columns={[
               { key: 'grantedAt', header: 'When', width: pixel(150), renderCell: (e) => showWhen(e.grantedAt) },
-              { key: 'requestedBy', header: 'Opened by' },
+              { key: 'requestedBy', header: 'Opened by', width: proportional(1, { minWidth: 110 }) },
               {
                 key: 'patient',
                 header: 'Patient',
+                width: proportional(1, { minWidth: 110 }),
                 renderCell: (e) => (
                   <VStack>
                     <Text>{e.patient}</Text>
@@ -43,10 +44,11 @@ export function EmergencyReview() {
                   </VStack>
                 ),
               },
-              { key: 'reason', header: 'Reason given' },
+              { key: 'reason', header: 'Reason given', width: proportional(1, { minWidth: 140 }) },
               {
                 key: 'outcome',
                 header: 'Review',
+                width: proportional(1, { minWidth: 140 }),
                 renderCell: (e) =>
                   e.outcome ? (
                     <VStack>
