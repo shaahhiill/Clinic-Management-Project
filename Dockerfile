@@ -9,7 +9,8 @@ RUN npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server
 WORKDIR /app
-COPY Directory.Build.props ./
+# .editorconfig is needed too: it says which files are generated, and the build is strict about the others.
+COPY .editorconfig Directory.Build.props ./
 COPY src/Clinic.Domain/Clinic.Domain.csproj src/Clinic.Domain/
 COPY src/Clinic.Web/Clinic.Web.csproj src/Clinic.Web/
 RUN dotnet restore src/Clinic.Web
