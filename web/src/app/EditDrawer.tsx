@@ -1,10 +1,11 @@
 import { Button } from '@astryxdesign/core/Button';
-import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
+import { DrawerHeader } from '@astryxdesign/core/Drawer';
 import { FormLayout } from '@astryxdesign/core/FormLayout';
 import { HStack, Layout, LayoutContent, LayoutFooter, VStack } from '@astryxdesign/core/Layout';
 import { useToast } from '@astryxdesign/core/Toast';
 import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { useId, type ReactNode } from 'react';
+import { SideDrawer } from './SideDrawer';
 import { SaveError } from './states';
 
 /** Saves, refreshes the lists that changed, says so, and moves on. */
@@ -39,7 +40,7 @@ export function EditDrawer<T>({ title, save, submitLabel = 'Save', onClose, chil
     if (!isOpen) onClose();
   };
   return (
-    <Drawer isOpen onOpenChange={onOpenChange} label={title} purpose="form" width={440}>
+    <SideDrawer onOpenChange={onOpenChange} label={title} purpose="form" width={440}>
       <Layout
         header={<DrawerHeader title={title} onOpenChange={onOpenChange} />}
         content={
@@ -68,6 +69,6 @@ export function EditDrawer<T>({ title, save, submitLabel = 'Save', onClose, chil
           </LayoutFooter>
         }
       />
-    </Drawer>
+    </SideDrawer>
   );
 }

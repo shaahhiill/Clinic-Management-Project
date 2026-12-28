@@ -3,7 +3,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Selector } from '@astryxdesign/core/Selector';
-import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -84,7 +84,7 @@ export function AuditLog() {
                 aria-label="Audit log"
                 emptyState={<EmptyState title="Nothing recorded" description="Try other dates or fewer filters." isCompact headingLevel={2} />}
                 columns={[
-                  { key: 'at', header: 'When', width: pixel(116), renderCell: (e) => showWhen(e.at) },
+                  { key: 'at', header: 'When', width: proportional(0.7, { minWidth: 116 }), renderCell: (e) => showWhen(e.at) },
                   {
                     key: 'person',
                     header: 'Who',

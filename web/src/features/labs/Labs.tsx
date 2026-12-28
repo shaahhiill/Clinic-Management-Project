@@ -115,6 +115,7 @@ function Entry({ patientId, order: o }: { patientId: string; order: Order }) {
         idKey="id"
         density="compact"
         verticalAlign="top"
+        className="first-line"
         aria-label="Tests and results"
         columns={[
           { key: 'test', header: 'Test', width: proportional(1, { minWidth: 100 }) },

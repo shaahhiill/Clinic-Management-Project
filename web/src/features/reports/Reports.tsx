@@ -139,7 +139,7 @@ function Rows({ title, result: r }: { title: string; result: Schemas['ReportResp
         key: c.name,
         header: c.name,
         align: c.isNumber ? ('end' as const) : ('start' as const),
-        width: c.isNumber ? pixel(widthOf(c.name, rows.map((row) => row.cells[i]!))) : proportional(1, { minWidth: widthOf(c.name, rows.map((row) => row.cells[i]!)) }),
+        width: c.isNumber ? pixel(widthOf(c.name, rows.map((row) => row.cells[i]!))) : proportional(1, { minWidth: widthOf(c.name, rows.map((row) => row.cells[i]!)) + (r.columns[i - 1]?.isNumber ? 16 : 0) }),
         renderCell: (row: Row) => (
           <Text hasTabularNumbers weight={row.isTotal ? 'semibold' : 'normal'}>
             {row.cells[i]}

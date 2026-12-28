@@ -28,6 +28,7 @@ export function EmergencyReview() {
             idKey="id"
             density="compact"
             verticalAlign="top"
+            className="first-line"
             aria-label="Emergency access requests"
             emptyState={<EmptyState title="Nothing to review" isCompact headingLevel={2} />}
             columns={[

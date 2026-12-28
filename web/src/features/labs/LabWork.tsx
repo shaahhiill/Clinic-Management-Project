@@ -107,7 +107,7 @@ export function LabWorkList({ siteId, view, limit }: { siteId: string; view: Vie
               ...(hasResults
                 ? [{ key: 'outside', header: 'Outside range', width: pixel(130), renderCell: outsideRange }]
                 : []),
-              { key: 'orderedAt', header: 'Ordered', width: pixel(118), renderCell: (o) => showWhen(o.orderedAt) },
+              { key: 'orderedAt', header: 'Ordered', width: proportional(0.7, { minWidth: 118 }), renderCell: (o) => showWhen(o.orderedAt) },
               { key: 'reviewer', header: 'Reviewing doctor', width: proportional(0.8, { minWidth: 120 }) },
             ]}
           />

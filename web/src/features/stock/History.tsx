@@ -36,7 +36,7 @@ export function StockHistory() {
             aria-label="Stock history"
             emptyState={<EmptyState title="Nothing recorded yet" isCompact headingLevel={2} />}
             columns={[
-              { key: 'at', header: 'When', width: pixel(112), renderCell: (m) => showWhen(m.at) },
+              { key: 'at', header: 'When', width: proportional(0.4, { minWidth: 112 }), renderCell: (m) => showWhen(m.at) },
               {
                 key: 'type',
                 header: 'What happened',

@@ -64,6 +64,7 @@ export function Stock() {
               idKey="id"
               density="compact"
               verticalAlign="top"
+              className="first-line"
               aria-label="Stock"
               emptyState={<EmptyState title={all.length === 0 ? 'No medicines are kept here yet' : 'Nothing is low or expiring'} isCompact headingLevel={2} />}
               columns={[

@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Banner } from '@astryxdesign/core/Banner';
-import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
+import { DrawerHeader } from '@astryxdesign/core/Drawer';
 import { HStack, Layout, LayoutContent, VStack } from '@astryxdesign/core/Layout';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Heading, Text } from '@astryxdesign/core/Text';
@@ -11,6 +11,7 @@ import { api, call, type Schemas } from '../../api/client';
 import { showDate, showDay, showTime, showWhen, today, type ISODate } from '../../app/dates';
 import { EditDrawer, useSave } from '../../app/EditDrawer';
 import { useCan } from '../../app/session';
+import { SideDrawer } from '../../app/SideDrawer';
 import { fieldStatus, Loaded, SaveError } from '../../app/states';
 import { StartConsultation } from '../consultations/StartConsultation';
 import { useSites } from '../organisation/queries';
@@ -30,7 +31,7 @@ export function AppointmentDrawer({ id, onClose }: { id: string; onClose: () => 
   if (details.data && doing === 'move') return <Move details={details.data} onClose={onClose} />;
   if (details.data && doing === 'cancel') return <Cancel details={details.data} onClose={onClose} />;
   return (
-    <Drawer isOpen onOpenChange={(open) => !open && onClose()} label="Appointment" width={440}>
+    <SideDrawer onOpenChange={(open) => !open && onClose()} label="Appointment" width={440}>
       <Layout
         header={<DrawerHeader title="Appointment" onOpenChange={(open) => !open && onClose()} />}
         content={
@@ -39,7 +40,7 @@ export function AppointmentDrawer({ id, onClose }: { id: string; onClose: () => 
           </LayoutContent>
         }
       />
-    </Drawer>
+    </SideDrawer>
   );
 }
 

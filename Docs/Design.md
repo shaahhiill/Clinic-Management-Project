@@ -97,7 +97,9 @@ Target: WCAG 2.2 AA.
 ## Motion
 
 - Used only to show where something came from or went: drawers, dialogs, menus, toasts.
-- Astryx duration and easing tokens only.
+- Astryx duration and easing tokens, except where a part leaves the page: drawers slide out in 200 ms with `cubic-bezier(0.32, 0.72, 0, 1)`.
+- Use `SideDrawer` for every drawer. It adds the closing motion, and one drawer replacing another does not move.
+- Changing between light and dark happens at once, with no fades.
 - None on keyboard shortcuts, the command palette, table rows, tab changes or other frequent actions.
 - Never delays input. Reduced-motion settings are respected.
 
@@ -138,5 +140,5 @@ The appointment day and week grid is the one large custom component, because Ast
 | `/hairline-create` | One landing figure | Used in step 14: the month tray |
 | `/apple-design` | Drawers, sheets, tabs, dialogs | Available. A general Apple guidelines skill, not clearly Emil Kowalski's. |
 | `/animate` | Purposeful transitions | Available |
-| `/review-animations`, `/ask-emil` | Motion review and questions | Installed, but only the project owner can run them |
-| `/unslop` | Final pass, with its fix plan shown first | Available |
+| `/review-animations`, `/ask-emil` | Motion review and questions | Reviewed on 28 Dec 2026 and the findings fixed. Only the project owner can run them. |
+| `/unslop` | Final pass, with its fix plan shown first | Done on 28 Dec 2026: four small alignment fixes |

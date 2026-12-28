@@ -9,7 +9,19 @@ const onDeviceChange = (changed: () => void) => {
   return () => device.removeEventListener('change', changed);
 };
 
-export const setMode = (mode: Mode) => theme.set(mode);
+// Without this, some parts fade to their new colours while the rest have already changed.
+const still = new CSSStyleSheet();
+still.replaceSync('*, *::before, *::after { transition: none !important; }');
+
+export function setMode(mode: Mode) {
+  document.adoptedStyleSheets.push(still);
+  theme.set(mode);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== still);
+    }),
+  );
+}
 
 export function useMode(): Mode {
   const saved = theme.use();

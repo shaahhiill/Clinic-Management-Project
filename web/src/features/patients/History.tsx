@@ -159,6 +159,7 @@ function Conditions() {
             idKey="id"
             density="compact"
             verticalAlign="top"
+            className="first-line"
             aria-label="Medical history"
             emptyState={<EmptyState title="Nothing recorded" isCompact />}
             columns={[
@@ -166,7 +167,7 @@ function Conditions() {
               { key: 'onsetYear', header: 'Since', width: pixel(66), renderCell: (h) => h.onsetYear ?? '–' },
               { key: 'status', header: 'Status', width: pixel(84) },
               { key: 'notes', header: 'Notes', width: proportional(1, { minWidth: 80 }), renderCell: (h) => h.notes ?? '–' },
-              { key: 'recordedBy', header: 'Recorded', width: proportional(1, { minWidth: 110 }), renderCell: (h) => `${h.recordedBy}, ${showWhen(h.recordedAt)}` },
+              { key: 'recordedBy', header: 'Recorded', width: proportional(1.5, { minWidth: 110 }), renderCell: (h) => `${h.recordedBy}, ${showWhen(h.recordedAt)}` },
               ...(canEdit
                 ? [
                     {

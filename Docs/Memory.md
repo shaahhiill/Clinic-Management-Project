@@ -7,10 +7,10 @@ What a person or assistant needs in order to continue the work. Read this first,
 **Updated:** 28 December 2026
 
 - Phase 1 is approved. `Develop` is the main branch. Every change starts on a `feat/`, `fix/` or `chore/` branch and returns by pull request. The project owner does all branching, committing and pushing.
-- Steps 1 to 14 are done, the landing page last. In the order built: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
+- All 15 steps are done. In the order built: sign-in, roles, sessions, audit log, theme, app shell, sites, rooms, staff, rota, patients, record access, emergency access, history, documents, appointments, the waiting queue, consultations, notes, diagnoses, vitals, the timeline, prescriptions, invoices, payments, credit notes, and lab orders and results, referrals, follow-ups, messages, appointment reminders, pharmacy stock, reports, the patient portal, settings, the audit log viewer, search and the home page of each role.
 - The old program is removed. It is in Git history, and the tag `legacy-v0` marks its last state.
 
-**Next step:** the rest of step 15 in [Tasks.md](Tasks.md): the motion review, the Unslop plan and the final report.
+**Next step:** hosting, on a branch of its own. The plan is finished.
 
 ## Decisions
 
@@ -108,4 +108,4 @@ Measured after each module. Generated files are excluded.
 | 12. Settings, audit log, search | 10432 | 7622 |
 | 13. Home pages | 10579 | 7817 |
 | 14. Landing page | 10580 | 7997 |
-| 15. Verify and finish | 10812 | 8028 |
+| 15. Verify and finish | 10812 | 8096 |
