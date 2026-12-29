@@ -134,6 +134,8 @@ A box is ticked only when the work is finished and checked, in the same commit a
 - [x] Name and hosting files
 - [x] Published on Render and Neon
 - [x] Read-only demo for visitors, and a button that shows a password
+- [x] AI helpers for doctors, on a free service
+- [x] AI answers tried with the real service
 - [ ] Email that works on Render's free plan
 - [ ] A second person approves new clinical accounts
 - [ ] Assumed points in the threat model confirmed by the project owner

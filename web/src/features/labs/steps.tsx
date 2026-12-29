@@ -1,3 +1,4 @@
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { VStack } from '@astryxdesign/core/Layout';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Text } from '@astryxdesign/core/Text';
@@ -6,7 +7,9 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { api, call } from '../../api/client';
 import { EditDrawer, useSave } from '../../app/EditDrawer';
+import { useCan } from '../../app/session';
 import { fieldStatus } from '../../app/states';
+import { DraftMessage } from '../ai/DraftMessage';
 import { ResultValue, showRange, showValue, type Item, type Order } from './queries';
 
 type Form = { patientId: string; order: Order; onClose: () => void };
@@ -112,8 +115,15 @@ export function Review(form: Form) {
 }
 
 export function Release(form: Form) {
+  const can = useCan();
   const [note, setNote] = useState('');
-  const save = useSave(() => call(api.POST('/api/patients/{patientId}/labs/{id}/release', { ...at(form), body: { note, version: form.order.version } })), {
+  /** Undefined until the AI has written something. Then the doctor must say that they checked it. */
+  const [isChecked, setIsChecked] = useState<boolean>();
+  const release = async () => {
+    if (isChecked === false && note.trim()) throw new Error('Read the message, then tick the box to say that you checked it.');
+    return call(api.POST('/api/patients/{patientId}/labs/{id}/release', { ...at(form), body: { note, version: form.order.version } }));
+  };
+  const save = useSave(release, {
     refresh,
     message: 'Results released',
     onDone: form.onClose,
@@ -122,7 +132,18 @@ export function Release(form: Form) {
     <EditDrawer title="Release to patient" save={save} submitLabel="Release" onClose={form.onClose}>
       <Text>Marks these results as ones the patient may see, with your message. If they need explaining, speak to the patient first.</Text>
       <Summary order={form.order} />
-      <TextArea label="Message to patient" isOptional value={note} onChange={setNote} status={fieldStatus(save.error, 'note')} />
+      {can('AiAssist') && (
+        <DraftMessage
+          patientId={form.patientId}
+          orderId={form.order.id}
+          onDraft={(text) => {
+            setNote(text);
+            setIsChecked(false);
+          }}
+        />
+      )}
+      <TextArea label="Message to patient" isOptional rows={note ? 12 : 3} maxLength={1000} value={note} onChange={setNote} status={fieldStatus(save.error, 'note')} />
+      {isChecked !== undefined && <CheckboxInput label="I have checked every word of this message" value={isChecked} onChange={setIsChecked} />}
     </EditDrawer>
   );
 }

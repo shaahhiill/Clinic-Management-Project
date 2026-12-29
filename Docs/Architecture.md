@@ -29,6 +29,7 @@ One application, one database. Modules are folders, not services: a clinic group
 | PDF | QuestPDF | C# documents. Free only below a revenue limit, so check the licence before commercial use. |
 | Email | MailKit | Used only when a mail server is configured |
 | Background work | .NET hosted service | `Outbox` adds reminders and sends messages that wait in the database. No separate queue needed. |
+| AI | Groq, over plain HTTP | Optional and free. Any service that speaks the OpenAI format works through `Ai:Url`, such as Ollama on the clinic's own computer. |
 | Screens | React 19, TypeScript 5.9 strict, Vite | Astryx requires React 19. The API type generator supports TypeScript 5 only. |
 | Components | Astryx | See [Design.md](Design.md) |
 | Tests | xUnit, Playwright for .NET, axe | Tests stay in C# |
@@ -188,13 +189,29 @@ Uploaded documents are stored in PostgreSQL, limited to 10 MB each. This keeps t
 - Cookie is HttpOnly, Secure and SameSite, and holds only a session reference
 - 15 minutes idle with a warning, 12 hours maximum. Screens that refresh themselves send `X-Clinic-Background`, which does not count as activity.
 - Every session carries the user's security stamp from when it began. Changing the password, email, role or authenticator changes the stamp, so older sessions stop at their next request, even one that was being made at that moment.
-- A demo session (`Features/Account/Demo.cs`) is refused by every endpoint that is not a GET, unless the endpoint is marked `AllowsDemo()`. Only patient search, the prescribing check, keep-alive and sign-out are.
+- A demo session (`Features/Account/Demo.cs`) is refused by every endpoint that is not a GET, unless the endpoint is marked `AllowsDemo()`. Only patient search, the prescribing check, the AI summary, the AI message draft, keep-alive and sign-out are.
 - Wrong passwords and codes are counted in one database step before they are checked, so guesses sent together cannot outrun the limit. See `Security/Attempts.cs`.
 - Security changes and the end of old sessions are saved in one transaction, and a caller who hangs up does not stop it.
 - Password links are random, kept only as a hash, and valid for one hour. They do not depend on keys in the server, so they survive a restart.
 - Rate limits on sign-in and password reset, for each address, or each /64 of IPv6
 - Cross-site request protection on every change, and a strict content security policy
 - Session data, clinical text and patient names are never written to application logs
+
+## AI
+
+`Features/Ai` holds all of it. `AiEndpoints` builds each question and checks each answer, `AiText` holds the checks, and `Assistant` makes the call.
+
+- The key stays on the server. The browser never talks to the AI service.
+- The AI is treated as a stranger: it must answer in a fixed JSON form, and code checks what it says. The rules are in [Rules.md](Rules.md#ai-helpers).
+- If the first model has used up its free allowance or fails, a second one is asked. After that the user is told, and nothing else is affected.
+- The same question gets a remembered answer for 6 hours, in memory only. Access is checked and logged before that.
+
+| Setting | Starts at |
+|---|---|
+| `Ai:Key` | Empty, which turns the AI off |
+| `Ai:Url` | Groq |
+| `Ai:Models` | `openai/gpt-oss-120b`, then `openai/gpt-oss-20b` |
+| `Ai:RequestsPerDay` | 20 for each person |
 
 ## Local development
 

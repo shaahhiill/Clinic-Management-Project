@@ -21,6 +21,7 @@ public sealed class PermissionMatrixTests
     [InlineData(UsersManage, Role.Admin)]
     [InlineData(SettingsManage, Role.Admin)]
     [InlineData(EmergencyAccessReview, Role.Admin)]
+    [InlineData(AiAssist, Role.Doctor)]
     [InlineData(PortalView, Role.Patient)]
     public void Belongs_to_one_role_only(Permission permission, Role role) => Assert.Equal([role], RolesWith(permission));
 

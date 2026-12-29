@@ -25,6 +25,7 @@ F = full, W = create and update, R = read, – = none
 | Assigned doctor and cover | F | R | R | W | – |
 | Patient portal invitations | – | – | – | W | – |
 | Messages | R | W | W | W | W |
+| AI helpers | – | Use | – | – | – |
 | Reports | Operational, financial | Own clinical | Own site clinical | Appointments | Financial |
 | Settings, users, audit log | F | – | – | – | – |
 
@@ -142,6 +143,16 @@ Arrived   -> Cancelled (left before being seen)
 - An order can be placed only if the patient is in the care of the person ordering or of the reviewing doctor. The same goes for correcting a result that was already reviewed. Emergency access does not count.
 - An open order keeps the record open to the reviewing doctor until it is reviewed, and to nurses at its site until its results are in. Anyone who moved an order on keeps access until the end of that day, unless they did it under emergency access. This does not allow booking. **Proposed**
 - The sample tests and their ranges are invented. Real ranges can depend on age, sex and laboratory, which this version does not handle.
+
+### AI helpers
+- They are off unless a key is set. Only doctors can use them, only for records they may open, and each use is logged.
+- The AI saves nothing and decides nothing. It is not used for diagnosis, allergy checks, prescribing or the range of a result.
+- The patient's name, NHS number, clinic ID, contact details and next of kin are removed before anything is sent, and the age is sent instead of the date of birth. Free text can hold other clues.
+- **Summary:** every line names the entries it came from. A line without a source, with a number that is not in its source, or that gives advice is left out, and the screen says how many were. Allergies and medicines are copied from the record. Unsigned notes are not read.
+- **Notes:** the AI only says which section each sentence belongs in. The words stay exactly as typed, and what it cannot place is left for the doctor.
+- **Message to a patient:** can be drafted only after a doctor has reviewed the results. Which results are in or out of range comes from the stored flags. If the AI adds comfort, alarm, an illness, a treatment, a next step or a number that the doctor's points do not contain, or if it leaves out a number, a treatment or a next step that they do contain, its wording is not used. Common shorthand, such as "rv 6/12", is written out before the AI sees it. These checks look for known words, so they cannot catch everything.
+- The patient sees a message only when a doctor releases it. The screen asks the doctor to confirm that they checked a drafted one, and the draft says that AI helped.
+- Each person can ask 20 times a day. Visitors to a demo are counted by their connection.
 
 ### Stock
 - Stock changes only through a movement with a person and reason: delivered, used, given to a patient, disposed of, or counted. Movements are never edited. A mistake is put right with a count.

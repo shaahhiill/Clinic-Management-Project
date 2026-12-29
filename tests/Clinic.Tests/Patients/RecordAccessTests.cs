@@ -9,6 +9,7 @@ using Clinic.Domain.Patients;
 using Clinic.Domain.Referrals;
 using Clinic.Tests.Support;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Ai;
 using Clinic.Web.Features.Labs;
 using Clinic.Web.Features.Medicines;
 using Clinic.Web.Features.Messages;
@@ -64,6 +65,8 @@ public sealed class RecordAccessTests(ClinicApp app) : IClassFixture<ClinicApp>
         ["POST /labs/{id:guid}/cancel"] = new LabCancelRequest("Wrong", 1),
         ["POST /labs/{id:guid}/review"] = new LabNoteRequest(null, 1),
         ["POST /labs/{id:guid}/release"] = new LabNoteRequest(null, 1),
+        ["POST /labs/{id:guid}/draft-message"] = new DraftMessageRequest(null),
+        ["POST /ai-summary"] = new { },
         ["POST /follow-ups"] = new FollowUpRequest(Guid.NewGuid(), Guid.NewGuid(), new(2027, 1, 1), null, "x"),
         ["PUT /follow-ups/{id:guid}"] = new FollowUpChange(new(2027, 1, 1), Guid.NewGuid(), 1),
         ["POST /follow-ups/{id:guid}/done"] = new OutcomeRequest("x", 1),

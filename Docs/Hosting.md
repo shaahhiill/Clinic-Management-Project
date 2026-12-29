@@ -44,6 +44,14 @@ Sign in as `admin@clinic.example` and connect an authenticator app. Until you do
 - **Never turn it on where there are real patients**, because it opens records to everyone. It also shows visitors the names and email addresses on the staff page, so do not add real people there.
 - Each time the site wakes up, it adds rota and bookings for the days around today.
 
+## Turn on the AI
+
+1. Create a free account at [console.groq.com](https://console.groq.com). No payment card is needed. Make an API key.
+2. In Groq, under **Settings**, then **Data Controls**, turn on **Zero Data Retention**.
+3. In Render, open the site, then **Environment**, and add `Ai__Key` with the key as its value. Never put the key in a file or a chat.
+
+The free plan allows about 100 requests a day for each of the two models. Repeated questions do not count, and each visitor can ask 20 times a day. Remove `Ai__Key` to turn it off.
+
 ## Later
 
 - **New code:** Render builds and publishes `Develop` after every merge.

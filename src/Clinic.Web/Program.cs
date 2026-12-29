@@ -5,6 +5,7 @@ using Clinic.Domain.Medicines;
 using Clinic.Web.Data;
 using Clinic.Web.Features.Account;
 using Clinic.Web.Features.Administration;
+using Clinic.Web.Features.Ai;
 using Clinic.Web.Features.Billing;
 using Clinic.Web.Features.Labs;
 using Clinic.Web.Features.Medicines;
@@ -89,6 +90,10 @@ services.AddRateLimiter(o =>
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 services.AddSingleton<IMedicationSafetyProvider, SampleMedicationSafety>();
 
+services.AddMemoryCache(o => o.SizeLimit = 500);
+services.AddSingleton<AiAllowance>();
+services.AddHttpClient<Assistant>();
+
 services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 services.AddSingleton<IMessageSender, MailMessageSender>();
 services.AddSingleton<PasswordResetQueue>();
@@ -118,6 +123,7 @@ services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
             e => string.Join('.', e.Key.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName)), e => e.Value);
 });
 services.AddExceptionHandler<Conflicts>();
+services.AddExceptionHandler<AiProblems>();
 services.AddOpenApi();
 
 var app = builder.Build();
@@ -159,6 +165,7 @@ app.MapConsultations();
 app.MapVitalsAndTimeline();
 app.MapPrescriptions();
 app.MapLabs();
+app.MapAi();
 app.MapReferrals();
 app.MapFollowUps();
 app.MapMessages();

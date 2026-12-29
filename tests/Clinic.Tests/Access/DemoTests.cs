@@ -65,7 +65,8 @@ public sealed class DemoTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyncL
         var endpoints = _demo.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
             .Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is null)
             .Select(e => (Endpoint: e, Method: e.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods[0])).Where(e => e.Method is not "GET").ToArray();
-        Assert.Equal(["/api/auth/keep-alive", "/api/auth/sign-out", "/api/patients/search", "/api/patients/{patientId:guid}/prescriptions/check"],
+        Assert.Equal(["/api/auth/keep-alive", "/api/auth/sign-out", "/api/patients/search", "/api/patients/{patientId:guid}/ai-summary",
+                "/api/patients/{patientId:guid}/labs/{id:guid}/draft-message", "/api/patients/{patientId:guid}/prescriptions/check"],
             endpoints.Where(e => e.Endpoint.Metadata.GetMetadata<AllowsDemoAttribute>() is not null).Select(e => e.Endpoint.RoutePattern.RawText).Order(StringComparer.Ordinal));
 
         var wrong = new List<string>();

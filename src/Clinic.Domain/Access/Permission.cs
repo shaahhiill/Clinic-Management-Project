@@ -51,4 +51,5 @@ public enum Permission
     UsersManage,
     AuditRead,
     PortalView,
+    AiAssist,
 }

@@ -17,6 +17,9 @@ services:
       # Render's own network sets this header, and replaces it if a visitor sends one.
       - key: Proxy__AddressHeader
         value: CF-Connecting-IP
+      # Turns on the AI helpers. Leave it empty to keep them off. Never where there are real patients.
+      - key: Ai__Key
+        sync: false
       # Anyone may look around without a password. Never where there are real patients.
       - key: Demo__Enabled
         value: "true"

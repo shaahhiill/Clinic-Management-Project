@@ -15,6 +15,7 @@ import { EditDrawer, useSave } from '../../app/EditDrawer';
 import { Part } from '../../app/Page';
 import { useCan } from '../../app/session';
 import { fieldStatus, Loaded } from '../../app/states';
+import { PatientSummary } from '../ai/PatientSummary';
 import { useStaff } from '../organisation/queries';
 import { PatientFields, type PatientInput } from './PatientFields';
 import { PatientAccount } from '../portal/PatientAccount';
@@ -25,6 +26,8 @@ export function Summary() {
   const patientId = usePatientId();
   return (
     <VStack gap={8} maxWidth={820}>
+      {/* The key empties it when another patient is opened. */}
+      {can('AiAssist') && <PatientSummary key={patientId} patientId={patientId} />}
       <Details />
       {can('CareTeamRead') && <CareTeam />}
       {can('PortalInvite') && <PatientAccount patientId={patientId} />}

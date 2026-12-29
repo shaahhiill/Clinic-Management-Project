@@ -16,6 +16,8 @@ node_modules/
 
 # Secrets never belong here. They are in .NET user secrets and in the host's settings.
 .env*
+# The example has no values in it.
+!.env.example
 *.pfx
 
 # Planning notes, browser tools and other things on one computer only
