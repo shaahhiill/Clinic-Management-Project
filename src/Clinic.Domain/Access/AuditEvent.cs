@@ -50,4 +50,5 @@ public static class AuditActions
     public const string RecordRefused = "record-refused";
     public const string Searched = "searched";
     public const string DuplicateDismissed = "duplicate-dismissed";
+    public const string AiUsed = "ai-used";
 }

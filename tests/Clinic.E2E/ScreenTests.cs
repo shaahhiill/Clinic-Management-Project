@@ -47,7 +47,9 @@ public sealed class ScreenTests(ClinicApp app) : IClassFixture<ClinicApp>, IAsyn
         var doctor = await app.QueryAsync(db => db.Users.SingleAsync(u => u.Email == "doctor@clinic.example", ct));
         // The doctor's own patient with the most to show, and one that is not theirs.
         var patient = await app.QueryAsync(db => db.Consultations.Where(c => db.CareAssignments.Any(a => a.PatientId == c.PatientId && a.DoctorId == doctor.Id && a.To == null)
-                && c.ClinicianId == doctor.Id && c.Notes.Any(n => n.AuthorId == doctor.Id))
+                && c.ClinicianId == doctor.Id && c.Notes.Any(n => n.AuthorId == doctor.Id)
+                // Someone who can still be invited to the portal.
+                && !db.PatientAccounts.Any(a => a.PatientId == c.PatientId))
             .GroupBy(c => c.PatientId).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstAsync(ct));
         var stranger = (await app.AddPatientAsync(last: "Stranger")).Id;
         var emailed = await app.QueryAsync(db => db.Patients.Where(x => x.AllowsEmail && x.Email != null).Select(x => x.Id).FirstAsync(ct));

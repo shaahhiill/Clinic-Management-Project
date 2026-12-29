@@ -656,6 +656,144 @@
         }
       }
     },
+    "/api/patients/{patientId}/ai-summary": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/consultations/{id}/notes/sort": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SortNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SortedNote"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patients/{patientId}/labs/{id}/draft-message": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDraft"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/referrals": {
       "get": {
         "tags": [
@@ -8047,6 +8185,21 @@
           }
         }
       },
+      "DraftMessageRequest": {
+        "required": [
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "points": {
+            "maxLength": 500,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "DraftRequest": {
         "required": [
           "lines",
@@ -9449,6 +9602,21 @@
           }
         }
       },
+      "MessageDraft": {
+        "required": [
+          "text",
+          "isReplaced"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "isReplaced": {
+            "type": "boolean"
+          }
+        }
+      },
       "MessageItem": {
         "required": [
           "id",
@@ -10655,6 +10823,54 @@
           }
         }
       },
+      "PatientSummary": {
+        "required": [
+          "allergies",
+          "medicines",
+          "problems",
+          "recent",
+          "outstanding",
+          "leftOut",
+          "isPartial"
+        ],
+        "type": "object",
+        "properties": {
+          "allergies": {
+            "type": "string"
+          },
+          "medicines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummaryLine"
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummaryLine"
+            }
+          },
+          "outstanding": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummaryLine"
+            }
+          },
+          "leftOut": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isPartial": {
+            "type": "boolean"
+          }
+        }
+      },
       "PaymentItem": {
         "required": [
           "id",
@@ -10794,7 +11010,8 @@
           "SettingsManage",
           "UsersManage",
           "AuditRead",
-          "PortalView"
+          "PortalView",
+          "AiAssist"
         ]
       },
       "PortalStatus": {
@@ -12307,6 +12524,67 @@
           }
         }
       },
+      "SortedNote": {
+        "required": [
+          "history",
+          "examination",
+          "assessment",
+          "plan",
+          "advice",
+          "left"
+        ],
+        "type": "object",
+        "properties": {
+          "history": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "examination": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assessment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "advice": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "left": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SortNoteRequest": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "type": "string"
+          }
+        }
+      },
       "StaffAccount": {
         "required": [
           "id",
@@ -12677,6 +12955,39 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "SummaryLine": {
+        "required": [
+          "text",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummarySource"
+            }
+          }
+        }
+      },
+      "SummarySource": {
+        "required": [
+          "label",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
           }
         }
       },
@@ -13148,6 +13459,9 @@
     },
     {
       "name": "Labs"
+    },
+    {
+      "name": "AI"
     },
     {
       "name": "Referrals"

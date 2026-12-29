@@ -14,6 +14,7 @@ What a person or assistant needs in order to continue the work. Read this first,
 - The product is called VitaLoom. The code keeps the name `Clinic`. The name shown at the top of each page is a setting.
 - The site is live at https://vitaloom.onrender.com, on Render and Neon. See [Hosting.md](Hosting.md). Render builds `Develop` after each merge.
 - Visitors can try a read-only demo there. It is off by default.
+- Doctors have three optional AI helpers, on Groq's free plan. They are off until `Ai:Key` is set. See [Rules.md](Rules.md#ai-helpers).
 
 **Next step:** email that works on Render's free plan, so that invitations arrive.
 
@@ -58,6 +59,9 @@ What a person or assistant needs in order to continue the work. Read this first,
 | 28 Dec 2026 | Lab orders still have no time limit for the reviewer | A limit could hide a result that nobody has looked at |
 | 28 Dec 2026 | The name is VitaLoom | Project owner. Medfolio was the first choice, but other clinic software uses it |
 | 28 Dec 2026 | Render and Neon, as a free demonstration | Project owner. Google Cloud Run is faster but can charge |
+| 29 Dec 2026 | AI helpers use Groq's free plan | Project owner: it must be free. Gemini's terms forbid clinical use, and free use for people in the UK |
+| 29 Dec 2026 | The AI drafts a message for the patient, and a doctor releases it | A patient cannot tell when an AI is wrong |
+| 29 Dec 2026 | The AI sorts a note but does not rewrite it | Then it cannot add or lose anything in a clinical record |
 | 28 Dec 2026 | Nobody can register for an account by themselves | Anyone could call themselves a doctor. Administrators invite staff, and reception invites patients in person |
 | 28 Dec 2026 | Changes to the hosted database are made from the owner's computer | The owner's password never reaches the host, and the site wakes faster |
 | 27 Dec 2026 | Browser tests use the Microsoft Edge already installed | No browser download. Set `CLINIC_BROWSER` to use another. |

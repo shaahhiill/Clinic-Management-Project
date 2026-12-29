@@ -23,7 +23,7 @@ public static class PermissionMatrix
                 AppointmentsRead, AppointmentsWrite, VitalsRead, VitalsWrite, NotesRead, MedicalNotesWrite,
                 PrescriptionsRead, PrescriptionsWrite, LabsRead, LabsWrite, LabsRelease,
                 FollowUpDatesRead, ReferralsRead, ReferralsWrite, StockRead, OrganisationRead,
-                CareTeamRead, EmergencyAccessRequest, MessagesRead, MessagesWrite, ReportsClinical,
+                CareTeamRead, EmergencyAccessRequest, MessagesRead, MessagesWrite, ReportsClinical, AiAssist,
             ],
             [Role.Nurse] =
             [

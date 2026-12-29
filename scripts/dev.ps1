@@ -6,6 +6,7 @@ $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'common.ps1')
 & (Join-Path $PSScriptRoot 'db-start.ps1')
 
+Import-EnvFile (Join-Path $root '.env')
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $web = Join-Path $root 'src\Clinic.Web'
 $command = if ($Seed) { 'seed' } else { 'migrate' }

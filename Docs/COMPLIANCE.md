@@ -36,6 +36,7 @@ This software makes no claim of HIPAA, UK GDPR, DTAC, DCB0129 or NHS compliance.
 | PDF library licence | QuestPDF is used under its Community licence, which is free only below a revenue limit. Check it before commercial use. |
 | Invoices and VAT | The invoice does not show a VAT registration number. A part credit on an invoice with several VAT rates splits the VAT in proportion. An accountant should review both. |
 | Public demo | `Demo__Enabled` opens the sample records to anyone, read-only. It must stay off where there are real patients, and the software cannot tell. Each view is still logged, so visitors make the audit log grow. |
+| AI helpers | With `Ai__Key` set, parts of the record go to Groq in the United States. Known identifiers are removed, but free text can still identify someone. It must stay off where there are real patients, until there is a contract, an impact assessment and a clinical safety case. AI that summarises records may also count as a medical device. The quality of the answers has not been tested by clinicians. |
 | Email delivery | Sent means accepted by the mail server. Messages that bounce later are not detected. Referral letters are printed or sent by staff outside the system. |
 | Virus scanning of uploads | Files are checked by size and type only |
 | Dependency checks | `npm audit` reports 4 high findings in one chain used only by the Astryx command-line tool. They are not in the shipped application. |

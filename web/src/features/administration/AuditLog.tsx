@@ -42,6 +42,7 @@ const actions: Record<string, string> = {
   'note-signed': 'Signed a note',
   'interaction-accepted': 'Accepted an interaction warning',
   'medicine-issued': 'Gave medicine from stock',
+  'ai-used': 'Used the AI',
   'duplicate-dismissed': 'Registered despite a likely duplicate',
 };
 

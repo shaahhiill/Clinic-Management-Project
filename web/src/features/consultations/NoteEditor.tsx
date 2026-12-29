@@ -7,7 +7,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { api, call, type Schemas } from '../../api/client';
 import { showWhen } from '../../app/dates';
+import { useCan } from '../../app/session';
 import { SaveError } from '../../app/states';
+import { SortNote } from '../ai/SortNote';
 
 type Note = Schemas['NoteItem'];
 type Section = 'history' | 'examination' | 'assessment' | 'plan' | 'advice';
@@ -43,6 +45,7 @@ export function NoteEditor({ consultationId, type, note, diagnoses }: Props) {
   const [isDirty, setIsDirty] = useState(false);
   const [isSigning, setIsSigning] = useState<'ask' | 'busy'>();
   const queries = useQueryClient();
+  const can = useCan();
 
   // What the server has. Kept outside React's state, because a save can finish after the next key press.
   const server = useRef<{ id?: string; version: number | null; text: string }>({ id: note?.id, version: note?.version ?? null, text: JSON.stringify(text) });
@@ -97,6 +100,14 @@ export function NoteEditor({ consultationId, type, note, diagnoses }: Props) {
     setIsDirty(true);
   };
 
+  /** Added after what is already there, never in its place. */
+  const addSorted = (sorted: Partial<Record<Section, string | null>>) => {
+    const next = medical.map(({ key }) => [key, [latest.current[key], sorted[key]].filter(Boolean).join('\n')] as const);
+    if (next.some(([, value]) => value.length > 8000)) return false;
+    for (const [key, value] of next) change(key, value);
+    return true;
+  };
+
   const sign = async () => {
     setIsSigning('busy');
     try {
@@ -113,6 +124,7 @@ export function NoteEditor({ consultationId, type, note, diagnoses }: Props) {
 
   return (
     <VStack gap={4}>
+      {type === 'Medical' && can('AiAssist') && <SortNote consultationId={consultationId} onSorted={addSorted} />}
       {sectionsOf(type).map((s) => (
         <TextArea key={s.key} label={s.label} rows={s.rows} value={text[s.key]} onChange={(v) => change(s.key, v)} maxLength={8000} hasSpellCheck />
       ))}

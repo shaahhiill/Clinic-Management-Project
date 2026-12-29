@@ -19,6 +19,7 @@ All people, medicines and results are invented. Do not use it with real patient 
 - Invoices, payments, refunds and credit notes
 - Pharmacy stock, rota, staff, sites, reports, audit log
 - A view-only login for patients
+- Optional AI for doctors, on a free service: a summary of a record with links to its sources, rough notes sorted into sections, and a draft message to the patient about results
 - Light and dark colours, following the device or chosen with the button at the top
 
 ## Who can see a patient
@@ -54,7 +55,21 @@ No administrator rights are needed.
 
 After the first time, `scripts\dev.ps1` is enough. `-Seed` adds demo data to an empty database and leaves existing data alone. Ctrl+C stops the application, and `scripts\db-stop.ps1` stops the database.
 
-Database passwords are made during set-up and kept in .NET user secrets, outside the repo.
+Database passwords are made during set-up and kept in .NET user secrets, outside the repo. Your own optional settings go in `.env`: see [.env.example](.env.example).
+
+## Turn on the AI (optional)
+
+It is free and needs no payment card. Without a key, the AI buttons do not appear and everything else works.
+
+1. Create an account at [console.groq.com](https://console.groq.com) and make an API key.
+2. In the project folder, copy the example settings file:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+3. Open `.env` and paste your key after `Ai__Key=`. Git ignores this file, so the key stays on your computer.
+4. Start the application again with `scripts\dev.ps1` and sign in as a doctor.
+
+Only use it with invented patients: see [Docs/COMPLIANCE.md](Docs/COMPLIANCE.md).
 
 ## Demo logins
 

@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Clinic.Domain.Access;
 using Clinic.Domain.Organisation;
 using Clinic.Web.Data;
+using Clinic.Web.Features.Ai;
 using Clinic.Web.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -97,7 +98,7 @@ public static class AccountEndpoints
         var sites = await db.SitesFor(current).Where(s => s.IsActive).OrderBy(s => s.Name)
             .Select(s => new SiteName(s.Id, s.Name)).ToListAsync(ct);
         return TypedResults.Ok(new SessionResponse(
-            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Order()], idle, user.TwoFactorEnabled, user.Email, sites, current.Settings.OrganisationName, current.Settings.EmergencyHours, current.IsDemo, false));
+            stage, user.DisplayName, role, [.. PermissionMatrix.For(role).Where(p => p is not Permission.AiAssist || Assistant.IsEnabled(config)).Order()], idle, user.TwoFactorEnabled, user.Email, sites, current.Settings.OrganisationName, current.Settings.EmergencyHours, current.IsDemo, false));
     }
 
     private static async Task<Results<Ok<StageResponse>, ProblemHttpResult>> SignIn(
